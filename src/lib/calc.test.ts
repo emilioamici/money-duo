@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDefaultDb, createFamilyDb, isPristine } from './defaults'
-import { accountBalances, splitAccountOf, touchesSplitAccount, allTags, categoryBreakdown, expenseShares, familyBalances, filterTransactions, involvedAccountIds, isSharedAccount, isSplit, liquiditySeries, normalizeTag, totalLiquidity, txPayerIds, visibleTo } from './calc'
+import { accountBalances, paidByOthers, splitAccountOf, touchesSplitAccount, allTags, categoryBreakdown, expenseShares, familyBalances, filterTransactions, involvedAccountIds, isSharedAccount, isSplit, liquiditySeries, normalizeTag, totalLiquidity, txPayerIds, visibleTo } from './calc'
 import { mergeDb, parseDb, replaceData, sameData } from './merge'
 import { deactivateMember, deleteCategory, deleteTransaction, newMember, saveAccount, saveFamilyName, saveMember, saveTransaction, setCategoryHidden } from './mutations'
 import { parseAmount } from './format'
@@ -437,5 +437,22 @@ describe('Conto Split', () => {
     expect(touchesSplitAccount(db, onSplit)).toBe(true)
     expect(touchesSplitAccount(db, normal)).toBe(false)
     expect(familyBalances(db, db.transactions).length).toBeGreaterThan(0)
+  })
+})
+
+describe('spese divise pagate da altri', () => {
+  const split = base({ accountId: 'acc-m2', paidBy: 'm2', participants: ['m1', 'm2'] })
+  it('sono «pagate da altri» per chi partecipa ma non paga', () => {
+    expect(paidByOthers(split, 'm1')).toBe(true)
+    expect(paidByOthers(split, 'm2')).toBe(false)
+  })
+  it('se pago anche solo una parte non lo sono', () => {
+    const multi = base({ accountId: 'acc-m2', paidBy: null, participants: ['m1', 'm2'], payments: [{ member: 'm2', accountId: 'acc-m2', amount: 600 }, { member: 'm1', accountId: 'acc-cash', amount: 400 }] })
+    expect(paidByOthers(multi, 'm1')).toBe(false)
+  })
+  it('spese non divise o pagate da una cassa comune non contano come pagate da altri', () => {
+    expect(paidByOthers(base({ accountId: 'acc-m2', paidBy: 'm2' }), 'm1')).toBe(false)
+    expect(paidByOthers(base({ accountId: 'acc-duo', paidBy: null, participants: ['m1', 'm2'] }), 'm1')).toBe(false)
+    expect(paidByOthers(split, null)).toBe(false)
   })
 })

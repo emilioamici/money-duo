@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.0.44', date: '2026-11-29',
+    it: [
+      'Nelle statistiche non compaiono più le spese divise pagate da altri: contano solo quelle che hai pagato tu (anche in parte). Scegliendo un\'altra persona nei filtri vedi le sue.',
+    ],
+    en: [
+      'Split expenses paid by someone else no longer show up in the statistics: only the ones you paid for (even in part) count. Choose another person in the filters to see theirs.',
+    ],
+  },
+  {
     version: '1.0.43', date: '2026-11-29',
     it: [
       'Dopo ogni aggiornamento compare «Cosa c\'è di nuovo» con le modifiche, e le trovi sempre in Impostazioni → Novità e versione.',
