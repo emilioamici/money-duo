@@ -3,6 +3,7 @@ import { AnimatePresence, m } from 'framer-motion'
 import { ListChecks, PieChart, Plus, Receipt, Settings, Star, Users, Wallet, X } from 'lucide-react'
 import { AppProvider, useApp } from './store/AppProvider'
 import { DialogHost } from './components/dialogs'
+import { WhatsNewAuto } from './components/WhatsNew'
 import { AppLock } from './components/AppLock'
 import { TransactionForm } from './components/TransactionForm'
 import { SplitForm } from './components/SplitForm'
@@ -118,6 +119,7 @@ function Root() {
       {locked && <div className="fixed inset-0 z-[100] overflow-y-auto bg-bg" data-testid="login-overlay"><Gate reconnect /></div>}
       <DialogHost />
       <AppLock />
+      <WhatsNewAuto />
     </>
   )
 }
