@@ -1,0 +1,111 @@
+/**
+ * Versioni dell'app e novità mostrate dopo ogni aggiornamento («Cosa c'è di nuovo»).
+ *
+ * Numerazione: 1.0.N, dove N è il numero della pull request che ha portato la modifica sul ramo principale
+ * (si passa alla 2.0 solo quando lo decide il proprietario). Ogni pull request aggiunge qui una voce IN CIMA,
+ * con lo stesso numero, e porta `package.json` alla stessa versione: un test controlla che le due cose coincidano.
+ */
+export interface Release {
+  version: string
+  /** data del rilascio, AAAA-MM-GG */
+  date: string
+  /** novità in italiano, una per riga: cosa è cambiato per chi usa l'app */
+  it: string[]
+  /** le stesse novità in inglese (stesso numero di righe) */
+  en: string[]
+}
+
+export const RELEASES: Release[] = [
+  {
+    version: '1.0.43', date: '2026-11-29',
+    it: [
+      'Dopo ogni aggiornamento compare «Cosa c\'è di nuovo» con le modifiche, e le trovi sempre in Impostazioni → Novità e versione.',
+      'L\'app ora ha un numero di versione (1.0.43).',
+    ],
+    en: [
+      'After every update, «What\'s new» shows the changes, and you can always find them in Settings → What\'s new and version.',
+      'The app now has a version number (1.0.43).',
+    ],
+  },
+  {
+    version: '1.0.42', date: '2026-11-27',
+    it: [
+      'Le transazioni sui Conti Split non contano più nelle statistiche, nel riepilogo in cima alle Transazioni e nel totale di ogni giorno. I debiti tra i membri restano calcolati come prima.',
+    ],
+    en: [
+      'Transactions on Split accounts no longer count in the statistics, in the summary at the top of Transactions or in each day\'s total. Debts between members are calculated as before.',
+    ],
+  },
+  {
+    version: '1.0.41', date: '2026-11-26',
+    it: [
+      'Nuovo «Conto Split»: un conto personale per ognuno, usato per dividere le spese. Il suo saldo è sempre zero e viene preselezionato quando paghi uno split. Si imposta da Conti → Modifica.',
+    ],
+    en: [
+      'New «Split account»: one personal account per person, used to split expenses. Its balance is always zero and it is preselected when you pay a split. Set it from Accounts → Edit.',
+    ],
+  },
+  {
+    version: '1.0.40', date: '2026-11-26',
+    it: [
+      'La ricerca è molto più leggera anche con migliaia di movimenti: mostra 100 risultati per volta, con «Mostra altre», e il conteggio dei risultati.',
+    ],
+    en: [
+      'Search is much lighter even with thousands of transactions: it shows 100 results at a time, with «Show more», and the number of results.',
+    ],
+  },
+  {
+    version: '1.0.39', date: '2026-11-26',
+    it: [
+      'La ricerca in alto cerca in tutte le transazioni, di ogni mese e anno, non solo nel periodo visualizzato.',
+    ],
+    en: [
+      'The search at the top looks through all transactions, from every month and year, not just the period on screen.',
+    ],
+  },
+  {
+    version: '1.0.38', date: '2026-11-24',
+    it: [
+      'Blocco dell\'app: oltre a Face ID o impronta, scegli un codice di sblocco a 6 cifre da usare se la biometria non funziona. Chi aveva già attivato il blocco deve disattivarlo e riattivarlo per impostarlo.',
+    ],
+    en: [
+      'App lock: besides Face ID or fingerprint, choose a 6-digit unlock code to use if biometrics don\'t work. If you already turned the lock on, turn it off and on again to set the code.',
+    ],
+  },
+  {
+    version: '1.0.37', date: '2026-11-24',
+    it: [
+      'Nuovo blocco dell\'app con Face ID o impronta, da Impostazioni → Sicurezza: si attiva all\'apertura e dopo 1 minuto in background.',
+    ],
+    en: [
+      'New app lock with Face ID or fingerprint, from Settings → Security: it kicks in on opening and after 1 minute in the background.',
+    ],
+  },
+]
+
+export const APP_VERSION = RELEASES[0].version
+
+const parts = (v: string): number[] => v.split('.').map((x) => Number.parseInt(x, 10) || 0)
+
+/** <0 se a precede b, 0 se uguali, >0 se a segue b (confronto numerico: 1.0.9 < 1.0.10). */
+export function compareVersions(a: string, b: string): number {
+  const x = parts(a), y = parts(b)
+  for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] ?? 0) - (y[i] ?? 0); if (d) return d }
+  return 0
+}
+
+/** Quante voci al massimo mostrare insieme dopo un aggiornamento che salta più versioni. */
+const MAX_SHOWN = 5
+
+/**
+ * Novità da mostrare a chi ha visto l'ultima volta la versione `seen`: tutte quelle più recenti (al massimo 5).
+ * Con `seen` null (prima volta) solo l'ultima.
+ */
+export function unseenReleases(seen: string | null, list: Release[] = RELEASES): Release[] {
+  if (seen === null) return list.slice(0, 1)
+  return list.filter((r) => compareVersions(r.version, seen) > 0).slice(0, MAX_SHOWN)
+}
+
+const KEY = 'moneyduo:seenVersion'
+export const readSeenVersion = (): string | null => { try { return localStorage.getItem(KEY) } catch { return null } }
+export const writeSeenVersion = (v: string = APP_VERSION): void => { try { localStorage.setItem(KEY, v) } catch { /* noop */ } }

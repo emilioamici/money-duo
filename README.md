@@ -106,6 +106,9 @@ Limite: PayPal.Me non permette di preselezionare «Per amici e familiari» da li
 
 Come in Clean Duo, un invitato entra in tre modi: la famiglia a cui è stato invitato compare da sola dopo l'accesso con Google; oppure apre il **link d'invito** (`#join=<codice>`); oppure incolla il **codice famiglia**. Il codice e il link si trovano in *Impostazioni → Famiglia* (copia e condividi). L'app prova nell'ordine: accesso diretto al file, **ponte del Worker** (se il capofamiglia ha l'accesso persistente) e, per ultimo, il Selettore di Google limitato a quel file (un tocco). Dettagli e privacy in `worker/README.md`.
 
+## Versioni e novità
+L'app ha un numero di versione **1.0.N**, dove N è il numero della pull request (la 2.0 la decide il proprietario). Dopo ogni aggiornamento compare una volta sola «Cosa c'è di nuovo» con le modifiche; la cronologia resta in **Impostazioni → Novità e versione**. Le voci stanno in `src/lib/releases.ts` (italiano e inglese) e ogni pull request ne aggiunge una in cima; vedi `CLAUDE.md`.
+
 ## Stile (design system di Clean Duo)
 
 Money Duo segue il design system di `clean-duo` (`DESIGN_SYSTEM.md`): token RGB per i colori (`bg`, `surface`, `ink`, `muted`, `line`, `brand`, `inc`, `exp`, `trf`, più `warn` per gli avvisi gialli), nessun `dark:` e nessun colore fisso nei componenti, contenuto su card piene e vetro solo su barra, pulsanti, fogli e avvisi, sfondo con tre macchie animate, fallback per «Riduci trasparenza» e «Riduci movimento».

@@ -4,6 +4,7 @@ import { useApp } from '../store/AppProvider'
 import { NotificationBell } from '../components/Notifications'
 import { SyncCard, STATUS_LABEL } from '../components/SyncCard'
 import { Accordion } from '../components/ui'
+import { WhatsNewRow } from '../components/WhatsNew'
 import { MascotPeek } from '../components/Mascots'
 import { AppearanceCard } from '../components/AppearanceCard'
 import { THEME_NAME, getTheme } from '../lib/theme'
@@ -109,6 +110,8 @@ export function SettingsPage({ syncRef, openSync = 0 }: { syncRef: React.RefObje
         <button className="card flex w-full items-center gap-3 p-4 text-left" onClick={() => setSub('cats')}>
           <Tags className="text-brand" /><span className="flex-1"><span className="block font-bold">{t('Categorie e sottocategorie')}</span><span className="text-xs text-muted">{t('Aggiungi, modifica, nascondi o mostra')}</span></span><ChevronRight className="text-muted" />
         </button>
+
+        <WhatsNewRow />
 
         <Accordion title={t('Backup e dati')} icon={<Database size={20} />} open={!!open.data} onToggle={() => flip('data')}
           summary={t('{a} conti · {b} transazioni', { a: db.accounts.length, b: db.transactions.length })}>
