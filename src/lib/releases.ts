@@ -20,9 +20,13 @@ export const RELEASES: Release[] = [
     version: '1.0.44', date: '2026-11-29',
     it: [
       'Nelle statistiche non compaiono più le spese divise pagate da altri: contano solo quelle che hai pagato tu (anche in parte). Scegliendo un\'altra persona nei filtri vedi le sue.',
+      'Lo stesso vale per il riepilogo in cima alle Transazioni e per il totale di ogni giorno: le spese divise pagate da altri restano in elenco ma non vengono sommate.',
+      'Nuovo pulsante «Pareggia Split» nei saldi tra i membri: scegli da quale tuo conto personale versare e quanto (anche solo una parte). I soldi vanno nel Conto Split di chi ricevi, quindi riducono il debito senza finire nelle statistiche.',
     ],
     en: [
       'Split expenses paid by someone else no longer show up in the statistics: only the ones you paid for (even in part) count. Choose another person in the filters to see theirs.',
+      'The same goes for the summary at the top of Transactions and each day\'s total: split expenses paid by someone else stay in the list but are not added up.',
+      'New «Settle Split» button in the balances between members: choose which of your personal accounts to pay from and how much (even just part). The money goes to the Split account of the person you pay, so it reduces the debt without ending up in the statistics.',
     ],
   },
   {

@@ -456,3 +456,15 @@ describe('spese divise pagate da altri', () => {
     expect(paidByOthers(split, null)).toBe(false)
   })
 })
+
+describe('Pareggia Split', () => {
+  it('un trasferimento sul Conto Split di chi ha pagato riduce il debito', () => {
+    let db = saveAccount(family3(), { ...acc('acc-m2-split', ['m2']), splitAccount: true })
+    db = saveTransaction(db, base({ id: 'cena', accountId: 'acc-m2', amount: 9000, paidBy: 'm2', participants: ['m1', 'm2', 'm3'] }))
+    const before = familyBalances(db, db.transactions).find((d) => d.debtor === 'm1' && d.creditor === 'm2')!
+    expect(before.amount).toBe(3000)
+    db = saveTransaction(db, base({ id: 'pareggio', type: 'transfer', accountId: 'acc-cash', toAccountId: 'acc-m2-split', amount: 1000, paidBy: 'm1' }))
+    expect(familyBalances(db, db.transactions).find((d) => d.debtor === 'm1' && d.creditor === 'm2')!.amount).toBe(2000)
+    expect(accountBalances(db)['acc-m2-split']).toBe(0)
+  })
+})

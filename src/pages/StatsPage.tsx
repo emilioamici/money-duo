@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ChevronDown, CircleCheck, Handshake, Wallet } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { NotificationBell } from '../components/Notifications'
-import { categoryBreakdown, debtTone, headlineDebt, familyBalances, filterTransactions, periodRange, sortedAccounts, paidByOthers, summarize, touchesSplitAccount, type Debt } from '../lib/calc'
+import { categoryBreakdown, debtTone, headlineDebt, familyBalances, filterTransactions, periodRange, sortedAccounts, countsInTotals, totalsViewer, summarize, type Debt } from '../lib/calc'
 import { formatMoney } from '../lib/format'
 import { paypalUrl } from '../lib/paypal'
 import { MonthNav, ScopeChips } from '../components/Nav'
@@ -11,6 +11,7 @@ import { Panel } from '../components/Panel'
 import { MascotPeek } from '../components/Mascots'
 import { Donut } from '../components/Donut'
 import { CatBubble, Segmented } from '../components/ui'
+import { SettleSplit } from '../components/SettleSplit'
 import type { CategoryType } from '../types'
 import { t } from '../i18n'
 import { tb } from '../i18n/rich'
@@ -21,11 +22,12 @@ export function StatsPage() {
   const { db, view, nameOf, openTx, me } = useApp()
   const [type, setType] = useState<CategoryType>('expense')
   const [open, setOpen] = useState<string | null>(null)
+  const [pareggia, setPareggia] = useState<Debt | null>(null)
   const { from, to } = periodRange(view.month, view.period)
   // le transazioni sui Conti Split servono solo a dividere le spese: non entrano nelle statistiche (i debiti tra i membri restano)
   // di chi sono le statistiche: del membro scelto nei filtri, altrimenti mie. Le spese divise pagate da altri non entrano
-  const viewer = view.scope !== 'all' && view.scope !== 'shared' ? view.scope : me?.id ?? null
-  const txs = useMemo(() => filterTransactions(db, { from, to, scope: view.scope, accountId: view.accountId, q: '', me: me?.id ?? null }).filter((x) => !touchesSplitAccount(db, x) && !paidByOthers(x, viewer)), [db, view.scope, view.accountId, me, viewer, from.getTime()]) // eslint-disable-line react-hooks/exhaustive-deps
+  const viewer = totalsViewer(view.scope, me?.id ?? null)
+  const txs = useMemo(() => filterTransactions(db, { from, to, scope: view.scope, accountId: view.accountId, q: '', me: me?.id ?? null }).filter((x) => countsInTotals(db, x, viewer)), [db, view.scope, view.accountId, me, viewer, from.getTime()]) // eslint-disable-line react-hooks/exhaustive-deps
   const items = useMemo(() => categoryBreakdown(db, txs, type), [db, txs, type])
   const total = items.reduce((s, i) => s + i.total, 0)
   const sum = summarize(txs)
@@ -56,6 +58,7 @@ export function StatsPage() {
             <span>{tb('<b>{a}</b> deve a <b>{b}</b>', { a: nameOf(d.debtor), b: nameOf(d.creditor) })}</span>
             <span className="flex items-center gap-2">
               <b className={`tabular-nums ${TONE[debtTone(d, me?.id)]}`}>{formatMoney(d.amount)}</b>
+              {actions && d.debtor === me?.id && <button className="btn-soft !px-2.5 !py-1 !text-xs" data-testid="pareggia-split" onClick={() => setPareggia(d)}>{t('Pareggia Split')}</button>}
               {actions && <button className="btn-soft !px-2.5 !py-1 !text-xs" onClick={() => settle(d)}>{t('Rimborsa')}</button>}
               {actions && d.debtor === me?.id && payTo(d.creditor) && <button className="btn-soft !px-2.5 !py-1 !text-xs !text-trf" onClick={() => payPaypal(d)} aria-label={t('Paga {name} con PayPal', { name: nameOf(d.creditor) })}>{t('PayPal')}</button>}
             </span>
@@ -123,6 +126,7 @@ export function StatsPage() {
         </div>
 
       </div>
+      {pareggia && <SettleSplit debt={pareggia} onClose={() => setPareggia(null)} />}
     </div>
   )
 }

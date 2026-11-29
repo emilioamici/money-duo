@@ -81,6 +81,12 @@ export function paidByOthers(tx: Transaction, viewer: MemberId | null): boolean 
   return payers.length > 0 && !payers.includes(viewer)
 }
 
+/** Di chi sono le statistiche e i totali: del membro scelto nei filtri, altrimenti di chi guarda. */
+export const totalsViewer = (scope: Scope, me: MemberId | null): MemberId | null => (scope !== 'all' && scope !== 'shared' ? scope : me)
+
+/** La transazione entra nei totali e nelle statistiche? Non entrano i Conti Split e le spese divise pagate da altri. */
+export const countsInTotals = (db: Db, t: Transaction, viewer: MemberId | null): boolean => !touchesSplitAccount(db, t) && !paidByOthers(t, viewer)
+
 /** Totale liquidità: conti visibili, non nascosti e non esclusi; `include` restringe ulteriormente (es. per membro). */
 export function totalLiquidity(db: Db, bal: Record<string, number>, include: (a: Account) => boolean = () => true): number {
   return db.accounts.filter((a) => !a.hidden && !a.excludeFromTotal && include(a)).reduce((s, a) => s + (bal[a.id] ?? 0), 0)
