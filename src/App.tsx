@@ -41,7 +41,7 @@ function Shell() {
 
   return (
     <div className="mx-auto flex min-h-full max-w-5xl">
-      <aside className="glass sticky top-0 m-3 hidden h-[calc(100dvh-1.5rem)] w-56 shrink-0 flex-col gap-1 rounded-[28px] p-4 md:flex">
+      <aside className="glass sticky top-0 m-3 hidden h-[calc(100dvh-1.5rem)] w-56 shrink-0 flex-col gap-1 rounded-2xl p-4 md:flex">
         <p className="mb-4 px-3 text-xl font-extrabold tracking-tight">Money <span className="text-brand">Duo</span></p>
         {TABS.map((tb) => (
           <button key={tb.id} onClick={() => setTab(tb.id)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold ${tab === tb.id ? 'bg-brand/10 text-brand' : 'text-muted hover:bg-line/50'}`}><tb.icon size={20} />{t(tb.label)}</button>
@@ -51,7 +51,7 @@ function Shell() {
         <button className="btn-soft" onClick={() => setFavOpen(true)}><Star size={18} />{t('Preferiti')}</button>
       </aside>
 
-      <main className="min-w-0 flex-1 pb-40 md:pb-10">
+      <main className="min-w-0 flex-1 pb-32 md:pb-10">
         <AnimatePresence mode="wait" initial={false}>
           <m.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
             {tab === 'home' && <HomePage onOpenSync={goSync} />}
@@ -63,32 +63,32 @@ function Shell() {
       </main>
 
       {fabOpen && <div className="fixed inset-0 z-20 animate-fade bg-ink/30 md:hidden" onClick={() => setFabOpen(false)} />}
-      <div className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-5 z-30 flex flex-col items-end gap-3 md:hidden">
+      <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-5 z-30 flex flex-col items-end gap-3 md:hidden">
         {fabOpen && (
           <>
-            <button onClick={() => { setFabOpen(false); setFavOpen(true) }} className="flex animate-sheet items-center gap-2 glass rounded-full py-3 pl-4 pr-5 text-sm font-semibold">
+            <button onClick={() => { setFabOpen(false); setFavOpen(true) }} className="flex animate-sheet items-center gap-2 glass rounded-xl py-3 pl-4 pr-5 text-sm font-semibold">
               <Star size={18} className="text-brand" />{t('Preferiti')}
             </button>
-            <button onClick={() => { setFabOpen(false); openSplit() }} className="flex animate-sheet items-center gap-2 glass rounded-full py-3 pl-4 pr-5 text-sm font-semibold">
+            <button onClick={() => { setFabOpen(false); openSplit() }} className="flex animate-sheet items-center gap-2 glass rounded-xl py-3 pl-4 pr-5 text-sm font-semibold">
               <Users size={18} className="text-brand" />{t('Nuovo split')}
             </button>
-            <button onClick={() => { setFabOpen(false); openTx() }} className="flex animate-sheet items-center gap-2 glass rounded-full py-3 pl-4 pr-5 text-sm font-semibold">
+            <button onClick={() => { setFabOpen(false); openTx() }} className="flex animate-sheet items-center gap-2 glass rounded-xl py-3 pl-4 pr-5 text-sm font-semibold">
               <Receipt size={18} className="text-brand" />{t('Nuova transazione')}
             </button>
           </>
         )}
         <m.button whileTap={{ scale: 0.9 }} onClick={() => setFabOpen((o) => !o)} aria-label={fabOpen ? t('Chiudi') : t('Aggiungi')} aria-expanded={fabOpen}
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-brand text-onbrand shadow-lg shadow-brand/30 ring-1 ring-inset ring-white/30">
+          className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-onbrand">
           {fabOpen ? <X size={26} /> : <Plus size={28} />}
         </m.button>
       </div>
 
-      <nav className="glass fixed inset-x-4 bottom-4 z-40 grid grid-cols-4 !rounded-full p-1.5 md:hidden" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
+      <nav className="glass fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 !border-x-0 !border-b-0 px-2 pt-1.5 md:hidden" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.375rem)' }}>
         {TABS.map((tb) => (
           <button key={tb.id} onClick={() => setTab(tb.id)} aria-current={tab === tb.id ? 'page' : undefined}
-            className="relative flex flex-col items-center gap-0.5 rounded-full py-2 text-[10px] font-semibold transition active:scale-90">
+            className="relative flex flex-col items-center gap-0.5 rounded-xl py-2 text-[10px] font-semibold transition active:scale-90">
             {/* la «goccia» di vetro è un solo elemento che passa da una scheda all'altra: Framer Motion la anima con una molla */}
-            {tab === tb.id && <m.span layoutId="nav-drop" className="glass-active absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.9 }} />}
+            {tab === tb.id && <m.span layoutId="nav-drop" className="glass-active absolute inset-0 rounded-xl" transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.9 }} />}
             <span className={`relative flex flex-col items-center gap-0.5 transition ${tab === tb.id ? 'text-brand' : 'text-muted'}`}><tb.icon size={22} strokeWidth={tab === tb.id ? 2.6 : 2.1} />{t(tb.label)}</span>
           </button>
         ))}

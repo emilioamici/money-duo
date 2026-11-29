@@ -41,7 +41,7 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
   const color = tx.type === 'income' ? 'text-inc' : tx.type === 'expense' ? 'text-exp' : 'text-trf'
 
   return (
-    <SwipeRow testId="tx-row" onTap={() => openTx({ tx })} buttonClass={`flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-line/30 active:bg-line/50 ${tx.pending ? 'bg-warn/10' : ''}`}
+    <SwipeRow testId="tx-row" onTap={() => openTx({ tx })} buttonClass={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-line/30 active:bg-line/50 ${tx.pending ? 'bg-warn/10' : ''}`}
       actions={[
         ...(tx.pending ? [{ label: 'Approva', icon: <Check size={18} />, className: 'bg-inc', onClick: () => commit((d) => approveTransaction(d, tx.id, nowIso())) }] : []),
         { label: 'Modifica', icon: <Pencil size={18} />, className: 'bg-brand', onClick: () => openTx({ tx }) },

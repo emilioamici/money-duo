@@ -29,47 +29,64 @@ export const parsePercent = (s: string): number | null => {
   return bp >= 0 && bp <= 10000 ? bp : null
 }
 
+/**
+ * Scelta della categoria a griglia, a tre colonne: toccando una categoria principale con sottocategorie si aprono, subito sotto la sua riga,
+ * le sottocategorie (con «Tutta la categoria» per sceglierla senza sottocategoria); le altre si scelgono con un tocco.
+ * `onChange` scatta solo a scelta fatta, e la finestra si chiude.
+ */
 export function CategoryPicker({ type, value, onChange }: { type: 'expense' | 'income'; value: string | null; onChange: (id: string | null) => void }) {
   const { db } = useApp()
   const cur = db.categories.find((c) => c.id === value)
-  const parentId = cur ? cur.parentId ?? cur.id : null
+  const curParent = cur ? cur.parentId ?? cur.id : null
+  const [exp, setExp] = useState<string | null>(curParent && childCategories(db, curParent).length > 0 ? curParent : null)
   const tops = topCategories(db, type)
   // se la categoria corrente è nascosta la mostriamo comunque, così la modifica non la perde
-  const list = cur && !tops.some((t) => t.id === parentId) ? [...tops, db.categories.find((c) => c.id === parentId)!].filter(Boolean) : tops
-  const subs = parentId ? childCategories(db, parentId).concat(cur && cur.parentId && cur.hidden ? [cur] : []) : []
+  const list = cur && !tops.some((t) => t.id === curParent) ? [...tops, db.categories.find((c) => c.id === curParent)!].filter(Boolean) : tops
+  const cell = 'flex min-h-[3rem] items-center justify-center gap-1.5 px-1.5 py-2 text-center text-sm transition active:bg-line/60'
+  const nodes: ReactNode[] = []
+  list.forEach((c, i) => {
+    const subs = childCategories(db, c.id).concat(cur && cur.parentId === c.id && cur.hidden ? [cur] : [])
+    const on = curParent === c.id
+    nodes.push(
+      <button key={c.id} type="button" data-testid="cat-top" aria-expanded={subs.length ? exp === c.id : undefined}
+        onClick={() => (subs.length ? setExp(exp === c.id ? null : c.id) : onChange(c.id))}
+        className={`${cell} rounded-xl ${exp === c.id ? 'bg-line/40' : 'bg-surface'} ${on ? 'font-semibold text-brand' : ''}`}>
+        <span aria-hidden>{c.icon}</span><span className="truncate">{c.name}</span>
+        {subs.length > 0 && <ChevronDown size={14} className={`shrink-0 text-muted transition ${exp === c.id ? 'rotate-180' : ''}`} />}
+      </button>,
+    )
+    // le sottocategorie si aprono sotto la riga che contiene la categoria toccata
+    const rowEnd = i % 3 === 2 || i === list.length - 1
+    if (rowEnd) {
+      const open = list.slice(Math.floor(i / 3) * 3, i + 1).find((x) => x.id === exp)
+      if (open) {
+        const osubs = childCategories(db, open.id).concat(cur && cur.parentId === open.id && cur.hidden ? [cur] : [])
+        nodes.push(
+          <div key={'sub-' + open.id} data-testid="cat-subs" className="col-span-3 grid grid-cols-3 gap-px overflow-hidden rounded-xl bg-line/60">
+            <button type="button" onClick={() => onChange(open.id)} className={`${cell} bg-line/30 ${value === open.id ? 'font-semibold text-brand' : 'text-muted'}`}>{t('Tutta «{name}»', { name: open.name })}</button>
+            {osubs.map((x) => (
+              <button key={x.id} type="button" data-testid="cat-sub" onClick={() => onChange(x.id)} className={`${cell} bg-line/30 ${value === x.id ? 'font-semibold text-brand' : ''}`}>
+                <span aria-hidden>{x.icon}</span><span className="truncate">{x.name}</span>
+              </button>
+            ))}
+          </div>,
+        )
+      }
+    }
+  })
   return (
     <div>
-      <div className="grid grid-cols-4 gap-2">
-        {list.map((c) => (
-          <button key={c.id} type="button" onClick={() => onChange(parentId === c.id && !cur?.parentId ? null : c.id)}
-            className={`flex flex-col items-center gap-1 rounded-xl border p-2 text-[11px] font-medium transition ${parentId === c.id ? 'border-brand bg-brand/10' : 'border-line'}`}>
-            <CatBubble icon={c.icon} color={c.color} size={34} />
-            <span className="w-full truncate text-center">{c.name}</span>
-          </button>
-        ))}
-      </div>
-      {subs.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          {subs.map((s) => (
-            <button key={s.id} type="button" onClick={() => onChange(value === s.id ? parentId : s.id)} className={`chip ${value === s.id ? 'chip-on' : ''}`}>
-              <span>{s.icon}</span>{s.name}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="grid grid-cols-3 gap-1.5">{nodes}</div>
+      {value && <button type="button" className="btn-ghost mt-3 w-full !text-xs" onClick={() => onChange(null)}>{t('Senza categoria')}</button>}
     </div>
   )
 }
 
-/** Finestra di scelta della categoria: si chiude da sola quando si sceglie una categoria "foglia". */
+/** Finestra di scelta della categoria: si chiude da sola appena si sceglie. */
 function CategorySheet({ type, value, onChange, onClose }: { type: 'expense' | 'income'; value: string | null; onChange: (id: string | null) => void; onClose: () => void }) {
-  const { db } = useApp()
   return (
-    <Sheet open onClose={onClose} title={t('Categoria')} footer={<button className="btn-primary w-full" onClick={onClose}>{t('Fatto')}</button>}>
-      <CategoryPicker type={type} value={value} onChange={(id) => {
-        onChange(id)
-        if (!id || childCategories(db, id).length === 0) onClose()
-      }} />
+    <Sheet open onClose={onClose} title={t('Categoria')}>
+      <CategoryPicker type={type} value={value} onChange={(id) => { onChange(id); onClose() }} />
     </Sheet>
   )
 }

@@ -84,7 +84,7 @@ export function NotificationToast() {
       {toast && (
     <m.div key={toast.id} className="pt-safe fixed inset-x-0 top-0 z-[65] flex justify-center px-3 pt-3" role="status" aria-live="polite"
       initial={{ opacity: 0, y: -20, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -20, scale: 0.95 }} transition={{ type: 'spring', stiffness: 380, damping: 32 }}>
-      <div className="flex w-full max-w-md items-start gap-3 glass-strong rounded-3xl p-3">
+      <div className="flex w-full max-w-md items-start gap-3 glass-strong rounded-2xl p-3">
         <button className="flex min-w-0 flex-1 items-start gap-3 text-left" onClick={() => { dismissToast(); setCenterOpen(true) }}>
           <Icon n={toast} />
           <span className="min-w-0"><span className="block text-sm font-bold">{toast.title}</span><span className="block truncate text-xs text-muted">{toast.body}</span></span>
