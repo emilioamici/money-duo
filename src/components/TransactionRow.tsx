@@ -65,10 +65,13 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
       </span>
       <span className="flex max-w-[52%] shrink-0 flex-col items-end gap-1">
         {/* in alto a destra, sopra l'importo: badge dello split, tag e simbolo di Wallet (se c'è) */}
-        <span className="flex flex-wrap items-center justify-end gap-1 empty:hidden" data-testid="tx-badges">
+        <span className="flex items-start justify-end gap-1 empty:hidden" data-testid="tx-badges">
+          <span className="flex min-w-0 flex-wrap items-center justify-end gap-1 empty:hidden">
+            {badge && <span className="inline-block rounded-lg bg-brand/10 px-2 py-0.5 text-[10px] font-semibold leading-tight text-brand">{badge}</span>}
+            {(tx.tags ?? []).map((g) => <span key={g} className="inline-block rounded-full bg-line/70 px-2 py-0.5 text-[10px] font-medium text-muted">#{g}</span>)}
+          </span>
+          {/* il simbolo di Wallet sta sempre all'estrema destra */}
           <WalletMark tx={tx} />
-          {badge && <span className="inline-block rounded-lg bg-brand/10 px-2 py-0.5 text-[10px] font-semibold leading-tight text-brand">{badge}</span>}
-          {(tx.tags ?? []).map((g) => <span key={g} className="inline-block rounded-full bg-line/70 px-2 py-0.5 text-[10px] font-medium text-muted">#{g}</span>)}
         </span>
         <span className={`text-[15px] font-semibold tabular-nums ${color}`}>{tx.type === 'expense' ? '−' : tx.type === 'income' ? '+' : ''}{formatMoney(tx.amount)}</span>
       </span>
