@@ -21,10 +21,12 @@ export const RELEASES: Release[] = [
     it: [
       'Il «Pareggia Split» non compare più tra le transazioni né nei conteggi, e non muove più il grafico della liquidità nelle statistiche. Lo ritrovi nel dettaglio dei conti coinvolti.',
       'La selezione delle persone in alto (Tutti, Condivisi, nomi) è più minimal: solo testo con una sottolineatura sulla voce scelta.',
+      'Nuovo flag «Disponibile per i pagamenti» nei conti: se ne segni almeno uno, nelle nuove uscite compaiono solo i conti segnati (nelle entrate e nei trasferimenti restano tutti). Se non ne segni nessuno, tutto resta come prima.',
     ],
     en: [
       '«Settle Split» no longer shows up among the transactions or in the counts, and no longer moves the liquidity chart in the statistics. You can still find it in the details of the accounts involved.',
       'The people selector at the top (All, Shared, names) is more minimal: text only, with an underline on the selected one.',
+      'New «Available for payments» flag on accounts: if you mark at least one, new expenses only list the marked accounts (income and transfers still list all of them). If you mark none, everything stays as before.',
     ],
   },
   {

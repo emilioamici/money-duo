@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDefaultDb, createFamilyDb, isPristine } from './defaults'
-import { accountBalances, isSettlement, paidByOthers, splitAccountOf, touchesSplitAccount, allTags, categoryBreakdown, expenseShares, familyBalances, filterTransactions, involvedAccountIds, isSharedAccount, isSplit, liquiditySeries, normalizeTag, totalLiquidity, txPayerIds, visibleTo } from './calc'
+import { accountBalances, isSettlement, payableAccounts, paidByOthers, splitAccountOf, touchesSplitAccount, allTags, categoryBreakdown, expenseShares, familyBalances, filterTransactions, involvedAccountIds, isSharedAccount, isSplit, liquiditySeries, normalizeTag, totalLiquidity, txPayerIds, visibleTo } from './calc'
 import { mergeDb, parseDb, replaceData, sameData } from './merge'
 import { deactivateMember, deleteCategory, deleteTransaction, newMember, saveAccount, saveFamilyName, saveMember, saveTransaction, setCategoryHidden } from './mutations'
 import { parseAmount } from './format'
@@ -477,5 +477,20 @@ describe('Pareggia Split', () => {
     expect(filterTransactions(db, { ...f, hideSettlements: true }).some((x) => x.id === 'pareggio')).toBe(false)
     const without = liquiditySeries({ ...db, transactions: [] }, 2026, 'm1', new Date(2026, 11, 31))
     expect(liquiditySeries(db, 2026, 'm1', new Date(2026, 11, 31)).points).toEqual(without.points)
+  })
+})
+
+describe('Disponibile per i pagamenti', () => {
+  const list = [acc('a', ['m1']), { ...acc('b', ['m1']), forPayments: true }, acc('c', ['m1'])]
+  it('con almeno un conto segnato restano solo quelli (più quello già scelto)', () => {
+    expect(payableAccounts(list).map((a) => a.id)).toEqual(['b'])
+    expect(payableAccounts(list, 'c').map((a) => a.id)).toEqual(['b', 'c'])
+  })
+  it('senza conti segnati compaiono tutti', () => {
+    expect(payableAccounts(list.map((a) => ({ ...a, forPayments: undefined }))).length).toBe(3)
+  })
+  it('il flag sopravvive a lettura e salvataggio del file', () => {
+    const db = saveAccount(family3(), { ...acc('acc-pay', ['m1']), forPayments: true })
+    expect(parseDb(JSON.parse(JSON.stringify(db))).accounts.find((a) => a.id === 'acc-pay')?.forPayments).toBe(true)
   })
 })

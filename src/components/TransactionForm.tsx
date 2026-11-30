@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { AlertTriangle, Trash2, Users } from 'lucide-react'
 import type { Transaction, TxType } from '../types'
 import { useApp, type TxFormState } from '../store/AppProvider'
-import { accountById, sortedAccounts, visibleTo } from '../lib/calc'
+import { accountById, payableAccounts, sortedAccounts, visibleTo } from '../lib/calc'
 import { centsToInput, fromLocalInput, parseAmount, toLocalInput } from '../lib/format'
 import { nowIso, uid } from '../lib/ids'
 import { deleteTransaction, saveTransaction } from '../lib/mutations'
@@ -24,7 +24,11 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
   )
   const seed = { ...initial, ...tx }
 
-  const defaultAcc = accounts.find((a) => a.id === prefs.lastAccountId)?.id ?? accounts[0]?.id ?? ''
+  // nelle nuove uscite si propongono solo i conti «disponibili per i pagamenti» (se ce ne sono)
+  const spendable = payableAccounts(accounts)
+  const startsAsExpense = (seed.type ?? 'expense') === 'expense'
+  const defaultList = startsAsExpense ? spendable : accounts
+  const defaultAcc = defaultList.find((a) => a.id === prefs.lastAccountId)?.id ?? defaultList[0]?.id ?? ''
   /** conto personale -> quel membro; conto condiviso -> nessun pagatore in particolare */
   const payerFor = (accountId: string) => {
     const a = accs.get(accountId)
@@ -57,6 +61,8 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
   }
   const changeType = (t: TxType) => {
     setType(t)
+    // passando a «Uscita» in una nuova transazione, un conto non disponibile per i pagamenti cede il posto al primo che lo è
+    if (t === 'expense' && !tx && !spendable.some((a) => a.id === accountId) && spendable[0]) pickAccount(spendable[0].id)
     if (t === 'transfer' || (categoryId && db.categories.find((c) => c.id === categoryId)?.type !== t)) setCategoryId(null)
   }
 
@@ -93,7 +99,7 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
     } })
   }
 
-  const options = (skip?: string) => accounts.filter((a) => a.id !== skip).map((a) => ({ value: a.id, label: accountLabel(a, nameOf) }))
+  const options = (skip?: string) => (type === 'expense' ? payableAccounts(accounts, accountId) : accounts).filter((a) => a.id !== skip).map((a) => ({ value: a.id, label: accountLabel(a, nameOf) }))
 
   return (
     <Sheet open onClose={onClose} title={tx ? t('Modifica transazione') : t('Nuova transazione')}

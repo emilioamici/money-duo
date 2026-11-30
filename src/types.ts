@@ -62,6 +62,11 @@ export interface Account {
    * e il suo saldo è sempre zero, qualunque spesa ci finisca. Assente = conto normale.
    */
   splitAccount?: boolean
+  /**
+   * «Disponibile per i pagamenti»: se almeno un conto è segnato, nelle nuove uscite si scelgono solo i conti segnati
+   * (chi non ne ha segnato nessuno li vede tutti). Assente = non segnato.
+   */
+  forPayments?: boolean
   hidden: boolean
   order: number
   /** membro che ha creato / modificato per ultimo il conto (serve alle notifiche) */

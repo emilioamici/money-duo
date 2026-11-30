@@ -62,6 +62,15 @@ export function accountBalances(db: Db): Record<string, number> {
   return bal
 }
 
+/**
+ * Conti tra cui scegliere in una nuova uscita: quelli «disponibili per i pagamenti» se ce n'è almeno uno tra `list`,
+ * altrimenti tutti. `keep` (il conto già scelto) resta sempre.
+ */
+export function payableAccounts(list: Account[], keep?: string): Account[] {
+  if (!list.some((a) => a.forPayments)) return list
+  return list.filter((a) => a.forPayments || a.id === keep)
+}
+
 /** Il Conto Split di un membro (se l'ha impostato). */
 export const splitAccountOf = (db: Db, member: MemberId): Account | undefined => db.accounts.find((a) => a.splitAccount && !a.hidden && a.members.length === 1 && a.members[0] === member)
 

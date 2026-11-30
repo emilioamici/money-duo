@@ -161,6 +161,7 @@ export function parseDb(input: unknown): Db {
     initialBalance: Math.round(num(x.initialBalance)),
     excludeFromTotal: bool(x.excludeFromTotal),
     ...(x.splitAccount === true ? { splitAccount: true } : {}),
+    ...(x.forPayments === true ? { forPayments: true } : {}),
     hidden: bool(x.hidden),
     order: num(x.order, i),
     by: typeof x.by === 'string' ? x.by : null,
