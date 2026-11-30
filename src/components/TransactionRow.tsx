@@ -61,15 +61,15 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
           <span className="truncate">{title}</span>
         </span>
         <span className="block truncate text-xs text-muted">{timeLabel(tx.date)} · {tx.type === 'transfer' ? sub : accName(from) + (extraAccounts > 0 ? ` +${extraAccounts}` : '')}</span>
-        <span className="mt-0.5 flex flex-wrap gap-1 empty:hidden">
-          {tx.pending && <span data-testid="pending-chip" className="inline-block rounded-lg bg-warn/20 px-2 py-0.5 text-[11px] font-bold leading-tight text-warn">{t(tx.pending === 'complete' ? 'Da completare' : 'Da approvare')}</span>}
+        {tx.pending && <span data-testid="pending-chip" className="mt-0.5 inline-block rounded-lg bg-warn/20 px-2 py-0.5 text-[11px] font-bold leading-tight text-warn">{t(tx.pending === 'complete' ? 'Da completare' : 'Da approvare')}</span>}
+      </span>
+      <span className="flex max-w-[52%] shrink-0 flex-col items-end gap-1">
+        {/* in alto a destra, sopra l'importo: badge dello split, tag e simbolo di Wallet (se c'è) */}
+        <span className="flex flex-wrap items-center justify-end gap-1 empty:hidden" data-testid="tx-badges">
+          <WalletMark tx={tx} />
           {badge && <span className="inline-block rounded-lg bg-brand/10 px-2 py-0.5 text-[10px] font-semibold leading-tight text-brand">{badge}</span>}
           {(tx.tags ?? []).map((g) => <span key={g} className="inline-block rounded-full bg-line/70 px-2 py-0.5 text-[10px] font-medium text-muted">#{g}</span>)}
         </span>
-      </span>
-      <span className="flex shrink-0 flex-col items-end gap-1">
-        {/* il simbolo sta un po' più in alto, staccato dall'importo */}
-        <span className="relative -top-1 empty:hidden"><WalletMark tx={tx} /></span>
         <span className={`text-[15px] font-semibold tabular-nums ${color}`}>{tx.type === 'expense' ? '−' : tx.type === 'income' ? '+' : ''}{formatMoney(tx.amount)}</span>
       </span>
     </SwipeRow>
