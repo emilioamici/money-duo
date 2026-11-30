@@ -62,6 +62,11 @@ export interface Account {
    * e il suo saldo è sempre zero, qualunque spesa ci finisca. Assente = conto normale.
    */
   splitAccount?: boolean
+  /**
+   * «Disponibile per i pagamenti»: se almeno un conto è segnato, nelle nuove uscite si scelgono solo i conti segnati
+   * (chi non ne ha segnato nessuno li vede tutti). Assente = non segnato.
+   */
+  forPayments?: boolean
   hidden: boolean
   order: number
   /** membro che ha creato / modificato per ultimo il conto (serve alle notifiche) */
@@ -121,6 +126,8 @@ export interface Transaction {
    * e `paidBy` null; la somma dei pagamenti è uguale all'importo.
    */
   payments?: Payment[] | null
+  /** rettifica del saldo di un conto («Modifica saldo attuale»): cambia il saldo ma non conta nelle statistiche né nei totali */
+  adjustment?: boolean
   /** etichette libere (es. "vacanza", "lidl") */
   tags?: string[]
   /**

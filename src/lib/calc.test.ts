@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDefaultDb, createFamilyDb, isPristine } from './defaults'
-import { accountBalances, paidByOthers, splitAccountOf, touchesSplitAccount, allTags, categoryBreakdown, expenseShares, familyBalances, filterTransactions, involvedAccountIds, isSharedAccount, isSplit, liquiditySeries, normalizeTag, totalLiquidity, txPayerIds, visibleTo } from './calc'
+import { accountBalances, countsInTotals, isSettlement, payableAccounts, paidByOthers, splitAccountOf, touchesSplitAccount, allTags, categoryBreakdown, expenseShares, familyBalances, filterTransactions, involvedAccountIds, isSharedAccount, isSplit, liquiditySeries, normalizeTag, totalLiquidity, txPayerIds, visibleTo } from './calc'
 import { mergeDb, parseDb, replaceData, sameData } from './merge'
 import { deactivateMember, deleteCategory, deleteTransaction, newMember, saveAccount, saveFamilyName, saveMember, saveTransaction, setCategoryHidden } from './mutations'
 import { parseAmount } from './format'
@@ -466,5 +466,46 @@ describe('Pareggia Split', () => {
     db = saveTransaction(db, base({ id: 'pareggio', type: 'transfer', accountId: 'acc-cash', toAccountId: 'acc-m2-split', amount: 1000, paidBy: 'm1' }))
     expect(familyBalances(db, db.transactions).find((d) => d.debtor === 'm1' && d.creditor === 'm2')!.amount).toBe(2000)
     expect(accountBalances(db)['acc-m2-split']).toBe(0)
+  })
+  it('il pareggio non compare tra le transazioni filtrate e non muove la liquidità delle statistiche', () => {
+    let db = saveAccount(family3(), { ...acc('acc-m2-split', ['m2']), splitAccount: true })
+    const pareggio = base({ id: 'pareggio', type: 'transfer', accountId: 'acc-cash', toAccountId: 'acc-m2-split', amount: 1000, paidBy: 'm1' })
+    db = saveTransaction(db, pareggio)
+    expect(isSettlement(db, pareggio)).toBe(true)
+    const f = { from: new Date(2026, 0, 1), to: new Date(2027, 0, 1), scope: 'all' as const, accountId: 'all', q: '', me: 'm1' }
+    expect(filterTransactions(db, f).some((x) => x.id === 'pareggio')).toBe(true)
+    expect(filterTransactions(db, { ...f, hideSettlements: true }).some((x) => x.id === 'pareggio')).toBe(false)
+    const without = liquiditySeries({ ...db, transactions: [] }, 2026, 'm1', new Date(2026, 11, 31))
+    expect(liquiditySeries(db, 2026, 'm1', new Date(2026, 11, 31)).points).toEqual(without.points)
+  })
+})
+
+describe('Disponibile per i pagamenti', () => {
+  const list = [acc('a', ['m1']), { ...acc('b', ['m1']), forPayments: true }, acc('c', ['m1'])]
+  it('con almeno un conto segnato restano solo quelli (più quello già scelto)', () => {
+    expect(payableAccounts(list).map((a) => a.id)).toEqual(['b'])
+    expect(payableAccounts(list, 'c').map((a) => a.id)).toEqual(['b', 'c'])
+  })
+  it('senza conti segnati compaiono tutti', () => {
+    expect(payableAccounts(list.map((a) => ({ ...a, forPayments: undefined }))).length).toBe(3)
+  })
+  it('il flag sopravvive a lettura e salvataggio del file', () => {
+    const db = saveAccount(family3(), { ...acc('acc-pay', ['m1']), forPayments: true })
+    expect(parseDb(JSON.parse(JSON.stringify(db))).accounts.find((a) => a.id === 'acc-pay')?.forPayments).toBe(true)
+  })
+})
+
+describe('Rettifica saldo', () => {
+  it('cambia il saldo ma non conta nei totali e nelle statistiche', () => {
+    let db = family3()
+    const adj = base({ id: 'adj', type: 'income', accountId: 'acc-m2', amount: 5000, adjustment: true })
+    db = saveTransaction(db, adj)
+    expect(accountBalances(db)['acc-m2']).toBe(5000)
+    expect(countsInTotals(db, adj, 'm1')).toBe(false)
+    expect(countsInTotals(db, { ...adj, adjustment: undefined }, 'm1')).toBe(true)
+  })
+  it('il segno resta dopo lettura e salvataggio del file', () => {
+    const db = saveTransaction(family3(), base({ id: 'adj2', type: 'expense', accountId: 'acc-m2', amount: 300, adjustment: true }))
+    expect(parseDb(JSON.parse(JSON.stringify(db))).transactions.find((x) => x.id === 'adj2')?.adjustment).toBe(true)
   })
 })

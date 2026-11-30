@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { Account, AccountGroup } from '../types'
 import { useApp } from '../store/AppProvider'
 import { centsToInput, parseAmount } from '../lib/format'
 import { nowIso, uid } from '../lib/ids'
-import { accountInUse, deleteAccount, nextOrder, saveAccount } from '../lib/mutations'
+import { accountInUse, deleteAccount, nextOrder, saveAccount, saveTransaction } from '../lib/mutations'
+import { accountBalances } from '../lib/calc'
 import { Field, MemberChips, Sheet, Toggle } from './ui'
 import { ask } from './dialogs'
 import { t } from '../i18n'
@@ -18,23 +19,38 @@ export function AccountForm({ account, onClose }: { account?: Account; onClose: 
   const [group, setGroup] = useState<AccountGroup>(account?.group ?? 'bank')
   const [everyone, setEveryone] = useState(account ? account.members.length === 0 : false)
   const [ids, setIds] = useState<string[]>(account ? account.members : me ? [me.id] : [])
-  const [initial, setInitial] = useState(account ? centsToInput(account.initialBalance) : '')
+  // «Modifica saldo attuale»: si scrive il saldo reale e l'app registra la differenza come «Rettifica saldo»
+  const currentBalance = useMemo(() => (account ? accountBalances(db)[account.id] ?? 0 : 0), [db, account])
+  const [balance, setBalance] = useState(account ? centsToInput(currentBalance) : '')
   const [exclude, setExclude] = useState(account?.excludeFromTotal ?? false)
   const [hidden, setHidden] = useState(account?.hidden ?? false)
   const [split, setSplit] = useState(account?.splitAccount ?? false)
+  const [payments, setPayments] = useState(account?.forPayments ?? false)
   const [error, setError] = useState('')
   const used = account ? accountInUse(db, account.id) : false
 
   const save = () => {
     if (!name.trim()) return setError(t('Inserisci un nome.'))
     if (!everyone && ids.length === 0) return setError(t('Scegli almeno un membro oppure «Tutta la famiglia».'))
-    const bal = initial.trim() ? parseAmount(initial) : 0
-    if (bal === null) return setError(t('Saldo iniziale non valido.'))
+    const target = balance.trim() ? parseAmount(balance) : currentBalance
+    if (target === null) return setError(t('Saldo non valido.'))
+    const isSplit = split && !everyone && ids.length === 1
+    const diff = isSplit ? 0 : target - currentBalance
     const now = nowIso()
-    commit((d) => saveAccount(d, {
-      id: account?.id ?? uid(), name: name.trim(), group, members: everyone ? [] : ids, initialBalance: bal, excludeFromTotal: exclude, splitAccount: split && !everyone && ids.length === 1, hidden,
+    const accId = account?.id ?? uid()
+    commit((d) => {
+      const withAcc = saveAccount(d, {
+      id: accId, name: name.trim(), group, members: everyone ? [] : ids, initialBalance: account?.initialBalance ?? 0, excludeFromTotal: exclude, splitAccount: split && !everyone && ids.length === 1, ...(payments ? { forPayments: true } : {}), hidden,
       order: account?.order ?? nextOrder(d.accounts), by: me?.id ?? null, createdAt: account?.createdAt ?? now, updatedAt: now,
-    }))
+      })
+      if (diff === 0) return withAcc
+      const owner = !everyone && ids.length === 1 ? ids[0] : null
+      return saveTransaction(withAcc, {
+        id: uid(), type: diff > 0 ? 'income' : 'expense', amount: Math.abs(diff), date: now, accountId: accId, toAccountId: null, categoryId: null,
+        title: t('Rettifica saldo'), note: '', paidBy: owner, participants: [], splitMode: 'equal', splitValues: null, payments: null, tags: [], adjustment: true,
+        by: me?.id ?? null, createdAt: now, updatedAt: now,
+      })
+    })
     onClose()
   }
 
@@ -62,10 +78,15 @@ export function AccountForm({ account, onClose }: { account?: Account; onClose: 
         <div className="mb-2"><Toggle checked={everyone} onChange={setEveryone} label={t('Tutta la famiglia')} hint={t('Include anche i membri che verranno aggiunti in futuro')} /></div>
         {!everyone && <MemberChips multi value={ids} onChange={setIds} includeIds={account?.members ?? []} />}
       </Field>
-      <Field label={t('Saldo iniziale (opzionale)')}><input className="input" inputMode="decimal" placeholder={t('0,00')} value={initial} onChange={(e) => setInitial(e.target.value)} /></Field>
+      {!(split && !everyone && ids.length === 1) && (
+        <Field label={account ? t('Modifica saldo attuale') : t('Saldo attuale (opzionale)')} hint={t('Scrivi il saldo reale del conto: l\'app registra la differenza come «Rettifica saldo» (non conta nelle statistiche).')}>
+          <input className="input" inputMode="decimal" data-testid="account-balance" placeholder={t('0,00')} value={balance} onChange={(e) => setBalance(e.target.value)} />
+        </Field>
+      )}
       {!everyone && ids.length === 1 && (
         <Toggle checked={split} onChange={setSplit} label={t('Conto Split')} hint={t('Il conto che si usa per dividere le spese: uno solo per persona, preselezionato quando paghi uno split. Il suo saldo è sempre zero, qualunque spesa ci finisca.')} />
       )}
+      <Toggle checked={payments} onChange={setPayments} label={t('Disponibile per i pagamenti')} hint={t('Nelle nuove uscite compaiono solo i conti segnati così. Se non ne segni nessuno, compaiono tutti.')} />
       <Toggle checked={exclude} onChange={setExclude} label={t('Escludi dal totale liquidità')} hint={t('Per investimenti o fondi vincolati')} />
       <Toggle checked={hidden} onChange={setHidden} label={t('Nascondi conto')} hint={t('Lo storico resta salvato; riattivabile da Conti → Mostra nascosti')} />
       {used && account && <p className="text-xs text-muted">{t('Il conto ha transazioni collegate: non può essere eliminato, ma solo nascosto.')}</p>}

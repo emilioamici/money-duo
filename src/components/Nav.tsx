@@ -67,8 +67,12 @@ export function ScopeChips() {
   const { view, setView, members } = useApp()
   const items: Array<[Scope, string]> = [['all', t('Tutti')], ['shared', t('Condivisi')], ...members.map((m): [Scope, string] => [m.id, m.name])]
   return (
-    <div className="no-scrollbar flex gap-2 overflow-x-auto">
-      {items.map(([k, l]) => <button key={k} onClick={() => setView({ scope: k })} className={`chip ${view.scope === k ? 'chip-on' : ''}`}>{l}</button>)}
+    // minimal: solo testo, con una sottolineatura sulla voce attiva (niente pillole)
+    <div role="tablist" className="no-scrollbar -mx-4 flex gap-5 overflow-x-auto border-b border-line px-4">
+      {items.map(([k, l]) => (
+        <button key={k} role="tab" aria-selected={view.scope === k} onClick={() => setView({ scope: k })}
+          className={`-mb-px shrink-0 whitespace-nowrap border-b-2 pb-2 text-sm transition ${view.scope === k ? 'border-brand font-semibold text-ink' : 'border-transparent font-medium text-muted'}`}>{l}</button>
+      ))}
     </div>
   )
 }

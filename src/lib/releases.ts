@@ -17,6 +17,21 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.0.46', date: '2026-11-30',
+    it: [
+      'Il «Pareggia Split» non compare più tra le transazioni né nei conteggi, e non muove più il grafico della liquidità nelle statistiche. Lo ritrovi nel dettaglio dei conti coinvolti.',
+      'La selezione delle persone in alto (Tutti, Condivisi, nomi) è più minimal: solo testo con una sottolineatura sulla voce scelta.',
+      'Nuovo flag «Disponibile per i pagamenti» nei conti: se ne segni almeno uno, nelle nuove uscite compaiono solo i conti segnati (nelle entrate e nei trasferimenti restano tutti). Se non ne segni nessuno, tutto resta come prima.',
+      'Nei conti, al posto di «Saldo iniziale» c\'è «Modifica saldo attuale»: scrivi il saldo reale e l\'app registra la differenza come «Rettifica saldo». Le rettifiche cambiano il saldo ma non contano nelle statistiche né nei totali.',
+    ],
+    en: [
+      '«Settle Split» no longer shows up among the transactions or in the counts, and no longer moves the liquidity chart in the statistics. You can still find it in the details of the accounts involved.',
+      'The people selector at the top (All, Shared, names) is more minimal: text only, with an underline on the selected one.',
+      'New «Available for payments» flag on accounts: if you mark at least one, new expenses only list the marked accounts (income and transfers still list all of them). If you mark none, everything stays as before.',
+      'On accounts, «Opening balance» is replaced by «Edit current balance»: enter the real balance and the app records the difference as a «Balance adjustment». Adjustments change the balance but do not count in the statistics or the totals.',
+    ],
+  },
+  {
     version: '1.0.45', date: '2026-11-30',
     it: [
       'L\'icona dell\'app ha lo sfondo arancione (come Claude). Su iPhone, per vederla, elimina l\'app dalla schermata Home e aggiungila di nuovo da Safari.',

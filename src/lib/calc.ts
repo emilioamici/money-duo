@@ -62,6 +62,15 @@ export function accountBalances(db: Db): Record<string, number> {
   return bal
 }
 
+/**
+ * Conti tra cui scegliere in una nuova uscita: quelli «disponibili per i pagamenti» se ce n'è almeno uno tra `list`,
+ * altrimenti tutti. `keep` (il conto già scelto) resta sempre.
+ */
+export function payableAccounts(list: Account[], keep?: string): Account[] {
+  if (!list.some((a) => a.forPayments)) return list
+  return list.filter((a) => a.forPayments || a.id === keep)
+}
+
 /** Il Conto Split di un membro (se l'ha impostato). */
 export const splitAccountOf = (db: Db, member: MemberId): Account | undefined => db.accounts.find((a) => a.splitAccount && !a.hidden && a.members.length === 1 && a.members[0] === member)
 
@@ -81,11 +90,14 @@ export function paidByOthers(tx: Transaction, viewer: MemberId | null): boolean 
   return payers.length > 0 && !payers.includes(viewer)
 }
 
+/** Un «pareggio split»: trasferimento da o verso un Conto Split. Non conta come transazione né nelle statistiche (si vede nel dettaglio dei conti). */
+export const isSettlement = (db: Db, t: Transaction): boolean => t.type === 'transfer' && touchesSplitAccount(db, t)
+
 /** Di chi sono le statistiche e i totali: del membro scelto nei filtri, altrimenti di chi guarda. */
 export const totalsViewer = (scope: Scope, me: MemberId | null): MemberId | null => (scope !== 'all' && scope !== 'shared' ? scope : me)
 
-/** La transazione entra nei totali e nelle statistiche? Non entrano i Conti Split e le spese divise pagate da altri. */
-export const countsInTotals = (db: Db, t: Transaction, viewer: MemberId | null): boolean => !touchesSplitAccount(db, t) && !paidByOthers(t, viewer)
+/** La transazione entra nei totali e nelle statistiche? Non entrano le rettifiche di saldo, i Conti Split e le spese divise pagate da altri. */
+export const countsInTotals = (db: Db, t: Transaction, viewer: MemberId | null): boolean => !t.adjustment && !touchesSplitAccount(db, t) && !paidByOthers(t, viewer)
 
 /** Totale liquidità: conti visibili, non nascosti e non esclusi; `include` restringe ulteriormente (es. per membro). */
 export function totalLiquidity(db: Db, bal: Record<string, number>, include: (a: Account) => boolean = () => true): number {
@@ -133,6 +145,8 @@ export interface Filters {
   accountId: string // 'all' oppure id
   q: string
   me: MemberId | null
+  /** non includere i pareggi split (trasferimenti da o verso un Conto Split) */
+  hideSettlements?: boolean
   /** filtri avanzati (solo schermata Transazioni) */
   adv?: TxFilters
 }
@@ -180,6 +194,7 @@ export function filterTransactions(db: Db, f: Filters): Transaction[] {
       if (!inScope(db, accs, t, f.scope, f.me)) return false
       if (f.accountId !== 'all' && !involvedAccountIds(t).includes(f.accountId)) return false
       if (adv && !matchesFilters(t, adv, catIds, tagSet)) return false
+      if (f.hideSettlements && isSettlement(db, t)) return false
       if (q) {
         const hay = [t.title, t.note, cats.get(t.categoryId ?? '')?.name, ...involvedAccountIds(t).map((id) => accs.get(id)?.name), ...(t.tags ?? []).map((g) => '#' + g), (t.amount / 100).toFixed(2).replace('.', ',')]
           .filter(Boolean).join(' ').toLowerCase()
@@ -399,6 +414,8 @@ export function liquiditySeries(db: Db, year: number, me: MemberId | null, now: 
   const flows: Array<{ t: number; delta: number }> = []
   for (const t of db.transactions) {
     const ts = new Date(t.date).getTime()
+    // i pareggi split non muovono la liquidità delle statistiche
+    if (touchesSplitAccount(db, t)) continue
     const push = (accountId: string | null | undefined, delta: number) => { if (accountId && counted.has(accountId)) flows.push({ t: ts, delta }) }
     if (t.type === 'expense') for (const p of txPayments(t)) push(p.accountId, -p.amount)
     else if (t.type === 'income') push(t.accountId, t.amount)
