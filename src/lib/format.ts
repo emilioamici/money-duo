@@ -76,6 +76,20 @@ export function dayLabel(key: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
+/** Pezzi dell'intestazione di un giorno: numero, giorno della settimana («Oggi» e «Ieri» quando serve), mese e anno. */
+export function dayParts(key: string): { day: number; weekday: string; sunday: boolean; monthYear: string } {
+  const [y, m, d] = key.split('-').map(Number)
+  const date = new Date(y, m - 1, d)
+  const today = new Date()
+  const diff = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime() - date.getTime()) / 86_400_000)
+  const wd = new Intl.DateTimeFormat(locale(), { weekday: 'short' }).format(date).replace('.', '')
+  return {
+    day: d, sunday: date.getDay() === 0,
+    weekday: diff === 0 ? t('Oggi') : diff === 1 ? t('Ieri') : wd.charAt(0).toUpperCase() + wd.slice(1),
+    monthYear: new Intl.DateTimeFormat(locale(), { month: 'short', year: 'numeric' }).format(date).replace('.', ''),
+  }
+}
+
 export const timeLabel = (iso: string): string =>
   new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
 

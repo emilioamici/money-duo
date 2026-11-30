@@ -2,7 +2,6 @@ import type { Transaction } from '../types'
 import { useApp } from '../store/AppProvider'
 import { accountById, categoryById, involvedAccountIds, isSplit, txPayerIds, visibleTo } from '../lib/calc'
 import { formatMoney, timeLabel } from '../lib/format'
-import { CatBubble } from './ui'
 import { useMemo } from 'react'
 import { t } from '../i18n'
 import { AlertTriangle, ArrowLeftRight, Check, Copy, Pencil, Trash2 } from 'lucide-react'
@@ -41,32 +40,37 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
   const color = tx.type === 'income' ? 'text-inc' : tx.type === 'expense' ? 'text-exp' : 'text-trf'
 
   return (
-    <SwipeRow testId="tx-row" onTap={() => openTx({ tx })} buttonClass={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition hover:bg-line/30 active:bg-line/50 ${tx.pending ? 'bg-warn/10' : ''}`}
+    <SwipeRow testId="tx-row" onTap={() => openTx({ tx })} buttonClass={`flex w-full items-center gap-3 px-4 py-2 text-left transition hover:bg-line/30 active:bg-line/50 ${tx.pending ? 'bg-warn/10' : ''}`}
       actions={[
         ...(tx.pending ? [{ label: 'Approva', icon: <Check size={18} />, className: 'bg-inc', onClick: () => commit((d) => approveTransaction(d, tx.id, nowIso())) }] : []),
         { label: 'Modifica', icon: <Pencil size={18} />, className: 'bg-brand', onClick: () => openTx({ tx }) },
         { label: 'Copia', icon: <Copy size={18} />, className: 'bg-trf', onClick: () => copy(tx) },
         { label: 'Elimina', icon: <Trash2 size={18} />, className: 'bg-exp', onClick: () => void remove() },
       ]}>
-      {tx.type === 'transfer'
-        ? <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-trf/15 text-trf"><ArrowLeftRight size={18} /></span>
-        : <CatBubble icon={cat?.icon ?? '❔'} color={cat?.color ?? '#94a3b8'} />}
+      {/* colonna sinistra: categoria principale e sottocategoria su due righe, come nei registri dei conti */}
+      <span className="w-[5.5rem] shrink-0 text-[13px] leading-tight text-muted" data-testid="tx-cat">
+        {tx.type === 'transfer'
+          ? <span className="flex items-center gap-1 text-trf"><ArrowLeftRight size={14} />{t('Giroconto')}</span>
+          : cat
+            ? <><span className="block truncate">{parent?.name ?? cat.name}</span>{parent && <span className="block truncate">{cat.name}</span>}</>
+            : <span className="block">{t('Senza categoria')}</span>}
+      </span>
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1 font-semibold">
+        <span className="flex items-center gap-1 text-[15px] font-semibold leading-tight">
           {tx.pending && <AlertTriangle size={15} className="shrink-0 text-warn" aria-label={t(tx.pending === 'complete' ? 'Da completare' : 'Da approvare')} />}
           <span className="truncate">{title}</span>
         </span>
-        <span className="block truncate text-xs text-muted">{timeLabel(tx.date)} · {sub}</span>
-        <span className="mt-0.5 flex flex-wrap gap-1">
+        <span className="block truncate text-xs text-muted">{timeLabel(tx.date)} · {tx.type === 'transfer' ? sub : accName(from) + (extraAccounts > 0 ? ` +${extraAccounts}` : '')}</span>
+        <span className="mt-0.5 flex flex-wrap gap-1 empty:hidden">
           {tx.pending && <span data-testid="pending-chip" className="inline-block rounded-lg bg-warn/20 px-2 py-0.5 text-[11px] font-bold leading-tight text-warn">{t(tx.pending === 'complete' ? 'Da completare' : 'Da approvare')}</span>}
           {badge && <span className="inline-block rounded-lg bg-brand/10 px-2 py-0.5 text-[10px] font-semibold leading-tight text-brand">{badge}</span>}
           {(tx.tags ?? []).map((g) => <span key={g} className="inline-block rounded-full bg-line/70 px-2 py-0.5 text-[10px] font-medium text-muted">#{g}</span>)}
         </span>
       </span>
-      <span className="flex shrink-0 flex-col items-end gap-1.5">
+      <span className="flex shrink-0 flex-col items-end gap-1">
         {/* il simbolo sta un po' più in alto, staccato dall'importo */}
-        <span className="relative -top-1.5 empty:hidden"><WalletMark tx={tx} /></span>
-        <span className={`font-bold tabular-nums ${color}`}>{tx.type === 'expense' ? '−' : tx.type === 'income' ? '+' : ''}{formatMoney(tx.amount)}</span>
+        <span className="relative -top-1 empty:hidden"><WalletMark tx={tx} /></span>
+        <span className={`text-[15px] font-semibold tabular-nums ${color}`}>{tx.type === 'expense' ? '−' : tx.type === 'income' ? '+' : ''}{formatMoney(tx.amount)}</span>
       </span>
     </SwipeRow>
   )

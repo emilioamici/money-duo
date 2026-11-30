@@ -33,6 +33,7 @@ export const EN: Record<string, string> = {
   "Puoi pareggiare solo una parte: il resto resta da saldare.": "You can settle just part of it: the rest stays to be paid.",
   "I soldi vanno nel Conto Split di {name} ({account}): non contano nelle statistiche.": "The money goes to {name}'s Split account ({account}): it doesn't count in the statistics.",
   "Tutta «{name}»": "All of «{name}»",
+  "Giroconto": "Transfer",
   "Troppi tentativi: riprova tra {s} secondi.": "Too many attempts: try again in {s} seconds.",
   "Codice errato.": "Wrong code.",
   "Oppure inserisci il codice di sblocco a 6 cifre": "Or enter your 6-digit unlock code",

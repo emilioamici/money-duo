@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.0.45', date: '2026-11-30',
+    it: [
+      'L\'icona dell\'app ha lo sfondo arancione (come Claude). Su iPhone, per vederla, elimina l\'app dalla schermata Home e aggiungila di nuovo da Safari.',
+      'La lista delle transazioni è più compatta e leggibile: categoria e sottocategoria a sinistra, titolo e conto al centro, importo a destra; ogni giorno ha il numero in grande, il giorno della settimana e i totali di entrate e uscite.',
+    ],
+    en: [
+      'The app icon now has an orange background (like Claude). On iPhone, to see it, delete the app from the Home Screen and add it again from Safari.',
+      'The transaction list is more compact and readable: category and subcategory on the left, title and account in the middle, amount on the right; each day shows a large day number, the weekday and the totals of income and expenses.',
+    ],
+  },
+  {
     version: '1.0.44', date: '2026-11-29',
     it: [
       'Nelle statistiche non compaiono più le spese divise pagate da altri: contano solo quelle che hai pagato tu (anche in parte). Scegliendo un\'altra persona nei filtri vedi le sue.',
