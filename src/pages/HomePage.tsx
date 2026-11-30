@@ -32,7 +32,7 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
   const searching = view.q.trim() !== ''
   // con un testo di ricerca si cerca in tutte le transazioni, non solo nel periodo visualizzato
   const { from, to } = searching ? ALL_TIME : periodRange(view.month, view.period)
-  const txs = useMemo(() => filterTransactions(db, { from, to, scope: view.scope, accountId: view.accountId, q: view.q, me: me?.id ?? null, adv: view.filters }), [db, view, me, from.getTime(), to.getTime()]) // eslint-disable-line react-hooks/exhaustive-deps
+  const txs = useMemo(() => filterTransactions(db, { from, to, scope: view.scope, accountId: view.accountId, q: view.q, me: me?.id ?? null, adv: view.filters, hideSettlements: true }), [db, view, me, from.getTime(), to.getTime()]) // eslint-disable-line react-hooks/exhaustive-deps
   // i Conti Split e le spese divise pagate da altri restano in elenco ma non entrano nei totali
   const sum = useMemo(() => summarize(txs.filter((x) => countsInTotals(db, x, totalsViewer(view.scope, me?.id ?? null)))), [db, txs, view.scope, me])
   return (

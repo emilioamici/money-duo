@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.0.46', date: '2026-11-30',
+    it: [
+      'Il «Pareggia Split» non compare più tra le transazioni né nei conteggi, e non muove più il grafico della liquidità nelle statistiche. Lo ritrovi nel dettaglio dei conti coinvolti.',
+      'La selezione delle persone in alto (Tutti, Condivisi, nomi) è più minimal: solo testo con una sottolineatura sulla voce scelta.',
+    ],
+    en: [
+      '«Settle Split» no longer shows up among the transactions or in the counts, and no longer moves the liquidity chart in the statistics. You can still find it in the details of the accounts involved.',
+      'The people selector at the top (All, Shared, names) is more minimal: text only, with an underline on the selected one.',
+    ],
+  },
+  {
     version: '1.0.45', date: '2026-11-30',
     it: [
       'L\'icona dell\'app ha lo sfondo arancione (come Claude). Su iPhone, per vederla, elimina l\'app dalla schermata Home e aggiungila di nuovo da Safari.',

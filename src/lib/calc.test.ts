@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDefaultDb, createFamilyDb, isPristine } from './defaults'
-import { accountBalances, paidByOthers, splitAccountOf, touchesSplitAccount, allTags, categoryBreakdown, expenseShares, familyBalances, filterTransactions, involvedAccountIds, isSharedAccount, isSplit, liquiditySeries, normalizeTag, totalLiquidity, txPayerIds, visibleTo } from './calc'
+import { accountBalances, isSettlement, paidByOthers, splitAccountOf, touchesSplitAccount, allTags, categoryBreakdown, expenseShares, familyBalances, filterTransactions, involvedAccountIds, isSharedAccount, isSplit, liquiditySeries, normalizeTag, totalLiquidity, txPayerIds, visibleTo } from './calc'
 import { mergeDb, parseDb, replaceData, sameData } from './merge'
 import { deactivateMember, deleteCategory, deleteTransaction, newMember, saveAccount, saveFamilyName, saveMember, saveTransaction, setCategoryHidden } from './mutations'
 import { parseAmount } from './format'
@@ -466,5 +466,16 @@ describe('Pareggia Split', () => {
     db = saveTransaction(db, base({ id: 'pareggio', type: 'transfer', accountId: 'acc-cash', toAccountId: 'acc-m2-split', amount: 1000, paidBy: 'm1' }))
     expect(familyBalances(db, db.transactions).find((d) => d.debtor === 'm1' && d.creditor === 'm2')!.amount).toBe(2000)
     expect(accountBalances(db)['acc-m2-split']).toBe(0)
+  })
+  it('il pareggio non compare tra le transazioni filtrate e non muove la liquidità delle statistiche', () => {
+    let db = saveAccount(family3(), { ...acc('acc-m2-split', ['m2']), splitAccount: true })
+    const pareggio = base({ id: 'pareggio', type: 'transfer', accountId: 'acc-cash', toAccountId: 'acc-m2-split', amount: 1000, paidBy: 'm1' })
+    db = saveTransaction(db, pareggio)
+    expect(isSettlement(db, pareggio)).toBe(true)
+    const f = { from: new Date(2026, 0, 1), to: new Date(2027, 0, 1), scope: 'all' as const, accountId: 'all', q: '', me: 'm1' }
+    expect(filterTransactions(db, f).some((x) => x.id === 'pareggio')).toBe(true)
+    expect(filterTransactions(db, { ...f, hideSettlements: true }).some((x) => x.id === 'pareggio')).toBe(false)
+    const without = liquiditySeries({ ...db, transactions: [] }, 2026, 'm1', new Date(2026, 11, 31))
+    expect(liquiditySeries(db, 2026, 'm1', new Date(2026, 11, 31)).points).toEqual(without.points)
   })
 })
