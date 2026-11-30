@@ -126,6 +126,8 @@ export interface Transaction {
    * e `paidBy` null; la somma dei pagamenti è uguale all'importo.
    */
   payments?: Payment[] | null
+  /** rettifica del saldo di un conto («Modifica saldo attuale»): cambia il saldo ma non conta nelle statistiche né nei totali */
+  adjustment?: boolean
   /** etichette libere (es. "vacanza", "lidl") */
   tags?: string[]
   /**

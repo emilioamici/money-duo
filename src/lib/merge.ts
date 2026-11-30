@@ -197,6 +197,7 @@ export function parseDb(input: unknown): Db {
     splitValues: numMap(x.splitValues),
     payments: parsePayments(x.payments),
     tags: strArr(x.tags),
+    ...(x.adjustment === true ? { adjustment: true } : {}),
     ...(x.pending === 'approve' || x.pending === 'complete' ? { pending: x.pending } : {}),
     ...(typeof x.walletCard === 'string' && x.walletCard ? { walletCard: x.walletCard } : {}),
     by: typeof x.by === 'string' ? x.by : null,

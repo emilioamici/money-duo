@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDefaultDb, createFamilyDb, isPristine } from './defaults'
-import { accountBalances, isSettlement, payableAccounts, paidByOthers, splitAccountOf, touchesSplitAccount, allTags, categoryBreakdown, expenseShares, familyBalances, filterTransactions, involvedAccountIds, isSharedAccount, isSplit, liquiditySeries, normalizeTag, totalLiquidity, txPayerIds, visibleTo } from './calc'
+import { accountBalances, countsInTotals, isSettlement, payableAccounts, paidByOthers, splitAccountOf, touchesSplitAccount, allTags, categoryBreakdown, expenseShares, familyBalances, filterTransactions, involvedAccountIds, isSharedAccount, isSplit, liquiditySeries, normalizeTag, totalLiquidity, txPayerIds, visibleTo } from './calc'
 import { mergeDb, parseDb, replaceData, sameData } from './merge'
 import { deactivateMember, deleteCategory, deleteTransaction, newMember, saveAccount, saveFamilyName, saveMember, saveTransaction, setCategoryHidden } from './mutations'
 import { parseAmount } from './format'
@@ -492,5 +492,20 @@ describe('Disponibile per i pagamenti', () => {
   it('il flag sopravvive a lettura e salvataggio del file', () => {
     const db = saveAccount(family3(), { ...acc('acc-pay', ['m1']), forPayments: true })
     expect(parseDb(JSON.parse(JSON.stringify(db))).accounts.find((a) => a.id === 'acc-pay')?.forPayments).toBe(true)
+  })
+})
+
+describe('Rettifica saldo', () => {
+  it('cambia il saldo ma non conta nei totali e nelle statistiche', () => {
+    let db = family3()
+    const adj = base({ id: 'adj', type: 'income', accountId: 'acc-m2', amount: 5000, adjustment: true })
+    db = saveTransaction(db, adj)
+    expect(accountBalances(db)['acc-m2']).toBe(5000)
+    expect(countsInTotals(db, adj, 'm1')).toBe(false)
+    expect(countsInTotals(db, { ...adj, adjustment: undefined }, 'm1')).toBe(true)
+  })
+  it('il segno resta dopo lettura e salvataggio del file', () => {
+    const db = saveTransaction(family3(), base({ id: 'adj2', type: 'expense', accountId: 'acc-m2', amount: 300, adjustment: true }))
+    expect(parseDb(JSON.parse(JSON.stringify(db))).transactions.find((x) => x.id === 'adj2')?.adjustment).toBe(true)
   })
 })

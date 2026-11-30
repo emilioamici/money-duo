@@ -96,8 +96,8 @@ export const isSettlement = (db: Db, t: Transaction): boolean => t.type === 'tra
 /** Di chi sono le statistiche e i totali: del membro scelto nei filtri, altrimenti di chi guarda. */
 export const totalsViewer = (scope: Scope, me: MemberId | null): MemberId | null => (scope !== 'all' && scope !== 'shared' ? scope : me)
 
-/** La transazione entra nei totali e nelle statistiche? Non entrano i Conti Split e le spese divise pagate da altri. */
-export const countsInTotals = (db: Db, t: Transaction, viewer: MemberId | null): boolean => !touchesSplitAccount(db, t) && !paidByOthers(t, viewer)
+/** La transazione entra nei totali e nelle statistiche? Non entrano le rettifiche di saldo, i Conti Split e le spese divise pagate da altri. */
+export const countsInTotals = (db: Db, t: Transaction, viewer: MemberId | null): boolean => !t.adjustment && !touchesSplitAccount(db, t) && !paidByOthers(t, viewer)
 
 /** Totale liquidità: conti visibili, non nascosti e non esclusi; `include` restringe ulteriormente (es. per membro). */
 export function totalLiquidity(db: Db, bal: Record<string, number>, include: (a: Account) => boolean = () => true): number {
