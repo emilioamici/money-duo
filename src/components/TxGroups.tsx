@@ -3,7 +3,7 @@ import { AnimatePresence, m } from 'framer-motion'
 import type { Transaction } from '../types'
 import { countsInTotals, summarize, totalsViewer } from '../lib/calc'
 import { useApp } from '../store/AppProvider'
-import { dayKey, dayLabel, formatMoney } from '../lib/format'
+import { dayKey, dayParts, formatMoney } from '../lib/format'
 import { TransactionRow } from './TransactionRow'
 
 /** Transazioni raggruppate per giorno, con il totale di ogni giorno. */
@@ -19,12 +19,19 @@ export function TxGroups({ txs, countSplit }: { txs: Transaction[]; /** true nel
     <>
       {groups.map(([k, list], gi) => {
         // i Conti Split e le spese divise pagate da altri non entrano nel totale del giorno
+        const p = dayParts(k)
         const day = summarize(countSplit ? list : list.filter((x) => countsInTotals(db, x, viewer)))
         return (
-          <m.section key={k} className="card overflow-hidden" initial={gi < 8 ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 34, delay: Math.min(gi, 6) * 0.04 }}>
-            <header className="flex justify-between border-b border-line/60 bg-line/20 px-4 py-2 text-xs font-semibold text-muted">
-              <span>{dayLabel(k)}</span>
-              <span className="tabular-nums">{day.income > 0 && <span className="text-inc">+{formatMoney(day.income)} </span>}{day.expense > 0 && <span className="text-exp">−{formatMoney(day.expense)}</span>}</span>
+          <m.section key={k} className="-mx-4 overflow-hidden border-y border-line bg-surface" initial={gi < 8 ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 34, delay: Math.min(gi, 6) * 0.04 }}>
+            {/* intestazione del giorno: numero grande, giorno della settimana e i due totali (entrate e uscite) */}
+            <header className="flex items-center gap-2 border-b border-line/60 bg-line/20 px-4 py-1.5" data-testid="day-header">
+              <span className="text-xl font-bold leading-none tabular-nums">{p.day}</span>
+              <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold leading-none ${p.sunday ? 'bg-exp/15 text-exp' : 'bg-line text-muted'}`}>{p.weekday}</span>
+              <span className="text-[11px] text-muted">{p.monthYear}</span>
+              <span className="ml-auto flex gap-4 text-sm font-semibold tabular-nums">
+                <span className={day.income > 0 ? 'text-inc' : 'text-muted/60'}>{formatMoney(day.income)}</span>
+                <span className={`min-w-[5rem] text-right ${day.expense > 0 ? 'text-exp' : 'text-muted/60'}`}>{formatMoney(day.expense)}</span>
+              </span>
             </header>
             <div className="divide-y divide-line/50">
               {/* una riga eliminata esce scorrendo di lato; una nuova entra dal basso */}
