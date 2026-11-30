@@ -52,7 +52,6 @@ export function LiquidityChart({ embedded = false }: { embedded?: boolean }) {
   const line = filled.map((p, i) => `${i ? 'L' : 'M'}${x(p.month).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ')
   const last = filled[filled.length - 1]
   const area = last && filled.length > 1 ? `${line} L${x(last.month).toFixed(1)},${y(yMin)} L${x(filled[0].month).toFixed(1)},${y(yMin)} Z` : ''
-  const delta = last ? last.value - series.start : 0
   const shown = active !== null ? filled.find((p) => p.month === active) ?? null : null
   const prevValue = shown ? (shown.month === 0 ? series.start : pts[shown.month - 1].value ?? series.start) : 0
 
@@ -75,12 +74,9 @@ export function LiquidityChart({ embedded = false }: { embedded?: boolean }) {
 
   return (
     <section className={embedded ? '' : 'card p-4'} aria-label={t('Andamento della liquidità nel {year}', { year })}>
-      <div className="mb-2 flex items-start justify-between gap-2">
-        <div>
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">{t('Liquidità nel {year}', { year })}</h2>
-          <p className="text-2xl font-extrabold tabular-nums">{last ? formatMoney(last.value) : formatMoney(series.start)}</p>
-          {!empty && <p className={`text-xs font-semibold ${delta < 0 ? 'text-exp' : 'text-inc'}`}>{formatSigned(delta)} <span className="font-normal text-muted">{t('da inizio anno')}</span></p>}
-        </div>
+      {/* l'intestazione è solo l'anno: totale e variazione stanno già nella sezione «Liquidità» che contiene il grafico */}
+      <div className="mb-1 flex items-center justify-between">
+        <h2 className="text-sm font-semibold tabular-nums">{year}</h2>
         <div className="flex items-center">
           <button className="rounded-full p-1.5 hover:bg-line/60" aria-label={t('Anno precedente')} onClick={() => goYear(-1)}><ChevronLeft size={18} /></button>
           <button className="rounded-full p-1.5 hover:bg-line/60" aria-label={t('Anno successivo')} onClick={() => goYear(1)}><ChevronRight size={18} /></button>
@@ -129,7 +125,6 @@ export function LiquidityChart({ embedded = false }: { embedded?: boolean }) {
           </tbody>
         </table>
       </details>
-      <p className="mt-2 text-[11px] text-muted">{t('Conti che contano nel totale: visibili a te, non nascosti e non esclusi.')}</p>
     </section>
   )
 }
