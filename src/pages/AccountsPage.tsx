@@ -2,8 +2,9 @@ import { useMemo, useState } from 'react'
 import { CircleSlash, CircleCheck, Eye, EyeOff, Pencil, Plus, Wallet } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { NotificationBell } from '../components/Notifications'
-import { accountBalances, isSharedAccount, sortedAccounts, totalLiquidity, visibleTo } from '../lib/calc'
-import { formatMoney } from '../lib/format'
+import { accountBalances, isSharedAccount, liquiditySeries, sortedAccounts, totalLiquidity, visibleTo } from '../lib/calc'
+import { formatMoney, formatSigned } from '../lib/format'
+import { LiquidityChart } from '../components/LiquidityChart'
 import { setAccountExcluded, setAccountHidden } from '../lib/mutations'
 import { AccountForm, GROUP_LABEL } from '../components/AccountForm'
 import { EmptyState, MembersBadge, Toggle } from '../components/ui'
@@ -24,6 +25,10 @@ export function AccountsPage() {
   const bal = useMemo(() => accountBalances(db), [db])
   const mine = (a: Account) => visibleTo(db, a, me?.id ?? null)
   const total = totalLiquidity(db, bal, mine)
+  // andamento: quanto è cambiata la liquidità da inizio anno (stessa serie del grafico)
+  const series = useMemo(() => liquiditySeries(db, new Date().getFullYear(), me?.id ?? null), [db, me])
+  const lastPoint = series.points.filter((x) => x.value !== null).pop()
+  const delta = lastPoint ? total - series.start : null
   const list = sortedAccounts(db).filter((a) => mine(a) && (showHidden || !a.hidden))
   const hiddenCount = db.accounts.filter((a) => a.hidden && mine(a)).length
 
@@ -42,8 +47,9 @@ export function AccountsPage() {
       <div className="px-4 pb-3 pt-safe"><div className="flex items-center justify-between pt-3"><h1 className="text-3xl font-extrabold tracking-tight">{t('Conti')}</h1><NotificationBell /></div></div>
       <div className="space-y-3 px-4">
         <MascotPeek kind="mochi">
-          <Panel id="accounts-liquidity" label={t('Liquidità totale')} icon={<Wallet size={22} />}
-            headline={<span className={total < 0 ? 'text-exp' : ''}>{formatMoney(total)}</span>}>
+          <Panel id="accounts-liquidity" label={t('Liquidità')} icon={<Wallet size={22} />}
+            headline={<span className={total < 0 ? 'text-exp' : ''}>{formatMoney(total)}</span>}
+            sub={delta === null ? undefined : <><span className={`font-semibold ${delta < 0 ? 'text-exp' : 'text-inc'}`}>{formatSigned(delta)}</span> <span className="text-muted">{t('da inizio anno')}</span></>}>
             <div className="grid grid-cols-2 gap-2 text-center sm:grid-cols-3">
               <div className="rounded-xl bg-bg py-2">
                 <p className="truncate px-1 text-[11px] font-semibold text-muted">{t('Condivisi')}</p>
@@ -57,6 +63,7 @@ export function AccountsPage() {
               ))}
             </div>
             <p className="mt-2 text-xs text-muted">{t('Conti personali per membro; esclusi dal totale: conti nascosti e conti marcati come investimenti/fondi vincolati. Vedi solo i conti tuoi o condivisi con te.')}</p>
+            <div className="mt-4 border-t border-line/60 pt-4"><LiquidityChart embedded /></div>
           </Panel>
         </MascotPeek>
 

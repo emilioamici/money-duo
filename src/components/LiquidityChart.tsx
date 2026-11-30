@@ -1,9 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Wallet } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { liquiditySeries } from '../lib/calc'
 import { formatMoney, formatSigned, monthLong, monthShort } from '../lib/format'
-import { Panel } from './Panel'
 import { lang, t } from '../i18n'
 
 const W = 340
@@ -132,20 +131,5 @@ export function LiquidityChart({ embedded = false }: { embedded?: boolean }) {
       </details>
       <p className="mt-2 text-[11px] text-muted">{t('Conti che contano nel totale: visibili a te, non nascosti e non esclusi.')}</p>
     </section>
-  )
-}
-
-/** Scheda a scomparsa: da chiusa mostra la liquidità di adesso e quanto è cambiata da inizio anno; aperta, il grafico dell'anno. */
-export function LiquidityPanel() {
-  const { db, me } = useApp()
-  const series = useMemo(() => liquiditySeries(db, new Date().getFullYear(), me?.id ?? null), [db, me])
-  const filled = series.points.filter((p) => p.value !== null) as Array<{ month: number; value: number }>
-  const now = filled.length ? filled[filled.length - 1].value : series.start
-  const delta = now - series.start
-  return (
-    <Panel id="liquidity" label={t('Liquidità')} icon={<Wallet size={22} />} headline={formatMoney(now)}
-      sub={filled.length ? <><span className={`font-semibold ${delta < 0 ? 'text-exp' : 'text-inc'}`}>{formatSigned(delta)}</span> <span className="text-muted">{t('da inizio anno')}</span></> : undefined}>
-      <LiquidityChart embedded />
-    </Panel>
   )
 }

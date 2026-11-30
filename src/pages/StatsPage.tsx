@@ -6,7 +6,6 @@ import { categoryBreakdown, debtTone, headlineDebt, familyBalances, filterTransa
 import { formatMoney } from '../lib/format'
 import { paypalUrl } from '../lib/paypal'
 import { MonthNav, ScopeChips } from '../components/Nav'
-import { LiquidityPanel } from '../components/LiquidityChart'
 import { Panel } from '../components/Panel'
 import { MascotPeek } from '../components/Mascots'
 import { Donut } from '../components/Donut'
@@ -84,7 +83,6 @@ export function StatsPage() {
             <p className="mt-3 text-xs text-muted">{t('Calcolato sulle spese pagate da un membro e divise con altri; i trasferimenti tra conti personali di membri diversi contano come rimborsi. Le spese pagate dal «conto condiviso» non generano debiti.')}</p>
           </Panel>
         </MascotPeek>
-        <LiquidityPanel />
       </div>
       <div className="mt-3 space-y-3 px-4 pb-3 pt-2">
         <MonthNav />

@@ -467,7 +467,7 @@ describe('Pareggia Split', () => {
     expect(familyBalances(db, db.transactions).find((d) => d.debtor === 'm1' && d.creditor === 'm2')!.amount).toBe(2000)
     expect(accountBalances(db)['acc-m2-split']).toBe(0)
   })
-  it('il pareggio non compare tra le transazioni filtrate e non muove la liquidità delle statistiche', () => {
+  it('il pareggio non compare tra le transazioni filtrate e la liquidità del grafico torna con quella dei Conti', () => {
     let db = saveAccount(family3(), { ...acc('acc-m2-split', ['m2']), splitAccount: true })
     const pareggio = base({ id: 'pareggio', type: 'transfer', accountId: 'acc-cash', toAccountId: 'acc-m2-split', amount: 1000, paidBy: 'm1' })
     db = saveTransaction(db, pareggio)
@@ -475,8 +475,9 @@ describe('Pareggia Split', () => {
     const f = { from: new Date(2026, 0, 1), to: new Date(2027, 0, 1), scope: 'all' as const, accountId: 'all', q: '', me: 'm1' }
     expect(filterTransactions(db, f).some((x) => x.id === 'pareggio')).toBe(true)
     expect(filterTransactions(db, { ...f, hideSettlements: true }).some((x) => x.id === 'pareggio')).toBe(false)
-    const without = liquiditySeries({ ...db, transactions: [] }, 2026, 'm1', new Date(2026, 11, 31))
-    expect(liquiditySeries(db, 2026, 'm1', new Date(2026, 11, 31)).points).toEqual(without.points)
+    // la liquidità del grafico torna con quella dei Conti: i soldi del pareggio sono usciti dal conto di chi paga
+    const last = liquiditySeries(db, 2026, 'm1', new Date(2026, 11, 31)).points.filter((p) => p.value !== null).pop()!.value
+    expect(last).toBe(totalLiquidity(db, accountBalances(db), (a) => visibleTo(db, a, 'm1')))
   })
 })
 
