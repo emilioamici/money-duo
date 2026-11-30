@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.0.48', date: '2026-11-30',
+    it: [
+      'Nella sezione Liquidità dei Conti, sopra il grafico c\'è solo l\'anno con le frecce: totale e variazione da inizio anno non sono più ripetuti.',
+    ],
+    en: [
+      'In the Liquidity section of Accounts, above the chart there is now just the year with the arrows: the total and the change since the start of the year are no longer repeated.',
+    ],
+  },
+  {
     version: '1.0.47', date: '2026-11-30',
     it: [
       'La liquidità nelle Statistiche ora torna con quella in Conti anche dopo un «Pareggia Split»: i soldi usciti dal tuo conto abbassano il grafico. Le spese, le entrate e le categorie continuano a ignorare i pareggi.',
