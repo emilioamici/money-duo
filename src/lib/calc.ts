@@ -414,8 +414,7 @@ export function liquiditySeries(db: Db, year: number, me: MemberId | null, now: 
   const flows: Array<{ t: number; delta: number }> = []
   for (const t of db.transactions) {
     const ts = new Date(t.date).getTime()
-    // i pareggi split non muovono la liquidità delle statistiche
-    if (touchesSplitAccount(db, t)) continue
+    // i Conti Split non sono tra i conti contati (saldo sempre zero), ma un pareggio toglie davvero soldi dal conto di chi paga: la liquidità torna con quella dei Conti
     const push = (accountId: string | null | undefined, delta: number) => { if (accountId && counted.has(accountId)) flows.push({ t: ts, delta }) }
     if (t.type === 'expense') for (const p of txPayments(t)) push(p.accountId, -p.amount)
     else if (t.type === 'income') push(t.accountId, t.amount)

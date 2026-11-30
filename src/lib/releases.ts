@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.0.47', date: '2026-11-30',
+    it: [
+      'La liquidità nelle Statistiche ora torna con quella in Conti anche dopo un «Pareggia Split»: i soldi usciti dal tuo conto abbassano il grafico. Le spese, le entrate e le categorie continuano a ignorare i pareggi.',
+      'Una sola sezione «Liquidità» in Conti, con totale, andamento da inizio anno, ripartizione per persona e grafico; la sezione Liquidità è stata tolta da Statistiche.',
+    ],
+    en: [
+      'Liquidity in the Statistics now matches the one in Accounts even after a «Settle Split»: the money that left your account lowers the chart. Expenses, income and categories still ignore settlements.',
+      'A single «Liquidity» section in Accounts, with the total, the trend since the start of the year, the split by person and the chart; the Liquidity section has been removed from Statistics.',
+    ],
+  },
+  {
     version: '1.0.46', date: '2026-11-30',
     it: [
       'Il «Pareggia Split» non compare più tra le transazioni né nei conteggi, e non muove più il grafico della liquidità nelle statistiche. Lo ritrovi nel dettaglio dei conti coinvolti.',
