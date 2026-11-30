@@ -49,7 +49,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center">
       <m.div className="absolute inset-0 bg-ink/30 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: closing ? 0 : 1 }} transition={{ duration: 0.2 }} onClick={close} />
       <m.div style={{ y: dragY }} className="relative flex w-full justify-center md:max-w-lg">
-        <m.div role="dialog" aria-modal="true" aria-label={title} className="glass-strong relative flex max-h-[92dvh] w-full flex-col rounded-t-[2rem] shadow-2xl md:rounded-[2rem]"
+        <m.div role="dialog" aria-modal="true" aria-label={title} className="glass-strong relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl md:rounded-2xl"
           initial={{ y: 48, opacity: 0 }} animate={closing ? { y: '100%', opacity: 0 } : { y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 38 }}
           onAnimationComplete={() => { if (closingRef.current) onClose() }}>
           <div className="flex cursor-grab touch-none justify-center pb-1 pt-3" data-testid="sheet-handle" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
@@ -86,7 +86,7 @@ export function Segmented<T extends string>({ value, onChange, options }: { valu
         <button key={o.value} type="button" onClick={() => onChange(o.value)}
           className="relative flex-1 whitespace-nowrap rounded-full px-2 py-1.5 text-sm font-semibold transition active:scale-95">
           {value === o.value && (
-            <m.span layoutId={group} className="absolute inset-0 rounded-full bg-surface shadow-[0_2px_8px_rgb(var(--ink)/0.15)]" transition={{ type: 'spring', stiffness: 500, damping: 35 }} />
+            <m.span layoutId={group} className="absolute inset-0 rounded-full bg-surface border border-line" transition={{ type: 'spring', stiffness: 500, damping: 35 }} />
           )}
           <span className={`relative ${value === o.value ? (o.color ?? 'text-brand') : 'text-muted'}`}>{o.label}</span>
         </button>

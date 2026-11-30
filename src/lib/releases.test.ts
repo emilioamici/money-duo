@@ -22,7 +22,7 @@ describe('versioni e novità', () => {
   it('mostra solo le novità non ancora viste', () => {
     expect(unseenReleases(null).map((r) => r.version)).toEqual([APP_VERSION])
     expect(unseenReleases(APP_VERSION)).toEqual([])
-    expect(unseenReleases('1.0.41').map((r) => r.version)).toEqual(['1.0.43', '1.0.42'])
+    expect(unseenReleases('1.0.41').map((r) => r.version)).toEqual(RELEASES.filter((r) => compareVersions(r.version, '1.0.41') > 0).slice(0, 5).map((r) => r.version))
     expect(unseenReleases('1.0.0').length).toBe(5)
   })
 })

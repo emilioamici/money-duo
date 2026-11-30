@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDefaultDb, createFamilyDb, isPristine } from './defaults'
-import { accountBalances, splitAccountOf, touchesSplitAccount, allTags, categoryBreakdown, expenseShares, familyBalances, filterTransactions, involvedAccountIds, isSharedAccount, isSplit, liquiditySeries, normalizeTag, totalLiquidity, txPayerIds, visibleTo } from './calc'
+import { accountBalances, paidByOthers, splitAccountOf, touchesSplitAccount, allTags, categoryBreakdown, expenseShares, familyBalances, filterTransactions, involvedAccountIds, isSharedAccount, isSplit, liquiditySeries, normalizeTag, totalLiquidity, txPayerIds, visibleTo } from './calc'
 import { mergeDb, parseDb, replaceData, sameData } from './merge'
 import { deactivateMember, deleteCategory, deleteTransaction, newMember, saveAccount, saveFamilyName, saveMember, saveTransaction, setCategoryHidden } from './mutations'
 import { parseAmount } from './format'
@@ -437,5 +437,34 @@ describe('Conto Split', () => {
     expect(touchesSplitAccount(db, onSplit)).toBe(true)
     expect(touchesSplitAccount(db, normal)).toBe(false)
     expect(familyBalances(db, db.transactions).length).toBeGreaterThan(0)
+  })
+})
+
+describe('spese divise pagate da altri', () => {
+  const split = base({ accountId: 'acc-m2', paidBy: 'm2', participants: ['m1', 'm2'] })
+  it('sono «pagate da altri» per chi partecipa ma non paga', () => {
+    expect(paidByOthers(split, 'm1')).toBe(true)
+    expect(paidByOthers(split, 'm2')).toBe(false)
+  })
+  it('se pago anche solo una parte non lo sono', () => {
+    const multi = base({ accountId: 'acc-m2', paidBy: null, participants: ['m1', 'm2'], payments: [{ member: 'm2', accountId: 'acc-m2', amount: 600 }, { member: 'm1', accountId: 'acc-cash', amount: 400 }] })
+    expect(paidByOthers(multi, 'm1')).toBe(false)
+  })
+  it('spese non divise o pagate da una cassa comune non contano come pagate da altri', () => {
+    expect(paidByOthers(base({ accountId: 'acc-m2', paidBy: 'm2' }), 'm1')).toBe(false)
+    expect(paidByOthers(base({ accountId: 'acc-duo', paidBy: null, participants: ['m1', 'm2'] }), 'm1')).toBe(false)
+    expect(paidByOthers(split, null)).toBe(false)
+  })
+})
+
+describe('Pareggia Split', () => {
+  it('un trasferimento sul Conto Split di chi ha pagato riduce il debito', () => {
+    let db = saveAccount(family3(), { ...acc('acc-m2-split', ['m2']), splitAccount: true })
+    db = saveTransaction(db, base({ id: 'cena', accountId: 'acc-m2', amount: 9000, paidBy: 'm2', participants: ['m1', 'm2', 'm3'] }))
+    const before = familyBalances(db, db.transactions).find((d) => d.debtor === 'm1' && d.creditor === 'm2')!
+    expect(before.amount).toBe(3000)
+    db = saveTransaction(db, base({ id: 'pareggio', type: 'transfer', accountId: 'acc-cash', toAccountId: 'acc-m2-split', amount: 1000, paidBy: 'm1' }))
+    expect(familyBalances(db, db.transactions).find((d) => d.debtor === 'm1' && d.creditor === 'm2')!.amount).toBe(2000)
+    expect(accountBalances(db)['acc-m2-split']).toBe(0)
   })
 })
