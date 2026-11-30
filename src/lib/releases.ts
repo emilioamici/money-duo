@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.0.50', date: '2026-11-30',
+    it: [
+      'Nelle transazioni il simbolo di Wallet sta sempre all\'estrema destra, dopo i badge dello split e i tag.',
+    ],
+    en: [
+      'In transactions, the Wallet symbol is now always at the far right, after the split and tag badges.',
+    ],
+  },
+  {
     version: '1.0.49', date: '2026-11-30',
     it: [
       'Transazioni più compatte: i badge dello split e i tag stanno in alto a destra, sopra l\'importo e accanto al simbolo di Wallet (se c\'è), invece che sotto il titolo.',
