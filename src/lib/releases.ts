@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.0.49', date: '2026-11-30',
+    it: [
+      'Transazioni più compatte: i badge dello split e i tag stanno in alto a destra, sopra l\'importo e accanto al simbolo di Wallet (se c\'è), invece che sotto il titolo.',
+    ],
+    en: [
+      'More compact transactions: the split and tag badges now sit at the top right, above the amount and next to the Wallet symbol (if any), instead of under the title.',
+    ],
+  },
+  {
     version: '1.0.48', date: '2026-11-30',
     it: [
       'Nella sezione Liquidità dei Conti, sopra il grafico c\'è solo l\'anno con le frecce: totale e variazione da inizio anno non sono più ripetuti.',
