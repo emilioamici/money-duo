@@ -4,13 +4,13 @@ import { useApp } from '../store/AppProvider'
 import { centsToInput, parseAmount } from '../lib/format'
 import { nowIso, uid } from '../lib/ids'
 import { accountInUse, deleteAccount, nextOrder, saveAccount, saveTransaction } from '../lib/mutations'
-import { accountBalances } from '../lib/calc'
+import { accountBalances, sortedAccounts, visibleTo } from '../lib/calc'
 import { Field, MemberChips, Sheet, Toggle } from './ui'
 import { ask } from './dialogs'
 import { t } from '../i18n'
 
 export const GROUP_LABEL: Record<AccountGroup, string> = {
-  cash: 'Contanti', bank: 'Conto corrente', card: 'Carta', savings: 'Risparmi', investment: 'Investimenti', other: 'Altro',
+  cash: 'Contanti', bank: 'Conto corrente', card: 'Carta', credit: 'Carta di credito', savings: 'Risparmi', investment: 'Investimenti', other: 'Altro',
 }
 
 export function AccountForm({ account, onClose }: { account?: Account; onClose: () => void }) {
@@ -26,6 +26,7 @@ export function AccountForm({ account, onClose }: { account?: Account; onClose: 
   const [hidden, setHidden] = useState(account?.hidden ?? false)
   const [split, setSplit] = useState(account?.splitAccount ?? false)
   const [payments, setPayments] = useState(account?.forPayments ?? false)
+  const [settleFrom, setSettleFrom] = useState<string[]>(account?.settleFrom ?? [])
   const [error, setError] = useState('')
   const used = account ? accountInUse(db, account.id) : false
 
@@ -40,7 +41,7 @@ export function AccountForm({ account, onClose }: { account?: Account; onClose: 
     const accId = account?.id ?? uid()
     commit((d) => {
       const withAcc = saveAccount(d, {
-      id: accId, name: name.trim(), group, members: everyone ? [] : ids, initialBalance: account?.initialBalance ?? 0, excludeFromTotal: exclude, splitAccount: split && !everyone && ids.length === 1, ...(payments ? { forPayments: true } : {}), hidden,
+      id: accId, name: name.trim(), group, members: everyone ? [] : ids, initialBalance: account?.initialBalance ?? 0, excludeFromTotal: exclude, splitAccount: split && !everyone && ids.length === 1, ...(payments ? { forPayments: true } : {}), ...(group === 'credit' && settleFrom.length ? { settleFrom } : {}), hidden,
       order: account?.order ?? nextOrder(d.accounts), by: me?.id ?? null, createdAt: account?.createdAt ?? now, updatedAt: now,
       })
       if (diff === 0) return withAcc
@@ -78,6 +79,16 @@ export function AccountForm({ account, onClose }: { account?: Account; onClose: 
         <div className="mb-2"><Toggle checked={everyone} onChange={setEveryone} label={t('Tutta la famiglia')} hint={t('Include anche i membri che verranno aggiunti in futuro')} /></div>
         {!everyone && <MemberChips multi value={ids} onChange={setIds} includeIds={account?.members ?? []} />}
       </Field>
+      {group === 'credit' && (
+        <Field label={t('Conti da cui pareggiare')} hint={t('Scegli i conti da cui versare per saldare la carta: toccando «Pareggia» li trovi in elenco.')}>
+          <div className="flex flex-wrap gap-2" data-testid="settle-from">
+            {sortedAccounts(db).filter((a) => a.id !== account?.id && a.group !== 'credit' && !a.splitAccount && (a.id && settleFrom.includes(a.id) || (!a.hidden && visibleTo(db, a, me?.id ?? null)))).map((a) => (
+              <button key={a.id} type="button" aria-pressed={settleFrom.includes(a.id)} onClick={() => setSettleFrom((l) => (l.includes(a.id) ? l.filter((x) => x !== a.id) : [...l, a.id]))}
+                className={`chip ${settleFrom.includes(a.id) ? 'chip-on' : ''}`}>{a.name}</button>
+            ))}
+          </div>
+        </Field>
+      )}
       {!(split && !everyone && ids.length === 1) && (
         <Field label={account ? t('Modifica saldo attuale') : t('Saldo attuale (opzionale)')} hint={t('Scrivi il saldo reale del conto: l\'app registra la differenza come «Rettifica saldo» (non conta nelle statistiche).')}>
           <input className="input" inputMode="decimal" data-testid="account-balance" placeholder={t('0,00')} value={balance} onChange={(e) => setBalance(e.target.value)} />
