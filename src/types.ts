@@ -4,7 +4,7 @@ export const SCHEMA_VERSION = 2
 
 export type MemberId = string
 export type TxType = 'expense' | 'income' | 'transfer'
-export type AccountGroup = 'cash' | 'bank' | 'card' | 'savings' | 'investment' | 'other'
+export type AccountGroup = 'cash' | 'bank' | 'card' | 'credit' | 'savings' | 'investment' | 'other'
 export type CategoryType = 'expense' | 'income'
 export type SplitMode = 'equal' | 'amount' | 'percent'
 
@@ -62,6 +62,8 @@ export interface Account {
    * e il suo saldo è sempre zero, qualunque spesa ci finisca. Assente = conto normale.
    */
   splitAccount?: boolean
+  /** solo carte di credito: conti da cui si versa per saldare la carta con «Pareggia» (scelti nelle impostazioni del conto) */
+  settleFrom?: string[]
   /**
    * «Disponibile per i pagamenti»: se almeno un conto è segnato, nelle nuove uscite si scelgono solo i conti segnati
    * (chi non ne ha segnato nessuno li vede tutti). Assente = non segnato.

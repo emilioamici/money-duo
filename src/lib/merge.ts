@@ -156,11 +156,12 @@ export function parseDb(input: unknown): Db {
   const accounts: Account[] = list(raw.accounts).map((x, i) => ({
     id: x.id as string,
     name: str(x.name, 'Conto'),
-    group: pick(x.group, ['cash', 'bank', 'card', 'savings', 'investment', 'other'] as const, 'other'),
+    group: pick(x.group, ['cash', 'bank', 'card', 'credit', 'savings', 'investment', 'other'] as const, 'other'),
     members: strArr(x.members),
     initialBalance: Math.round(num(x.initialBalance)),
     excludeFromTotal: bool(x.excludeFromTotal),
     ...(x.splitAccount === true ? { splitAccount: true } : {}),
+    ...(strArr(x.settleFrom).length ? { settleFrom: strArr(x.settleFrom) } : {}),
     ...(x.forPayments === true ? { forPayments: true } : {}),
     hidden: bool(x.hidden),
     order: num(x.order, i),

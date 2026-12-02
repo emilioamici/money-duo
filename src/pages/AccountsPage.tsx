@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
-import { CircleSlash, CircleCheck, Eye, EyeOff, Pencil, Plus, Wallet } from 'lucide-react'
+import { CircleSlash, CircleCheck, Eye, EyeOff, HandCoins, Pencil, Plus, Wallet } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { NotificationBell } from '../components/Notifications'
 import { accountBalances, isSharedAccount, liquiditySeries, sortedAccounts, totalLiquidity, visibleTo } from '../lib/calc'
 import { formatMoney, formatSigned } from '../lib/format'
+import { SettleCard } from '../components/SettleCard'
 import { LiquidityChart } from '../components/LiquidityChart'
 import { setAccountExcluded, setAccountHidden } from '../lib/mutations'
 import { AccountForm, GROUP_LABEL } from '../components/AccountForm'
@@ -15,12 +16,13 @@ import { Panel } from '../components/Panel'
 import type { Account, AccountGroup } from '../types'
 import { t } from '../i18n'
 
-const GROUP_ORDER: AccountGroup[] = ['cash', 'bank', 'card', 'savings', 'investment', 'other']
+const GROUP_ORDER: AccountGroup[] = ['cash', 'bank', 'card', 'credit', 'savings', 'investment', 'other']
 
 export function AccountsPage() {
   const { db, commit, me, members } = useApp()
   const [showHidden, setShowHidden] = useState(false)
   const [form, setForm] = useState<{ account?: Account } | null>(null)
+  const [settleCard, setSettleCard] = useState<Account | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const bal = useMemo(() => accountBalances(db), [db])
   const mine = (a: Account) => visibleTo(db, a, me?.id ?? null)
@@ -80,6 +82,7 @@ export function AccountsPage() {
                   <SwipeRow key={a.id} testId="account-row" className={a.hidden ? 'opacity-55' : ''} actionWidth={76}
                     onTap={() => setSelected(a.id)} buttonClass="flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left"
                     actions={[
+                      ...(a.group === 'credit' ? [{ label: 'Pareggia', ariaLabel: 'Pareggia carta', icon: <HandCoins size={18} />, className: 'bg-inc', onClick: () => setSettleCard(a) }] : []),
                       { label: 'Modifica', ariaLabel: 'Modifica conto', icon: <Pencil size={18} />, className: 'bg-brand', onClick: () => setForm({ account: a }) },
                       { label: a.excludeFromTotal ? 'Includi' : 'Escludi', ariaLabel: a.excludeFromTotal ? 'Includi nel totale' : 'Escludi dal totale', icon: a.excludeFromTotal ? <CircleCheck size={18} /> : <CircleSlash size={18} />, className: 'bg-trf', onClick: () => commit((d) => setAccountExcluded(d, a.id, !a.excludeFromTotal)) },
                       { label: a.hidden ? 'Mostra' : 'Nascondi', ariaLabel: a.hidden ? 'Mostra conto' : 'Nascondi conto', icon: a.hidden ? <Eye size={18} /> : <EyeOff size={18} />, className: 'bg-exp', onClick: () => commit((d) => setAccountHidden(d, a.id, !a.hidden)) },
@@ -101,6 +104,7 @@ export function AccountsPage() {
         {hiddenCount > 0 && <div className="card px-4 pt-3"><Toggle checked={showHidden} onChange={setShowHidden} label={t('Mostra conti nascosti ({n})', { n: hiddenCount })} /></div>}
       </div>
       {form && <AccountForm account={form.account} onClose={() => setForm(null)} />}
+      {settleCard && <SettleCard account={settleCard} onClose={() => setSettleCard(null)} onEdit={() => setForm({ account: settleCard })} />}
     </div>
   )
 }

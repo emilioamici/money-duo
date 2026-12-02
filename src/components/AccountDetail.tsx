@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
-import { ArrowLeft, Pencil, Receipt } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { ArrowLeft, HandCoins, Pencil, Receipt } from 'lucide-react'
 import type { Account } from '../types'
 import { useApp } from '../store/AppProvider'
 import { accountBalances, filterTransactions, periodRange, summarize } from '../lib/calc'
@@ -9,11 +9,13 @@ import { TxGroups } from './TxGroups'
 import { EmptyState, MembersBadge } from './ui'
 import { GROUP_LABEL } from './AccountForm'
 import { MascotPeek } from './Mascots'
+import { SettleCard } from './SettleCard'
 import { t } from '../i18n'
 
 /** Dettaglio di un conto: saldo e movimenti del periodo scelto (mese o anno). */
 export function AccountDetail({ account, onBack, onEdit }: { account: Account; onBack: () => void; onEdit: () => void }) {
   const { db, view, me, openTx } = useApp()
+  const [settle, setSettle] = useState(false)
   const balance = useMemo(() => accountBalances(db)[account.id] ?? 0, [db, account.id])
   const { from, to } = periodRange(view.month, view.period)
   const txs = useMemo(() => filterTransactions(db, { from, to, scope: 'all', accountId: account.id, q: '', me: me?.id ?? null }), [db, account.id, me, from.getTime(), to.getTime()]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -25,6 +27,7 @@ export function AccountDetail({ account, onBack, onEdit }: { account: Account; o
         <div className="flex items-center gap-2 pt-3">
           <button className="icon-btn" onClick={onBack} aria-label={t('Torna ai conti')}><ArrowLeft size={22} /></button>
           <h1 className="min-w-0 flex-1 truncate text-2xl font-extrabold tracking-tight">{account.name}</h1>
+          {account.group === 'credit' && <button className="btn-soft !px-3 !py-1.5 !text-xs" data-testid="card-settle" onClick={() => setSettle(true)}><HandCoins size={16} />{t('Pareggia')}</button>}
           <button className="icon-btn" onClick={onEdit} aria-label={t('Modifica conto')}><Pencil size={20} /></button>
         </div>
         <MonthNav />
@@ -50,6 +53,7 @@ export function AccountDetail({ account, onBack, onEdit }: { account: Account; o
           ? <div className="card"><EmptyState icon={<Receipt size={28} />} title={t('Nessun movimento')} text={t('Non ci sono movimenti su questo conto nel periodo scelto.')} action={<button className="btn-primary" onClick={() => openTx({ initial: { accountId: account.id } })}>{t('Aggiungi transazione')}</button>} /></div>
           : <TxGroups txs={txs} countSplit />}
       </div>
+      {settle && <SettleCard account={account} onClose={() => setSettle(false)} onEdit={onEdit} />}
     </div>
   )
 }

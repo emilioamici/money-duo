@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.0.51', date: '2026-12-02',
+    it: [
+      'Nuovo tipo di conto «Carta di credito». Nelle impostazioni della carta scegli i conti da cui pareggiare; poi, dall\'elenco conti (scorrendo la riga) o dal dettaglio della carta, «Pareggia» ti fa inserire l\'importo da trasferire da uno di quei conti per saldare la carta (l\'importo parte dal debito della carta). Le carte che avevi già restano di tipo «Carta»: per usare il pareggio cambia il tipo in Modifica conto.',
+    ],
+    en: [
+      'New account type «Credit card». In the card\'s settings choose the accounts to settle from; then, from the accounts list (swipe the row) or from the card\'s detail, «Settle» lets you enter the amount to transfer from one of those accounts to pay off the card (the amount starts at the card\'s debt). Cards you already had stay as «Card»: to use settling, change the type in Edit account.',
+    ],
+  },
+  {
     version: '1.0.50', date: '2026-11-30',
     it: [
       'Nelle transazioni il simbolo di Wallet sta sempre all\'estrema destra, dopo i badge dello split e i tag.',

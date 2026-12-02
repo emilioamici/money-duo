@@ -510,3 +510,19 @@ describe('Rettifica saldo', () => {
     expect(parseDb(JSON.parse(JSON.stringify(db))).transactions.find((x) => x.id === 'adj2')?.adjustment).toBe(true)
   })
 })
+
+describe('Carta di credito e pareggio', () => {
+  it('il tipo e i conti da cui pareggiare sopravvivono a lettura e salvataggio', () => {
+    const db = saveAccount(family3(), { ...acc('acc-card', ['m1']), group: 'credit', settleFrom: ['acc-cash'] })
+    const back = parseDb(JSON.parse(JSON.stringify(db))).accounts.find((a) => a.id === 'acc-card')!
+    expect(back.group).toBe('credit')
+    expect(back.settleFrom).toEqual(['acc-cash'])
+  })
+  it('un trasferimento sulla carta porta il suo saldo verso zero', () => {
+    let db = saveAccount(family3(), { ...acc('acc-card', ['m1']), group: 'credit', settleFrom: ['acc-cash'] })
+    db = saveTransaction(db, base({ id: 'spesa', accountId: 'acc-card', amount: 8000, paidBy: 'm1' }))
+    expect(accountBalances(db)['acc-card']).toBe(-8000)
+    db = saveTransaction(db, base({ id: 'pareggio', type: 'transfer', accountId: 'acc-cash', toAccountId: 'acc-card', amount: 8000, paidBy: 'm1' }))
+    expect(accountBalances(db)['acc-card']).toBe(0)
+  })
+})
