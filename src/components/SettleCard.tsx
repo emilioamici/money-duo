@@ -42,7 +42,7 @@ export function SettleCard({ account, onClose, onEdit }: { account: Account; onC
     <Sheet open onClose={onClose} title={t('Pareggia {name}', { name: account.name })}
       footer={sources.length > 0 ? <button className="btn-primary w-full" data-testid="card-settle-save" onClick={save}>{t('Pareggia')}</button> : <button className="btn-primary w-full" onClick={() => { onClose(); onEdit() }}>{t('Modifica conto')}</button>}>
       {sources.length === 0 ? (
-        <p className="rounded-xl bg-warn/15 p-3 text-sm text-warn" data-testid="card-settle-none">{t('Non hai ancora scelto da quali conti pareggiare questa carta: aprila in «Modifica conto» e segnali in «Conti da cui pareggiare».')}</p>
+        <p className="rounded-xl bg-warn/15 p-3 text-sm text-warn" data-testid="card-settle-none">{t('Non hai ancora scelto da quale conto pareggiare questa carta: aprila in «Modifica conto» e scegli il «Conto da cui pareggiare».')}</p>
       ) : (
         <>
           <p className="mb-4 text-sm">{debt > 0 ? t('Da saldare sulla carta: {amount}.', { amount: formatMoney(debt) }) : t('La carta non ha debiti da saldare: puoi comunque versare un importo.')}</p>

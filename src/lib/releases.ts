@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.0.52', date: '2026-12-02',
+    it: [
+      'Nelle carte di credito, il conto da cui pareggiare si sceglie ora da un menu a tendina e ne basta uno solo (prima era un elenco di pulsanti con più scelte).',
+    ],
+    en: [
+      'On credit cards, the account to settle from is now picked from a dropdown and only one is needed (before it was a list of buttons allowing several).',
+    ],
+  },
+  {
     version: '1.0.51', date: '2026-12-02',
     it: [
       'Nuovo tipo di conto «Carta di credito». Nelle impostazioni della carta scegli i conti da cui pareggiare; poi, dall\'elenco conti (scorrendo la riga) o dal dettaglio della carta, «Pareggia» ti fa inserire l\'importo da trasferire da uno di quei conti per saldare la carta (l\'importo parte dal debito della carta). Le carte che avevi già restano di tipo «Carta»: per usare il pareggio cambia il tipo in Modifica conto.',

@@ -80,13 +80,13 @@ export function AccountForm({ account, onClose }: { account?: Account; onClose: 
         {!everyone && <MemberChips multi value={ids} onChange={setIds} includeIds={account?.members ?? []} />}
       </Field>
       {group === 'credit' && (
-        <Field label={t('Conti da cui pareggiare')} hint={t('Scegli i conti da cui versare per saldare la carta: toccando «Pareggia» li trovi in elenco.')}>
-          <div className="flex flex-wrap gap-2" data-testid="settle-from">
-            {sortedAccounts(db).filter((a) => a.id !== account?.id && a.group !== 'credit' && !a.splitAccount && (a.id && settleFrom.includes(a.id) || (!a.hidden && visibleTo(db, a, me?.id ?? null)))).map((a) => (
-              <button key={a.id} type="button" aria-pressed={settleFrom.includes(a.id)} onClick={() => setSettleFrom((l) => (l.includes(a.id) ? l.filter((x) => x !== a.id) : [...l, a.id]))}
-                className={`chip ${settleFrom.includes(a.id) ? 'chip-on' : ''}`}>{a.name}</button>
+        <Field label={t('Conto da cui pareggiare')} hint={t('Il conto da cui versare per saldare la carta: toccando «Pareggia» lo trovi già scelto.')}>
+          <select className="input" data-testid="settle-from" value={settleFrom[0] ?? ''} onChange={(e) => setSettleFrom(e.target.value ? [e.target.value] : [])}>
+            <option value="">{t('Nessuno')}</option>
+            {sortedAccounts(db).filter((a) => a.id !== account?.id && a.group !== 'credit' && !a.splitAccount && (settleFrom.includes(a.id) || (!a.hidden && visibleTo(db, a, me?.id ?? null)))).map((a) => (
+              <option key={a.id} value={a.id}>{a.name}</option>
             ))}
-          </div>
+          </select>
         </Field>
       )}
       {!(split && !everyone && ids.length === 1) && (
