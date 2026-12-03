@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Archive, ArrowLeft, Check, Cloud, Pencil, Settings2, Users, CloudAlert, CloudOff, Copy, Loader2, LogOut, Plus, Trash2, UserPlus } from 'lucide-react'
+import { Archive, ArrowLeft, Check, Cloud, Pencil, Receipt, Scale, Settings2, Users, CloudAlert, CloudOff, Copy, Loader2, LogOut, Plus, Trash2, UserPlus } from 'lucide-react'
 import type { Db, Member, Transaction } from '../../types'
 import { dayKey, dayParts, formatMoney, parseAmount, centsToInput } from '../../lib/format'
 import { engine } from '../../sync/engine'
@@ -10,7 +10,7 @@ import { forgetGroupSync, useGroup, type GroupStatus } from '../../groups/sync'
 import { getGroups, markLeft, removeGroup, updateGroup } from '../../groups/registry'
 import { addPerson, buildSettlement, canDeleteGroup, dateRangeLabel, debtsOf, isClosed, memberByEmail, removePerson, totalSpent, totalsOf } from '../../groups/model'
 import { GroupExpenseForm } from './GroupExpenseForm'
-import { Accordion, Field, MemberAvatar, Segmented, Sheet } from '../ui'
+import { Accordion, Field, MemberAvatar, Sheet } from '../ui'
 import { ask } from '../dialogs'
 import { locale, t } from '../../i18n'
 
@@ -45,7 +45,15 @@ export function GroupScreen({ id, onBack }: { id: string; onBack: () => void }) 
         </div>
         <button className={`flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[11px] font-semibold ${st.cls}`} onClick={syncNow}>{st.icon}{t(st.label)}</button>
       </div>
-      <div className="px-4"><Segmented<Tab> value={tab} onChange={setTab} options={[{ value: 'spese', label: t('Spese') }, { value: 'saldi', label: t('Saldi') }, { value: 'impostazioni', label: t('Impostazioni') }]} /></div>
+      {/* schede a «pillole», come i pulsanti Carte fedeltà e Gruppi: la scheda attiva è piena, le altre solo con il bordo */}
+      <div role="tablist" className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-1">
+        {([['spese', t('Spese'), Receipt], ['saldi', t('Saldi'), Scale], ['impostazioni', t('Impostazioni'), Settings2]] as const).map(([v, label, Icon]) => (
+          <button key={v} role="tab" aria-selected={tab === v} data-testid={`seg-${v}`} onClick={() => setTab(v)}
+            className={`flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-bold transition active:scale-95 ${tab === v ? 'border-brand bg-brand text-onbrand' : 'border-brand bg-surface text-brand'}`}>
+            <Icon size={16} />{label}
+          </button>
+        ))}
+      </div>
 
       <div className="flex-1 space-y-3 px-4 pb-32 pt-3">
         {state.status === 'auth' && (
