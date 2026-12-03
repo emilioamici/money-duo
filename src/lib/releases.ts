@@ -17,7 +17,7 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
-    version: '1.0.54', date: '2026-12-03',
+    version: '1.0.59', date: '2026-12-03',
     it: [
       'Nuove «Carte fedeltà»: in alto, nella pagina Transazioni, il pulsante con il codice a barre apre l\'elenco delle carte, comune a tutta la famiglia (le possono aggiungere, modificare ed eliminare tutti). Aprendo una carta compare il codice a barre grande da mostrare alla cassa.',
       'Per aggiungere una carta la inquadri con la fotocamera: il codice si legge da solo (barre e QR). Se la fotocamera non va, puoi scrivere il codice a mano.',
