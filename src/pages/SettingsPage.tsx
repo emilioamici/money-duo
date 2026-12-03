@@ -5,6 +5,7 @@ import { NotificationBell } from '../components/Notifications'
 import { SyncCard, STATUS_LABEL } from '../components/SyncCard'
 import { Accordion } from '../components/ui'
 import { WhatsNewRow } from '../components/WhatsNew'
+import { InstallSheet, TourRow } from '../components/Tour'
 import { MascotPeek } from '../components/Mascots'
 import { AppearanceCard } from '../components/AppearanceCard'
 import { THEME_NAME, getTheme } from '../lib/theme'
@@ -34,6 +35,7 @@ export function SettingsPage({ syncRef, openSync = 0 }: { syncRef: React.RefObje
   const flip = (k: Section) => setOpen((o) => { const n = { ...o, [k]: !o[k] }; try { localStorage.setItem(OPEN_KEY, JSON.stringify(n)) } catch { /* noop */ } return n })
   useEffect(() => { if (openSync > 0) setOpen((o) => (o.sync ? o : { ...o, sync: true })) }, [openSync])
   const [sub, setSub] = useState<'cats' | null>(null)
+  const [install, setInstall] = useState(false)
   const [msg, setMsg] = useState('')
   const file = useRef<HTMLInputElement>(null)
 
@@ -111,6 +113,8 @@ export function SettingsPage({ syncRef, openSync = 0 }: { syncRef: React.RefObje
           <Tags className="text-brand" /><span className="flex-1"><span className="block font-bold">{t('Categorie e sottocategorie')}</span><span className="text-xs text-muted">{t('Aggiungi, modifica, nascondi o mostra')}</span></span><ChevronRight className="text-muted" />
         </button>
 
+        <TourRow onTour={() => window.dispatchEvent(new Event('moneyduo:tour'))} onInstall={() => setInstall(true)} />
+        {install && <InstallSheet onClose={() => setInstall(false)} />}
         <WhatsNewRow />
 
         <a className="card flex w-full items-center gap-3 p-4 text-left" href="./privacy.html" target="_blank" rel="noopener" data-testid="privacy-link">

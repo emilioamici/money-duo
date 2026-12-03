@@ -63,7 +63,7 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
 
       <div className="space-y-3 px-4">
         <MascotPeek kind="mochi" badge={
-          <div className="flex gap-2">
+          <div className="flex gap-2" data-tour="pills">
             <button className="flex items-center gap-1.5 rounded-full bg-brand px-3.5 py-2 text-xs font-bold text-onbrand transition active:scale-95" aria-label={t('Carte fedeltà')} data-testid="loyalty-btn" onClick={() => setLoyalty(true)}>
               <ScanBarcode size={16} />{t('Carte fedeltà')}
             </button>

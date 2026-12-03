@@ -34,7 +34,7 @@ export function WhatsNewAuto() {
   const lock = useSyncExternalStore(subscribeLock, getLockState)
   const [list, setList] = useState<Release[]>(() => unseenReleases(readSeenVersion()))
   if (list.length === 0 || lock.locked || sync.status === 'auth') return null
-  return <WhatsNewSheet releases={list} onClose={() => { writeSeenVersion(); setList([]) }} />
+  return <WhatsNewSheet releases={list} onClose={() => { writeSeenVersion(); setList([]); window.dispatchEvent(new Event('moneyduo:whatsnew-closed')) }} />
 }
 
 /** Impostazioni → «Novità e versione»: riga che apre tutta la cronologia. */

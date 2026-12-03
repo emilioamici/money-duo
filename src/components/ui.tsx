@@ -84,7 +84,7 @@ export function Segmented<T extends string>({ value, onChange, options }: { valu
   return (
     <div className="relative flex rounded-full border border-line bg-line/40 p-1">
       {options.map((o) => (
-        <button key={o.value} type="button" onClick={() => onChange(o.value)}
+        <button key={o.value} type="button" data-testid={`seg-${o.value}`} onClick={() => onChange(o.value)}
           className="relative flex-1 whitespace-nowrap rounded-full px-2 py-1.5 text-sm font-semibold transition active:scale-95">
           {value === o.value && (
             <m.span layoutId={group} className="absolute inset-0 rounded-full bg-surface border border-line" transition={{ type: 'spring', stiffness: 500, damping: 35 }} />

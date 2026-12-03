@@ -4,6 +4,9 @@ import { ListChecks, PieChart, Plus, Receipt, Settings, Star, Users, Wallet, X }
 import { AppProvider, useApp } from './store/AppProvider'
 import { DialogHost } from './components/dialogs'
 import { WhatsNewAuto } from './components/WhatsNew'
+import { Tour } from './components/Tour'
+import { readSeenVersion, unseenReleases } from './lib/releases'
+import { tourSeen } from './lib/tour'
 import { AppLock } from './components/AppLock'
 import { TransactionForm } from './components/TransactionForm'
 import { SplitForm } from './components/SplitForm'
@@ -36,6 +39,16 @@ function Shell() {
   const [tab, setTab] = useState<Tab>('home')
   const syncRef = useRef<HTMLDivElement>(null)
   const [syncReq, setSyncReq] = useState(0)
+  const [tour, setTour] = useState(false)
+  // chi apre l'app per la prima volta vede la guida, ma dopo le novità (che altrimenti si sovrapporrebbero)
+  const [firstRun] = useState(() => readSeenVersion() === null && !tourSeen())
+  const [newsPending, setNewsPending] = useState(() => unseenReleases(readSeenVersion()).length > 0)
+  useEffect(() => {
+    const news = () => setNewsPending(false), open = () => setTour(true)
+    window.addEventListener('moneyduo:whatsnew-closed', news); window.addEventListener('moneyduo:tour', open)
+    return () => { window.removeEventListener('moneyduo:whatsnew-closed', news); window.removeEventListener('moneyduo:tour', open) }
+  }, [])
+  useEffect(() => { if (firstRun && !newsPending && !tourSeen()) setTour(true) }, [firstRun, newsPending])
   const goSync = () => { setTab('settings'); setSyncReq((n) => n + 1); setTimeout(() => syncRef.current?.scrollIntoView({ behavior: 'smooth' }), 80) }
 
   useEffect(() => { document.title = 'Money Duo' }, [])
@@ -47,9 +60,9 @@ function Shell() {
       <aside className="glass sticky top-0 m-3 hidden h-[calc(100dvh-1.5rem)] w-56 shrink-0 flex-col gap-1 rounded-2xl p-4 md:flex">
         <p className="mb-4 px-3 text-xl font-extrabold tracking-tight">Money <span className="text-brand">Duo</span></p>
         {TABS.map((tb) => (
-          <button key={tb.id} onClick={() => setTab(tb.id)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold ${tab === tb.id ? 'bg-brand/10 text-brand' : 'text-muted hover:bg-line/50'}`}><tb.icon size={20} />{t(tb.label)}</button>
+          <button key={tb.id} data-tour={`tab-${tb.id}`} onClick={() => setTab(tb.id)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold ${tab === tb.id ? 'bg-brand/10 text-brand' : 'text-muted hover:bg-line/50'}`}><tb.icon size={20} />{t(tb.label)}</button>
         ))}
-        <button className="btn-primary mt-4" onClick={() => openTx()}><Plus size={18} />{t('Nuova transazione')}</button>
+        <button className="btn-primary mt-4" data-tour="add" onClick={() => openTx()}><Plus size={18} />{t('Nuova transazione')}</button>
         <button className="btn-soft" onClick={() => openSplit()}><Users size={18} />{t('Nuovo split')}</button>
         <button className="btn-soft" onClick={() => setFavOpen(true)}><Star size={18} />{t('Preferiti')}</button>
       </aside>
@@ -80,7 +93,7 @@ function Shell() {
             </button>
           </>
         )}
-        <m.button whileTap={{ scale: 0.9 }} onClick={() => setFabOpen((o) => !o)} aria-label={fabOpen ? t('Chiudi') : t('Aggiungi')} aria-expanded={fabOpen}
+        <m.button whileTap={{ scale: 0.9 }} data-tour="add" onClick={() => setFabOpen((o) => !o)} aria-label={fabOpen ? t('Chiudi') : t('Aggiungi')} aria-expanded={fabOpen}
           className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-onbrand">
           {fabOpen ? <X size={26} /> : <Plus size={28} />}
         </m.button>
@@ -89,7 +102,7 @@ function Shell() {
       {/* pillola di vetro flottante, solo icone (i nomi restano per i lettori di schermo); la voce attiva ha una «goccia» più chiara */}
       <nav className="glass-bar fixed inset-x-4 bottom-4 z-40 grid grid-cols-4 gap-1 rounded-full p-1.5 md:hidden" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
         {TABS.map((tb) => (
-          <button key={tb.id} onClick={() => setTab(tb.id)} aria-current={tab === tb.id ? 'page' : undefined} aria-label={t(tb.label)} title={t(tb.label)}
+          <button key={tb.id} data-tour={`tab-${tb.id}`} onClick={() => setTab(tb.id)} aria-current={tab === tb.id ? 'page' : undefined} aria-label={t(tb.label)} title={t(tb.label)}
             className="relative flex h-12 items-center justify-center rounded-full transition active:scale-90">
             {/* la «goccia» è un solo elemento che passa da una scheda all'altra: Framer Motion la anima con una molla */}
             {tab === tb.id && <m.span layoutId="nav-drop" className="glass-active absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.9 }} />}
@@ -99,6 +112,7 @@ function Shell() {
         ))}
       </nav>
 
+      {tour && <Tour start={tab} onClose={() => setTour(false)} setTab={setTab} />}
       {favOpen && <FavoritesSheet onClose={() => setFavOpen(false)} />}
       <IdentityGuard />
       <NotificationCenter onOpenAccounts={() => setTab('accounts')} />
