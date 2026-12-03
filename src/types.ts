@@ -179,6 +179,8 @@ export interface LoyaltyCard {
   format: LoyaltyFormat
   /** colore del riquadro nell'elenco (esadecimale) */
   color: string
+  /** logo della carta: immagine piccola (data URL JPEG/PNG), trovata online e accettata da chi aggiunge la carta */
+  logo?: string
   /** chi l'ha aggiunta (solo informativo) */
   by: MemberId | null
   createdAt: string

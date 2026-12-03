@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import type { LoyaltyFormat } from '../types'
+import { zxingFormatMap } from '../lib/photoScan'
 import { t } from '../i18n'
 
 /**
@@ -20,10 +21,7 @@ export function CardScanner({ onResult }: { onResult: (code: string, format: Loy
     void (async () => {
       try {
         const [{ BrowserMultiFormatReader }, { BarcodeFormat, DecodeHintType }] = await Promise.all([import('@zxing/browser'), import('@zxing/library')])
-        const MAP: Record<number, LoyaltyFormat> = {
-          [BarcodeFormat.EAN_13]: 'ean13', [BarcodeFormat.EAN_8]: 'ean8', [BarcodeFormat.UPC_A]: 'upca', [BarcodeFormat.UPC_E]: 'upce',
-          [BarcodeFormat.CODE_128]: 'code128', [BarcodeFormat.CODE_39]: 'code39', [BarcodeFormat.ITF]: 'itf', [BarcodeFormat.CODABAR]: 'codabar', [BarcodeFormat.QR_CODE]: 'qr',
-        }
+        const MAP = zxingFormatMap(BarcodeFormat as unknown as Record<string, number>)
         // solo i formati che l'app sa poi rappresentare
         const hints = new Map<number, unknown>([[DecodeHintType.POSSIBLE_FORMATS, Object.keys(MAP).map(Number)], [DecodeHintType.TRY_HARDER, true]])
         const reader = new BrowserMultiFormatReader(hints as Map<never, never>, { delayBetweenScanAttempts: 120 })
