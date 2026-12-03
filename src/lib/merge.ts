@@ -1,4 +1,4 @@
-import type { Account, Category, Db, Favorite, Member, Payment, Transaction } from '../types'
+import type { Account, Category, Db, Favorite, LoyaltyCard, LoyaltyFormat, Member, Payment, Transaction } from '../types'
 import { SCHEMA_VERSION } from '../types'
 import { nowIso, uid } from './ids'
 import { MEMBER_COLORS } from './defaults'
@@ -43,6 +43,7 @@ export function mergeDb(local: Db, remote: Db): Db {
     categories: mergeList(local.categories, remote.categories, deleted).sort((x, y) => x.order - y.order),
     transactions: mergeList(local.transactions, remote.transactions, deleted),
     favorites: mergeList(local.favorites, remote.favorites, deleted),
+    loyaltyCards: mergeList(local.loyaltyCards, remote.loyaltyCards, deleted),
     deleted,
   }
 }
@@ -51,7 +52,7 @@ export function mergeDb(local: Db, remote: Db): Db {
 export function sameData(a: Db, b: Db): boolean {
   const byId = <T extends { id: string }>(l: T[]) => [...l].sort((x, y) => x.id.localeCompare(y.id))
   const norm = (d: Db) =>
-    JSON.stringify([d.family, byId(d.members), byId(d.accounts), byId(d.categories), byId(d.transactions), byId(d.favorites), Object.entries(d.deleted).sort(([x], [y]) => x.localeCompare(y))])
+    JSON.stringify([d.family, byId(d.members), byId(d.accounts), byId(d.categories), byId(d.transactions), byId(d.favorites), byId(d.loyaltyCards), Object.entries(d.deleted).sort(([x], [y]) => x.localeCompare(y))])
   return norm(a) === norm(b)
 }
 
@@ -59,7 +60,7 @@ export function sameData(a: Db, b: Db): boolean {
 export function replaceData(current: Db, incoming: Db): Db {
   const t = nowIso()
   const deleted = mergeDeleted(current.deleted, incoming.deleted)
-  const all = (d: Db) => [...d.members, ...d.accounts, ...d.categories, ...d.transactions, ...d.favorites]
+  const all = (d: Db) => [...d.members, ...d.accounts, ...d.categories, ...d.transactions, ...d.favorites, ...d.loyaltyCards]
   const keep = new Set(all(incoming).map((x) => x.id))
   for (const x of all(current)) if (!keep.has(x.id)) deleted[x.id] = t
   const bump = <T extends Rec>(list: T[]): T[] => list.map((x) => (deleted[x.id] && deleted[x.id] >= x.updatedAt ? { ...x, updatedAt: t } : x))
@@ -74,6 +75,7 @@ export function replaceData(current: Db, incoming: Db): Db {
     categories: bump(incoming.categories),
     transactions: bump(incoming.transactions),
     favorites: bump(incoming.favorites),
+    loyaltyCards: bump(incoming.loyaltyCards),
     deleted,
   }
 }
@@ -226,6 +228,18 @@ export function parseDb(input: unknown): Db {
     updatedAt: str(x.updatedAt, EPOCH),
   }))
 
+  const FORMATS = ['ean13', 'ean8', 'upca', 'upce', 'code128', 'code39', 'itf', 'codabar', 'qr'] as const satisfies readonly LoyaltyFormat[]
+  const loyaltyCards: LoyaltyCard[] = list(raw.loyaltyCards).filter((x) => typeof x.code === 'string' && !!x.code).map((x) => ({
+    id: x.id as string,
+    name: str(x.name, 'Carta'),
+    code: x.code as string,
+    format: pick(x.format, FORMATS, 'code128'),
+    color: /^#[0-9a-fA-F]{6}$/.test(str(x.color)) ? str(x.color) : '#4A4A4A',
+    by: typeof x.by === 'string' ? x.by : null,
+    createdAt: str(x.createdAt, EPOCH),
+    updatedAt: str(x.updatedAt, EPOCH),
+  }))
+
   const deleted: Record<string, string> = {}
   if (isObj(raw.deleted)) for (const [k, v] of Object.entries(raw.deleted)) if (typeof v === 'string') deleted[k] = v
 
@@ -244,6 +258,7 @@ export function parseDb(input: unknown): Db {
     categories,
     transactions,
     favorites,
+    loyaltyCards,
     deleted,
   }
 }

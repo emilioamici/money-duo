@@ -17,6 +17,19 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.0.54', date: '2026-12-03',
+    it: [
+      'Nuove «Carte fedeltà»: in alto, nella pagina Transazioni, il pulsante con il codice a barre apre l\'elenco delle carte, comune a tutta la famiglia (le possono aggiungere, modificare ed eliminare tutti). Aprendo una carta compare il codice a barre grande da mostrare alla cassa.',
+      'Per aggiungere una carta la inquadri con la fotocamera: il codice si legge da solo (barre e QR). Se la fotocamera non va, puoi scrivere il codice a mano.',
+      'In alto a sinistra non c\'è più il quadrato dell\'icona: ci sono solo le mascotte, più grandi e senza sfondo.',
+    ],
+    en: [
+      'New «Loyalty cards»: at the top of the Transactions page, the barcode button opens the list of cards, shared by the whole family (anyone can add, edit and delete them). Opening a card shows a large barcode to show at the checkout.',
+      'To add a card, point the camera at it: the code is read by itself (bars and QR). If the camera doesn\'t work, you can type the code by hand.',
+      'The square icon at the top left is gone: only the mascots remain, bigger and without a background.',
+    ],
+  },
+  {
     version: '1.0.53', date: '2026-12-03',
     it: [
       'In Impostazioni c\'è la nuova voce «Privacy e contatti», che apre l\'informativa: dove stanno i tuoi dati, che l\'esportazione si crea sul dispositivo e come contattarmi (LinkedIn, Instagram o una segnalazione su GitHub).',

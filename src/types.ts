@@ -167,6 +167,24 @@ export interface Favorite {
   updatedAt: string
 }
 
+/** Formati di codice a barre che l'app sa leggere con la fotocamera e rappresentare. */
+export type LoyaltyFormat = 'ean13' | 'ean8' | 'upca' | 'upce' | 'code128' | 'code39' | 'itf' | 'codabar' | 'qr'
+
+/** Carta fedeltà: comune a tutta la famiglia, la possono aggiungere, modificare ed eliminare tutti i membri. */
+export interface LoyaltyCard {
+  id: string
+  name: string
+  /** il contenuto del codice (cifre o testo) */
+  code: string
+  format: LoyaltyFormat
+  /** colore del riquadro nell'elenco (esadecimale) */
+  color: string
+  /** chi l'ha aggiunta (solo informativo) */
+  by: MemberId | null
+  createdAt: string
+  updatedAt: string
+}
+
 export interface DbMeta {
   dbId: string
   createdAt: string
@@ -186,6 +204,8 @@ export interface Db {
   transactions: Transaction[]
   /** modelli di transazione preferiti (assente nei file creati prima di questa funzione) */
   favorites: Favorite[]
+  /** carte fedeltà della famiglia (assente nei file creati prima di questa funzione) */
+  loyaltyCards: LoyaltyCard[]
   /** tombstone: id eliminato -> data di eliminazione (serve al merge tra dispositivi) */
   deleted: Record<string, string>
 }
