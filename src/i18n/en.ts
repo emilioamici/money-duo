@@ -99,6 +99,7 @@ export const EN: Record<string, string> = {
   "Ho trovato questi loghi online. Scegli quello giusto, oppure salva senza.": "I found these logos online. Pick the right one, or save without.",
   "Trovato su Wikidata / Wikimedia Commons.": "Found on Wikidata / Wikimedia Commons.",
   "Non riesco a contattare il servizio dei loghi (rete assente o servizio occupato): riprova più tardi, oppure salva la carta senza.": "I can't reach the logo service (no network or the service is busy): try again later, or save the card without one.",
+  "Altro colore": "Another colour",
   "Troppi tentativi: riprova tra {s} secondi.": "Too many attempts: try again in {s} seconds.",
   "Codice errato.": "Wrong code.",
   "Oppure inserisci il codice di sblocco a 6 cifre": "Or enter your 6-digit unlock code",

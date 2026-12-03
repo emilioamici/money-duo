@@ -10,9 +10,10 @@ export function MascotImg({ kind, className = '' }: { kind: Mascot; className?: 
 }
 
 /** Il gattino fa capolino da dietro il bordo superiore di una scheda. `pair` = tutti e due, uno per lato. */
-export function MascotPeek({ kind, side = 'right', children }: { kind: Mascot; side?: 'left' | 'right'; children: ReactNode }) {
+export function MascotPeek({ kind, side = 'right', badge, children }: { kind: Mascot; side?: 'left' | 'right'; /** un elemento (per esempio una pillola) nello spazio libero in alto, dal lato opposto al gattino */ badge?: ReactNode; children: ReactNode }) {
   return (
     <div className="relative pt-11">
+      {badge && <div className="absolute left-0 top-1 z-10">{badge}</div>}
       {kind === 'pair' ? (
         <>
           <MascotImg kind="zenitsu" className="absolute left-6 top-0 h-16 w-auto" />

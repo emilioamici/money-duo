@@ -6,7 +6,11 @@ export const FORMAT_LABEL: Record<LoyaltyFormat, string> = {
 export const FORMATS = Object.keys(FORMAT_LABEL) as LoyaltyFormat[]
 
 /** Colori disponibili per il riquadro di una carta. */
-export const CARD_COLORS = ['#E4572E', '#F6A700', '#2E933C', '#1D7AF2', '#7B4FD3', '#D62F8B', '#14808F', '#4A4A4A']
+export const CARD_COLORS = [
+  '#E4572E', '#F26B38', '#F6A700', '#E8C100', '#9CB82E', '#2E933C', '#0E7A4F', '#14808F',
+  '#1FA3C7', '#1D7AF2', '#2F4FBF', '#7B4FD3', '#A34FC4', '#D62F8B', '#C2185B', '#8C2F39',
+  '#8A5A3B', '#6B7280', '#4A4A4A', '#1F1A17',
+]
 
 /** Testo bianco o scuro in base al colore dello sfondo (contrasto leggibile). */
 export function inkOn(hex: string): string {

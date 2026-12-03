@@ -202,10 +202,15 @@ function Form({ card, code: codeIn, format: formatIn, onBack, onSaved }: { card?
       {code.trim() && !problem && <div className="mb-4"><Barcode code={code.trim()} format={format} onInvalid={setInvalid} /></div>}
       {problem && problem !== 'vuoto' && <p className="mb-3 text-sm font-medium text-exp" data-testid="card-problem">{t('Il codice non è valido per il formato {f}: controlla le cifre o scegli un altro formato.', { f: FORMAT_LABEL[format] })}</p>}
       <Field label={t('Colore')}>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2" data-testid="color-picker">
           {CARD_COLORS.map((c) => (
-            <button key={c} type="button" aria-label={c} aria-pressed={color === c} onClick={() => setColor(c)} className={`h-9 w-9 rounded-full border-2 ${color === c ? 'border-ink' : 'border-transparent'}`} style={{ background: c }} />
+            <button key={c} type="button" aria-label={c} aria-pressed={color.toLowerCase() === c.toLowerCase()} onClick={() => setColor(c)} className={`h-9 w-9 rounded-full border-2 ${color.toLowerCase() === c.toLowerCase() ? 'border-ink' : 'border-transparent'}`} style={{ background: c }} />
           ))}
+          {/* un colore a piacere, con il selettore del dispositivo */}
+          <label className={`relative flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 text-xs font-bold ${CARD_COLORS.some((c) => c.toLowerCase() === color.toLowerCase()) ? 'border-line text-muted' : 'border-ink'}`}
+            style={{ background: CARD_COLORS.some((c) => c.toLowerCase() === color.toLowerCase()) ? undefined : color, color: CARD_COLORS.some((c) => c.toLowerCase() === color.toLowerCase()) ? undefined : inkOn(color) }} title={t('Altro colore')}>
+            +<input type="color" data-testid="color-custom" aria-label={t('Altro colore')} value={color} onChange={(e) => setColor(e.target.value.toUpperCase())} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
+          </label>
         </div>
       </Field>
       {dup && <p className="mb-3 rounded-xl bg-warn/15 p-3 text-sm text-warn" data-testid="card-dup">{t('Questa carta c\'è già: «{name}». Salvando ti apro quella.', { name: dup.name })}</p>}
