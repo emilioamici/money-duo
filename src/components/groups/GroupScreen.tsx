@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { ArrowLeft, Check, Cloud, Pencil, CloudAlert, CloudOff, Copy, Loader2, LogOut, Plus, Trash2, UserPlus } from 'lucide-react'
+import { Archive, ArrowLeft, Check, Cloud, Pencil, CloudAlert, CloudOff, Copy, Loader2, LogOut, Plus, Trash2, UserPlus } from 'lucide-react'
 import type { Db, Member, Transaction } from '../../types'
 import { dayKey, dayParts, formatMoney, parseAmount, centsToInput } from '../../lib/format'
 import { engine } from '../../sync/engine'
@@ -7,7 +7,7 @@ import * as drive from '../../sync/drive'
 import { ensureRegistered } from '../../sync/bridge'
 import { inviteLink } from '../../sync/invite'
 import { forgetGroupSync, useGroup, type GroupStatus } from '../../groups/sync'
-import { markLeft, removeGroup } from '../../groups/registry'
+import { getGroups, markLeft, removeGroup, updateGroup } from '../../groups/registry'
 import { addPerson, buildSettlement, canDeleteGroup, dateRangeLabel, debtsOf, isClosed, memberByEmail, removePerson, totalSpent, totalsOf } from '../../groups/model'
 import { GroupExpenseForm } from './GroupExpenseForm'
 import { Field, MemberAvatar, Segmented, Sheet } from '../ui'
@@ -212,6 +212,9 @@ function People({ id, db, me, owner, commit, onGone }: { id: string; db: Db; me:
   const copy = async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { setMsg({ text: link }) } }
   const toggleClosed = () => commit((d) => ({ ...d, group: closed ? { ...d.group, closed: undefined } : { ...d.group, closed: true } }))
   const [editing, setEditing] = useState(false)
+  const archived = !!getGroups().find((g) => g.id === id)?.archived
+  // archiviare: il gruppo passa tra i «gruppi vecchi» di questo dispositivo (per gli altri non cambia nulla)
+  const archive = () => { updateGroup(id, { archived: !archived }); onGone() }
   const deletable = canDeleteGroup(db)
   const deleteGroup = async () => {
     if (!canDeleteGroup(db)) return setMsg({ text: t('Il gruppo ha delle transazioni: non si può eliminare. Puoi chiuderlo.'), bad: true })
@@ -255,6 +258,8 @@ function People({ id, db, me, owner, commit, onGone }: { id: string; db: Db; me:
       {msg && <p className={`text-sm ${msg.bad ? 'font-medium text-exp' : 'text-muted'}`} data-testid="gx-msg">{msg.text}</p>}
       {editing && <EditGroupSheet db={db} commit={commit} onClose={() => setEditing(false)} />}
       <div className="card space-y-2 p-4">
+        <button className="btn-soft w-full" data-testid="gx-archive" onClick={archive}><Archive size={16} />{archived ? t('Togli dall\'archivio') : t('Archivia il gruppo')}</button>
+        <p className="text-xs text-muted">{archived ? t('Torna tra i gruppi di questo dispositivo.') : t('Lo sposta tra i gruppi archiviati (i gruppi vecchi) di questo dispositivo: non cambia nulla per gli altri e puoi riaprirlo quando vuoi.')}</p>
         {owner ? (
           <>
             <button className="btn-soft w-full" data-testid="gx-edit" onClick={() => setEditing(true)}><Pencil size={16} />{t('Modifica nome e date')}</button>
