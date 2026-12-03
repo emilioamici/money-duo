@@ -113,6 +113,7 @@ L'app ha un numero di versione **1.0.N**, dove N è il numero della pull request
 ## Release e aggiornamenti automatici
 - **Release** (`.github/workflows/release.yml`): a ogni merge su `main`, se la versione di `package.json` è nuova crea il tag `v<versione>` e la GitHub Release con le novità italiane e inglesi di `src/lib/releases.ts` (`scripts/release-notes.mjs`, serve Node 22.18 o successivo); se il tag esiste già non fa nulla.
 - **Dependabot** (`.github/dependabot.yml`): ogni lunedì apre una PR con gli aggiornamenti minori e patch delle dipendenze (e ogni mese quelli delle GitHub Actions); gli aggiornamenti maggiori arrivano a parte. Per gli aggiornamenti di sicurezza attiva anche *Dependabot security updates* in Settings → Code security. Le sue PR non seguono la regola della versione `1.0.<PR>`.
+- **CI** (`.github/workflows/ci.yml`): su ogni PR, anche quelle di Dependabot, esegue tipi, test e build. Dependabot ignora i salti di versione maggiore di Tailwind (si passa alla 4 solo con una migrazione apposita).
 - **Audit** (`.github/workflows/audit.yml`): `npm audit` sulle dipendenze di produzione a ogni PR che tocca `package*.json`, ogni lunedì e a richiesta; fallisce per vulnerabilità alte o critiche.
 
 ## Stile (design system di Clean Duo)

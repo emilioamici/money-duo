@@ -1,0 +1,29 @@
+name: CI
+
+# Controlli su ogni pull request, prima del merge (anche su quelle di Dependabot): tipi, test e build.
+# Così un aggiornamento che rompe qualcosa si vede subito, non dopo il deploy.
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Tipi, test e build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build
