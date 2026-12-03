@@ -1,0 +1,24 @@
+name: Audit dipendenze
+
+# Controlla le vulnerabilità note delle dipendenze di produzione: a ogni PR che tocca le dipendenze, ogni lunedì e a richiesta.
+# Fallisce solo per vulnerabilità alte o critiche (GitHub avvisa via email se il controllo settimanale fallisce).
+on:
+  pull_request:
+    branches: [main]
+    paths: [package.json, package-lock.json]
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm audit --omit=dev --audit-level=high
