@@ -80,6 +80,7 @@ export function createDefaultDb(): Db {
     categories: defaultCategories(),
     transactions: [],
     favorites: [],
+    loyaltyCards: [],
     deleted: {},
   }
 }

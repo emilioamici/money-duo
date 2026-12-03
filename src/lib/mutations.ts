@@ -1,4 +1,4 @@
-import type { Account, Category, Db, Favorite, Member, Transaction } from '../types'
+import type { Account, Category, Db, Favorite, LoyaltyCard, Member, Transaction } from '../types'
 import { nowIso, uid } from './ids'
 import { MEMBER_COLORS } from './defaults'
 
@@ -146,4 +146,20 @@ export function addFavorite(db: Db, tx: Transaction, me: string | null): Db {
 
 export function deleteFavorite(db: Db, id: string): Db {
   return { ...db, favorites: db.favorites.filter((f) => f.id !== id), deleted: { ...db.deleted, [id]: nowIso() } }
+}
+
+// ---------- carte fedeltà (comuni a tutta la famiglia) ----------
+
+export function saveLoyaltyCard(db: Db, card: LoyaltyCard): Db {
+  const next = { ...card, updatedAt: nowIso() }
+  const exists = db.loyaltyCards.some((x) => x.id === card.id)
+  return {
+    ...db,
+    loyaltyCards: exists ? db.loyaltyCards.map((x) => (x.id === card.id ? next : x)) : [...db.loyaltyCards, next],
+    deleted: without(db.deleted, card.id),
+  }
+}
+
+export function deleteLoyaltyCard(db: Db, id: string): Db {
+  return { ...db, loyaltyCards: db.loyaltyCards.filter((x) => x.id !== id), deleted: { ...db.deleted, [id]: nowIso() } }
 }

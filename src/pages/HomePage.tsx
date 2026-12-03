@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Receipt, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Receipt, ScanBarcode, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { ALL_TIME, countFilters, emptyFilters, filterTransactions, periodRange, summarize, countsInTotals, totalsViewer } from '../lib/calc'
 import { formatMoney } from '../lib/format'
 import { MonthNav, ScopeChips, SyncChip } from '../components/Nav'
 import { TxGroups } from '../components/TxGroups'
 import { FilterSheet } from '../components/FilterSheet'
-import { MascotPeek } from '../components/Mascots'
+import { MascotImg, MascotPeek } from '../components/Mascots'
 import { EmptyState } from '../components/ui'
 import { NotificationBell } from '../components/Notifications'
+import { LoyaltySheet } from '../components/LoyaltyCards'
 import { t } from '../i18n'
 
 const PAGE = 100
@@ -17,6 +18,7 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
   const { db, view, setView, openTx, me } = useApp()
   const [search, setSearch] = useState(!!view.q)
   const [filtering, setFiltering] = useState(false)
+  const [loyalty, setLoyalty] = useState(false)
   // il testo digitato resta subito reattivo; la ricerca vera parte 250 ms dopo l'ultimo tasto
   const [text, setText] = useState(view.q)
   useEffect(() => { if (view.q === '' && text !== '') setText('') }, [view.q]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -39,9 +41,10 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
     <div>
       <div className="space-y-3 px-4 pb-3 pt-safe">
         <div className="flex items-center justify-between pt-3">
-          <h1 className="flex items-center gap-2 text-xl font-extrabold tracking-tight"><img src="./icon-192.png" alt="" className="h-9 w-9 rounded-xl" /><span className="sr-only sm:not-sr-only">Money <span className="text-brand">Duo</span></span></h1>
+          <h1 className="flex items-center gap-2 text-xl font-extrabold tracking-tight"><MascotImg kind="pair" className="h-14 w-auto" /><span className="sr-only sm:not-sr-only">Money <span className="text-brand">Duo</span></span></h1>
           <div className="flex items-center gap-2">
             <SyncChip onClick={onOpenSync} />
+            <button className="icon-btn" aria-label={t('Carte fedeltà')} title={t('Carte fedeltà')} data-testid="loyalty-btn" onClick={() => setLoyalty(true)}><ScanBarcode size={20} /></button>
             <NotificationBell />
             <button className="icon-btn" aria-label={t('Filtri')} onClick={() => setFiltering(true)}>
               <SlidersHorizontal size={20} />
@@ -83,6 +86,7 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
         )}
       </div>
       {filtering && <FilterSheet onClose={() => setFiltering(false)} />}
+      {loyalty && <LoyaltySheet onClose={() => setLoyalty(false)} />}
     </div>
   )
 }
