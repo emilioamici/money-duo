@@ -17,6 +17,19 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.0.63', date: '2026-12-04',
+    it: [
+      'Carte fedeltà: il pulsante ora è una pillola nel colore dell\'app, nella pagina Transazioni sotto le persone, accanto al gattino (non è più un\'icona in alto).',
+      'Carte fedeltà: 20 colori tra cui scegliere, più un colore a piacere con il selettore del telefono.',
+      'Carte fedeltà: se il codice letto è un UPC-A (12 cifre), ora si salva come EAN-13 con lo 0 davanti, come è stampato su molte carte: il numero coincide e le barre sono identiche.',
+    ],
+    en: [
+      'Loyalty cards: the button is now a pill in the app\'s accent colour, in the Transactions page below the people tabs, next to the kitten (no longer an icon at the top).',
+      'Loyalty cards: 20 colours to choose from, plus any colour you like with the phone\'s colour picker.',
+      'Loyalty cards: when the code read is a UPC-A (12 digits), it is now saved as an EAN-13 with a leading 0, as printed on many cards: the number matches and the bars are identical.',
+    ],
+  },
+  {
     version: '1.0.62', date: '2026-12-03',
     it: [
       'Carte fedeltà: nuova terza via per aggiungerle, «Da una foto». Scegli una foto dalla galleria (per esempio lo screenshot di una carta digitale) e l\'app legge il QR o il codice a barre che c\'è nella foto.',

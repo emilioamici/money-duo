@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import type { LoyaltyFormat } from '../types'
+import { normalizeScan } from '../lib/loyalty'
 import { zxingFormatMap } from '../lib/photoScan'
 import { t } from '../i18n'
 
@@ -29,7 +30,8 @@ export function CardScanner({ onResult }: { onResult: (code: string, format: Loy
           if (!result || !alive) return
           alive = false
           c.stop()
-          done.current(result.getText(), MAP[result.getBarcodeFormat()] ?? 'code128')
+          const n = normalizeScan(result.getText(), MAP[result.getBarcodeFormat()] ?? 'code128')
+          done.current(n.code, n.format)
         })
         if (!alive) controls.stop(); else { stop = () => controls.stop(); setReady(true) }
       } catch (e) {

@@ -44,7 +44,6 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
           <h1 className="flex items-center gap-2 text-xl font-extrabold tracking-tight"><MascotImg kind="pair" className="h-14 w-auto" /><span className="sr-only sm:not-sr-only">Money <span className="text-brand">Duo</span></span></h1>
           <div className="flex items-center gap-2">
             <SyncChip onClick={onOpenSync} />
-            <button className="icon-btn" aria-label={t('Carte fedeltà')} title={t('Carte fedeltà')} data-testid="loyalty-btn" onClick={() => setLoyalty(true)}><ScanBarcode size={20} /></button>
             <NotificationBell />
             <button className="icon-btn" aria-label={t('Filtri')} onClick={() => setFiltering(true)}>
               <SlidersHorizontal size={20} />
@@ -59,7 +58,10 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
       </div>
 
       <div className="space-y-3 px-4">
-        <MascotPeek kind="mochi">
+        <MascotPeek kind="mochi" badge={
+          <button className="flex items-center gap-1.5 rounded-full bg-brand px-3.5 py-2 text-xs font-bold text-onbrand transition active:scale-95" aria-label={t('Carte fedeltà')} data-testid="loyalty-btn" onClick={() => setLoyalty(true)}>
+            <ScanBarcode size={16} />{t('Carte fedeltà')}
+          </button>}>
           <div className="card grid grid-cols-3 divide-x divide-line/70 py-3 text-center">
             <div><p className="text-[11px] font-semibold uppercase text-muted">{t('Entrate')}</p><p className="font-bold text-inc tabular-nums">{formatMoney(sum.income)}</p></div>
             <div><p className="text-[11px] font-semibold uppercase text-muted">{t('Uscite')}</p><p className="font-bold text-exp tabular-nums">{formatMoney(sum.expense)}</p></div>

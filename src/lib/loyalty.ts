@@ -6,7 +6,11 @@ export const FORMAT_LABEL: Record<LoyaltyFormat, string> = {
 export const FORMATS = Object.keys(FORMAT_LABEL) as LoyaltyFormat[]
 
 /** Colori disponibili per il riquadro di una carta. */
-export const CARD_COLORS = ['#E4572E', '#F6A700', '#2E933C', '#1D7AF2', '#7B4FD3', '#D62F8B', '#14808F', '#4A4A4A']
+export const CARD_COLORS = [
+  '#E4572E', '#F26B38', '#F6A700', '#E8C100', '#9CB82E', '#2E933C', '#0E7A4F', '#14808F',
+  '#1FA3C7', '#1D7AF2', '#2F4FBF', '#7B4FD3', '#A34FC4', '#D62F8B', '#C2185B', '#8C2F39',
+  '#8A5A3B', '#6B7280', '#4A4A4A', '#1F1A17',
+]
 
 /** Testo bianco o scuro in base al colore dello sfondo (contrasto leggibile). */
 export function inkOn(hex: string): string {
@@ -25,6 +29,15 @@ export function checkDigitOk(code: string): boolean {
   let sum = 0
   for (let i = 0; i < body.length; i++) sum += Number(body[body.length - 1 - i]) * (i % 2 === 0 ? 3 : 1)
   return (10 - (sum % 10)) % 10 === Number(code[code.length - 1])
+}
+
+/**
+ * Un UPC-A (12 cifre) è lo stesso codice a barre di un EAN-13 che comincia con 0: i lettori e molte carte usano la forma a 13 cifre
+ * (0 + le 12 cifre). Dopo una lettura si tiene quella, così il numero coincide con quello stampato sulla carta; le barre sono identiche.
+ */
+export function normalizeScan(code: string, format: LoyaltyFormat): { code: string; format: LoyaltyFormat } {
+  if (format === 'upca' && /^\d{12}$/.test(code)) return { code: '0' + code, format: 'ean13' }
+  return { code, format }
 }
 
 /** Il formato che più probabilmente corrisponde a un codice scritto a mano. */
