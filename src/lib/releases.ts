@@ -21,10 +21,12 @@ export const RELEASES: Release[] = [
     it: [
       'Gruppi: sistemati i campi data e ora che su iPhone sbordavano dal modulo (modifica del gruppo e nuova spesa).',
       'Gruppi: la scheda «Persone» ora si chiama «Impostazioni» e le sue sezioni (Persone, Invita, Gruppo) si aprono e si chiudono toccandole.',
+      'Nuova guida all\'uso: la prima volta che apri l\'app ti accompagna per le schede principali, e include come aggiungere Money Duo alla schermata Home (iPhone, Android o computer). La rivedi quando vuoi da Impostazioni → «Guida all\'uso»; i soli passi dell\'installazione sono in «Aggiungi alla schermata Home».',
     ],
     en: [
       'Groups: fixed the date and time fields that overflowed the form on iPhone (edit group and new expense).',
       'Groups: the «People» tab is now called «Settings» and its sections (People, Invite, Group) open and close when tapped.',
+      'New user guide: the first time you open the app it walks you through the main tabs, and includes how to add Money Duo to your Home Screen (iPhone, Android or computer). You can see it again any time from Settings → «User guide»; just the installation steps are under «Add to Home Screen».',
     ],
   },
   {
