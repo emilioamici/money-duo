@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest'
+import { accountIdOf, addPerson, buildExpense, buildSettlement, createGroupDb, debtsOf, ensureAccounts, ensureMe, groupFileName, isClosed, isGroupFile, memberByEmail, removePerson, totalSpent, totalsOf } from './model'
+import { mergeDb, parseDb } from '../lib/merge'
+import type { Db } from '../types'
+
+const base = (): Db => createGroupDb('Viaggio in Grecia', { name: 'Emilio', email: 'emilio@example.com' })
+/** Emilio (app), Anna e Luca (ospiti) */
+const trip = (): { db: Db; e: string; a: string; l: string } => {
+  let db = addPerson(base(), 'Anna', 'anna@example.com', { guest: true })
+  db = addPerson(db, 'Luca', 'luca@example.com', { guest: true })
+  const id = (n: string) => db.members.find((m) => m.name === n)!.id
+  return { db, e: id('Emilio'), a: id('Anna'), l: id('Luca') }
+}
+const expense = (db: Db, by: string, amount: number, payers: Array<{ member: string; amount: number }>, participants: string[]): Db => ({ ...db, transactions: [...db.transactions, buildExpense({ title: 'Cena', amount, date: '2026-12-04T20:00:00.000Z', payers, participants, splitMode: 'equal', splitValues: null, by })] })
+
+describe('gruppi: creazione e persone', () => {
+  it('un gruppo nuovo ha il creatore e il suo conto split', () => {
+    const db = base()
+    expect(db.group).toEqual({})
+    expect(db.family.name).toBe('Viaggio in Grecia')
+    expect(db.members).toHaveLength(1)
+    expect(db.accounts.map((a) => a.id)).toEqual([accountIdOf(db.members[0].id)])
+    expect(db.accounts[0].splitAccount).toBe(true)
+    expect(db.categories).toEqual([])
+  })
+  it('gli ospiti sono persone con il loro conto split', () => {
+    const { db, a } = trip()
+    expect(db.members.map((m) => m.name)).toEqual(['Emilio', 'Anna', 'Luca'])
+    expect(db.members.find((m) => m.id === a)?.guest).toBe(true)
+    expect(db.accounts).toHaveLength(3)
+    expect(ensureAccounts(db)).toBe(db)
+  })
+  it('chi apre il gruppo si riconosce dall\'email; se manca viene aggiunto', () => {
+    const { db } = trip()
+    expect(memberByEmail(db, 'ANNA@example.com')?.name).toBe('Anna')
+    const joined = ensureMe(db, { name: 'Anna Bianchi', email: 'anna@example.com' }, true)
+    expect(joined.members.find((m) => m.email === 'anna@example.com')).toMatchObject({ name: 'Anna Bianchi' })
+    expect(joined.members.find((m) => m.name === 'Anna Bianchi')?.joinedAt).toBeTruthy()
+    expect(joined.members).toHaveLength(3)
+    const newcomer = ensureMe(db, { name: 'Marta', email: 'marta@example.com' }, true)
+    expect(newcomer.members).toHaveLength(4)
+    expect(newcomer.members[3]).toMatchObject({ name: 'Marta', guest: true })
+    expect(newcomer.accounts).toHaveLength(4)
+  })
+  it('il nome del file è riconoscibile', () => {
+    expect(groupFileName('Viaggio in Grecia 2026!')).toBe('moneyduo-gruppo-viaggio-in-grecia-2026.json')
+    expect(groupFileName('')).toBe('moneyduo-gruppo-gruppo.json')
+    expect(isGroupFile({ name: 'moneyduo-gruppo-x.json' })).toBe(true)
+    expect(isGroupFile({ name: 'altro.json', properties: { moneyduo: 'group' } })).toBe(true)
+    expect(isGroupFile({ name: 'moneyduo-db-rossi.json', properties: { moneyduo: 'db' } })).toBe(false)
+  })
+})
+
+describe('gruppi: spese, saldi e pagamenti', () => {
+  it('una spesa pagata da uno e divisa in tre: gli altri due devono la loro quota', () => {
+    const { db: d0, e, a, l } = trip()
+    const db = expense(d0, e, 9000, [{ member: e, amount: 9000 }], [e, a, l])
+    expect(totalSpent(db)).toBe(9000)
+    expect(debtsOf(db).map((d) => [d.debtor, d.creditor, d.amount]).sort()).toEqual([[a, e, 3000], [l, e, 3000]].sort())
+    const t = Object.fromEntries(totalsOf(db).map((x) => [x.member, x.net]))
+    expect(t).toEqual({ [e]: 6000, [a]: -3000, [l]: -3000 })
+  })
+  it('più pagatori: la spesa si divide e ognuno ha il suo conto', () => {
+    const { db: d0, e, a, l } = trip()
+    const db = expense(d0, e, 9000, [{ member: e, amount: 6000 }, { member: a, amount: 3000 }], [e, a, l])
+    expect(db.transactions[0].payments).toHaveLength(2)
+    expect(db.transactions[0].payments?.map((p) => p.accountId)).toEqual([accountIdOf(e), accountIdOf(a)])
+    const t = Object.fromEntries(totalsOf(db).map((x) => [x.member, x.net]))
+    expect(t).toEqual({ [e]: 3000, [a]: 0, [l]: -3000 })
+    expect(debtsOf(db).map((d) => [d.debtor, d.creditor, d.amount])).toEqual([[l, e, 3000]])
+  })
+  it('un pagamento tra persone riduce il debito e i saldi tornano', () => {
+    const { db: d0, e, a, l } = trip()
+    let db = expense(d0, e, 9000, [{ member: e, amount: 9000 }], [e, a, l])
+    db = { ...db, transactions: [...db.transactions, buildSettlement(a, e, 3000, a)] }
+    expect(debtsOf(db).map((d) => [d.debtor, d.creditor, d.amount])).toEqual([[l, e, 3000]])
+    const t = Object.fromEntries(totalsOf(db).map((x) => [x.member, x.net]))
+    expect(t).toEqual({ [e]: 3000, [a]: 0, [l]: -3000 })
+    expect(Object.values(t).reduce((s, v) => s + v, 0)).toBe(0)
+  })
+  it('chi esce non è più selezionabile ma resta nello storico', () => {
+    const { db: d0, e, l } = trip()
+    const db = removePerson(expense(d0, e, 3000, [{ member: e, amount: 3000 }], [e, l]), l)
+    expect(db.members.find((m) => m.id === l)?.active).toBe(false)
+    expect(db.transactions).toHaveLength(1)
+  })
+})
+
+describe('gruppi: il file', () => {
+  it('sopravvive a lettura e salvataggio, anche chiuso e con gli ospiti', () => {
+    const { db: d0, e, a } = trip()
+    const db = { ...expense(d0, e, 5000, [{ member: e, amount: 5000 }], [e, a]), group: { closed: true } }
+    const back = parseDb(JSON.parse(JSON.stringify(db)))
+    expect(back.group).toEqual({ closed: true })
+    expect(isClosed(back)).toBe(true)
+    expect(back.members.filter((m) => m.guest).map((m) => m.name)).toEqual(['Anna', 'Luca'])
+    expect(back.transactions[0].participants).toEqual([e, a])
+  })
+  it('un file di famiglia non ha `group`', () => {
+    const raw = JSON.parse(JSON.stringify(base())) as Record<string, unknown>
+    delete raw.group
+    expect(parseDb(raw).group).toBeUndefined()
+  })
+  it('il merge tra due copie unisce le spese di persone diverse', () => {
+    const { db, e, a } = trip()
+    const x = expense(db, e, 3000, [{ member: e, amount: 3000 }], [e, a])
+    const y = { ...expense(db, a, 2000, [{ member: a, amount: 2000 }], [e, a]), meta: { ...db.meta } }
+    const merged = mergeDb(x, y)
+    expect(merged.transactions).toHaveLength(2)
+    expect(merged.group).toEqual({})
+  })
+})

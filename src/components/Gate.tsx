@@ -8,6 +8,9 @@ import { bridgeAvailable } from '../sync/bridge'
 import { clearInvite, parseFamilyCode, pendingInvite } from '../sync/invite'
 import { dateTimeLabel } from '../lib/format'
 import { linkDatabase } from './linkFlow'
+import { GROUP_FILE_PREFIX, isGroupFile } from '../groups/model'
+import { rememberGroup } from '../groups/join'
+import { hasLeft } from '../groups/registry'
 import { FolderPicker, type PickedFolder } from './FolderPicker'
 import { t } from '../i18n'
 import { tb } from '../i18n/rich'
@@ -99,10 +102,20 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
       const all = await engine.listCandidates()
       const found = all.filter(isDatabaseFile)
       // le famiglie a cui sono stato invitato, aperte dal ponte del Worker (nessun selettore, nessun codice)
-      const extra = (await engine.houses()).filter((h) => !found.some((f) => f.id === h.id))
+      const houses = await engine.houses()
+      const extra = houses.filter((h) => !found.some((f) => f.id === h.id) && !h.name.startsWith(GROUP_FILE_PREFIX))
+      // i GRUPPI a cui sono stato invitato (file diretti o dal ponte) si aggiungono da soli all'elenco dei gruppi di questo dispositivo
+      const groupIds = [...all.filter(isGroupFile).map((f) => ({ id: f.id, bridged: false })), ...houses.filter((h) => h.name.startsWith(GROUP_FILE_PREFIX) && !all.some((f) => f.id === h.id)).map((h) => ({ id: h.id, bridged: true }))]
+      for (const g of groupIds.filter((x) => !hasLeft(x.id)).slice(0, 10)) {
+        try {
+          if (g.bridged) setBridged(g.id, true)
+          const { file, remote } = await engine.inspect(g.id)
+          rememberGroup(file, remote)
+        } catch { if (g.bridged) setBridged(g.id, false) }
+      }
       setBridgedIds(new Set(extra.map((h) => h.id)))
       const list = [...found, ...extra.map((h): DriveFile => ({ id: h.id, name: h.name, version: '', modifiedTime: h.modifiedTime }))]
-      setDbs(list); setOthers(all.filter((f) => !isDatabaseFile(f)))
+      setDbs(list); setOthers(all.filter((f) => !isDatabaseFile(f) && !isGroupFile(f)))
       if (list.length === 1) return await connectListed(list[0].id, extra.some((h) => h.id === list[0].id)) // una sola famiglia: collegamento automatico
       setPhase(list.length > 1 ? 'choose' : 'none')
     } catch (e) {

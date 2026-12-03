@@ -67,7 +67,8 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
         {/* in alto a destra, sopra l'importo: badge dello split, tag e simbolo di Wallet (se c'è) */}
         <span className="flex items-start justify-end gap-1 empty:hidden" data-testid="tx-badges">
           <span className="flex min-w-0 flex-wrap items-center justify-end gap-1 empty:hidden">
-            {badge && <span className="inline-block rounded-lg bg-brand/10 px-2 py-0.5 text-[10px] font-semibold leading-tight text-brand">{badge}</span>}
+            {tx.group && <span data-testid="group-chip" className="inline-block rounded-lg bg-trf/15 px-2 py-0.5 text-[10px] font-semibold leading-tight text-trf">{tx.group.name}</span>}
+          {badge && <span className="inline-block rounded-lg bg-brand/10 px-2 py-0.5 text-[10px] font-semibold leading-tight text-brand">{badge}</span>}
             {(tx.tags ?? []).map((g) => <span key={g} className="inline-block rounded-full bg-line/70 px-2 py-0.5 text-[10px] font-medium text-muted">#{g}</span>)}
           </span>
           {/* il simbolo di Wallet sta sempre all'estrema destra */}

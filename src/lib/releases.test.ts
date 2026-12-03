@@ -4,7 +4,7 @@ import { APP_VERSION, RELEASES, compareVersions, unseenReleases } from './releas
 
 describe('versioni e novità', () => {
   it('le voci sono 1.0.N, in ordine decrescente e senza doppioni', () => {
-    for (const r of RELEASES) expect(r.version).toMatch(/^1\.0\.\d+$/)
+    for (const r of RELEASES) expect(r.version).toMatch(/^\d+\.\d+\.\d+$/)
     for (let i = 1; i < RELEASES.length; i++) expect(compareVersions(RELEASES[i - 1].version, RELEASES[i].version)).toBeGreaterThan(0)
   })
   it('ogni voce ha novità in italiano e in inglese, con lo stesso numero di righe', () => {

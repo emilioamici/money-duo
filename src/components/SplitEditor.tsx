@@ -40,8 +40,10 @@ export function equalPrefill(mode: SplitMode, ids: string[], cents: number | nul
 }
 
 /** Parti uguali / importi / percentuali: scelta della modalità e dei valori per membro. */
-export function SplitEditor({ state, onChange, members, cents, payerIds }: {
+export function SplitEditor({ state, onChange, members, cents, payerIds, chipMembers }: {
   state: SplitState; onChange: (s: SplitState) => void; members: Member[]; cents: number | null; payerIds: string[]
+  /** le persone da mostrare come scelta (per esempio quelle di un gruppo); di norma i membri della famiglia */
+  chipMembers?: Member[]
 }) {
   const { mode, participants, vals } = state
   const ids = members.map((m) => m.id)
@@ -64,7 +66,7 @@ export function SplitEditor({ state, onChange, members, cents, payerIds }: {
       {mode === 'equal' ? (
         <>
           <p className="mb-2 mt-3 text-xs text-muted">{t('Chi si divide la spesa in parti uguali (se chi ha pagato non è selezionato, ha anticipato per gli altri):')}</p>
-          <MemberChips multi value={participants} onChange={(p: string[]) => onChange({ ...state, participants: p })} includeIds={participants} />
+          <MemberChips multi value={participants} onChange={(p: string[]) => onChange({ ...state, participants: p })} includeIds={participants} members={chipMembers} />
         </>
       ) : (
         <>
