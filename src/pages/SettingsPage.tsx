@@ -27,7 +27,7 @@ type Section = 'look' | 'family' | 'sync' | 'notif' | 'security' | 'wallet' | 'd
 const loadOpen = (): Partial<Record<Section, boolean>> => { try { return JSON.parse(localStorage.getItem(OPEN_KEY) ?? '{}') } catch { return {} } }
 
 /** Impostazioni a schede: ognuna si apre e si chiude (lo stato si ricorda su questo dispositivo). `openSync` aumenta quando si arriva dal pulsante di sincronizzazione. */
-export function SettingsPage({ syncRef, openSync = 0 }: { syncRef: React.RefObject<HTMLDivElement>; openSync?: number }) {
+export function SettingsPage({ syncRef, openSync = 0 }: { syncRef: React.RefObject<HTMLDivElement | null>; openSync?: number }) {
   const { db, commit, resetLocal, sync, prefs, me } = useApp()
   const lock = useSyncExternalStore(subscribeLock, getLockState)
   const [open, setOpen] = useState(loadOpen)
