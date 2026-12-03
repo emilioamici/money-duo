@@ -1,0 +1,263 @@
+import { useMemo, useState, type ReactNode } from 'react'
+import { ArrowLeft, Check, Cloud, CloudAlert, CloudOff, Copy, Loader2, LogOut, Plus, Trash2, UserPlus } from 'lucide-react'
+import type { Db, Member, Transaction } from '../../types'
+import { dayKey, dayParts, formatMoney, parseAmount, centsToInput } from '../../lib/format'
+import { engine } from '../../sync/engine'
+import * as drive from '../../sync/drive'
+import { ensureRegistered } from '../../sync/bridge'
+import { inviteLink } from '../../sync/invite'
+import { forgetGroupSync, useGroup, type GroupStatus } from '../../groups/sync'
+import { markLeft, removeGroup } from '../../groups/registry'
+import { addPerson, buildSettlement, debtsOf, isClosed, memberByEmail, removePerson, totalSpent, totalsOf } from '../../groups/model'
+import { GroupExpenseForm } from './GroupExpenseForm'
+import { Field, MemberAvatar, Segmented, Sheet } from '../ui'
+import { ask } from '../dialogs'
+import { t } from '../../i18n'
+
+type Tab = 'spese' | 'saldi' | 'persone'
+
+const STATUS: Record<GroupStatus, { icon: ReactNode; label: string; cls: string }> = {
+  loading: { icon: <Loader2 size={14} className="animate-spin" />, label: 'Apro…', cls: 'text-muted' },
+  syncing: { icon: <Loader2 size={14} className="animate-spin" />, label: 'Sync…', cls: 'text-brand' },
+  synced: { icon: <Cloud size={14} />, label: 'Sincronizzato', cls: 'text-inc' },
+  pending: { icon: <Cloud size={14} />, label: 'Da inviare', cls: 'text-brand' },
+  offline: { icon: <CloudOff size={14} />, label: 'Offline', cls: 'text-muted' },
+  auth: { icon: <CloudAlert size={14} />, label: 'Riconnetti', cls: 'text-exp' },
+  error: { icon: <CloudAlert size={14} />, label: 'Errore', cls: 'text-exp' },
+}
+
+/** Un gruppo: spese, saldi tra le persone e persone. */
+export function GroupScreen({ id, onBack }: { id: string; onBack: () => void }) {
+  const { state, commit, syncNow, me } = useGroup(id)
+  const [tab, setTab] = useState<Tab>('spese')
+  const [form, setForm] = useState<{ tx?: Transaction } | null>(null)
+  const db = state.db
+  const st = STATUS[state.status]
+  const closed = db ? isClosed(db) : false
+
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
+      <div className="flex items-center gap-2 px-4 pb-2 pt-safe">
+        <button className="icon-btn" aria-label={t('Torna ai gruppi')} data-testid="group-back" onClick={onBack}><ArrowLeft size={22} /></button>
+        <h1 className="min-w-0 flex-1 truncate text-xl font-extrabold tracking-tight" data-testid="group-title">{db?.family.name ?? '…'}</h1>
+        <button className={`flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[11px] font-semibold ${st.cls}`} onClick={syncNow}>{st.icon}{t(st.label)}</button>
+      </div>
+      <div className="px-4"><Segmented<Tab> value={tab} onChange={setTab} options={[{ value: 'spese', label: t('Spese') }, { value: 'saldi', label: t('Saldi') }, { value: 'persone', label: t('Persone') }]} /></div>
+
+      <div className="flex-1 space-y-3 px-4 pb-32 pt-3">
+        {state.status === 'auth' && (
+          <div className="rounded-xl bg-warn/15 p-3 text-sm text-warn">
+            <p>{state.error ?? t('Per sincronizzare accedi di nuovo con Google.')}</p>
+            <button className="btn-soft mt-2 !text-xs" data-testid="group-login" onClick={() => void engine.signIn()}>{t('Accedi con Google')}</button>
+          </div>
+        )}
+        {state.status === 'error' && state.error && <p className="rounded-xl bg-exp/10 p-3 text-sm text-exp" data-testid="group-error">{state.error}</p>}
+        {closed && <p className="rounded-xl bg-line/40 p-3 text-sm text-muted" data-testid="group-closed">{t('Gruppo chiuso: resta leggibile ma non si aggiungono più spese.')}</p>}
+        {!db && state.status !== 'error' && state.status !== 'auth' && <div className="flex justify-center py-10 text-muted"><Loader2 className="animate-spin" /></div>}
+
+        {db && tab === 'spese' && <Expenses db={db} me={me} onOpen={(tx) => setForm({ tx })} />}
+        {db && tab === 'saldi' && <Balances db={db} me={me} closed={closed} commit={commit} />}
+        {db && tab === 'persone' && <People id={id} db={db} me={me} owner={state.canShare} commit={commit} onGone={onBack} />}
+      </div>
+
+      {db && me && tab !== 'persone' && !closed && (
+        <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-lg px-4 pb-6">
+          <button className="btn-primary w-full !py-3.5" data-testid="gx-add" onClick={() => setForm({})}><Plus size={20} />{t('Aggiungi spesa')}</button>
+        </div>
+      )}
+      {db && me && form && (
+        <GroupExpenseForm groupId={id} groupName={db.family.name} db={db} me={me} tx={form.tx} onClose={() => setForm(null)}
+          onSave={(tx) => commit((d) => ({ ...d, transactions: d.transactions.some((x) => x.id === tx.id) ? d.transactions.map((x) => (x.id === tx.id ? tx : x)) : [...d.transactions, tx] }))}
+          onDelete={form.tx ? () => commit((d) => ({ ...d, transactions: d.transactions.filter((x) => x.id !== form.tx!.id), deleted: { ...d.deleted, [form.tx!.id]: new Date().toISOString() } })) : undefined} />
+      )}
+    </div>
+  )
+}
+
+const nameIn = (db: Db, id: string | null | undefined): string => db.members.find((m) => m.id === id)?.name ?? '?'
+
+function Expenses({ db, me, onOpen }: { db: Db; me: Member | null; onOpen: (tx: Transaction) => void }) {
+  const days = useMemo(() => {
+    const map = new Map<string, Transaction[]>()
+    for (const tx of [...db.transactions].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.createdAt < b.createdAt ? 1 : -1))) {
+      const k = dayKey(tx.date); const l = map.get(k); if (l) l.push(tx); else map.set(k, [tx])
+    }
+    return [...map.entries()]
+  }, [db.transactions])
+  if (!days.length) return <div className="card p-6 text-center" data-testid="gx-empty"><p className="font-bold">{t('Nessuna spesa')}</p><p className="mt-1 text-sm text-muted">{t('Aggiungi la prima spesa: scegli chi ha pagato e con chi dividerla.')}</p></div>
+  return (
+    <>
+      {days.map(([k, list]) => {
+        const p = dayParts(k)
+        return (
+          <section key={k} className="card overflow-hidden">
+            <header className="flex items-center gap-2 border-b border-line/60 bg-line/20 px-4 py-1.5"><span className="text-xl font-bold leading-none tabular-nums">{p.day}</span><span className="rounded bg-line px-1.5 py-0.5 text-[11px] font-semibold leading-none text-muted">{p.weekday}</span><span className="text-[11px] text-muted">{p.monthYear}</span></header>
+            <ul className="divide-y divide-line/50">
+              {list.map((tx) => {
+                const settle = tx.type === 'transfer'
+                const from = settle ? db.accounts.find((a) => a.id === tx.accountId)?.members[0] : tx.paidBy
+                const to = settle ? db.accounts.find((a) => a.id === tx.toAccountId)?.members[0] : null
+                const mine = me && tx.type === 'expense' && tx.participants.includes(me.id)
+                return (
+                  <li key={tx.id}>
+                    <button className="flex w-full items-center gap-3 px-4 py-2.5 text-left" data-testid="gx-row" onClick={() => onOpen(tx)}>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[15px] font-semibold">{settle ? t('{a} ha pagato {b}', { a: nameIn(db, from), b: nameIn(db, to) }) : tx.title}</span>
+                        <span className="block truncate text-xs text-muted">{settle ? t('Pagamento tra persone') : tx.paidBy ? t('Pagata da {name} · divisa tra {n}', { name: nameIn(db, tx.paidBy), n: tx.participants.length }) : t('Pagata da più persone · divisa tra {n}', { n: tx.participants.length })}{mine ? '' : ''}</span>
+                      </span>
+                      <span className={`text-[15px] font-semibold tabular-nums ${settle ? 'text-trf' : 'text-exp'}`}>{formatMoney(tx.amount)}</span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )
+      })}
+    </>
+  )
+}
+
+function Balances({ db, me, closed, commit }: { db: Db; me: Member | null; closed: boolean; commit: (fn: (d: Db) => Db) => void }) {
+  const debts = debtsOf(db)
+  const totals = totalsOf(db).filter((x) => db.members.find((m) => m.id === x.member)?.active || x.paid || x.share)
+  const mine = me ? totals.find((x) => x.member === me.id) : undefined
+  const [settle, setSettle] = useState<{ from: string; to: string; amount: number } | null>(null)
+  return (
+    <>
+      <div className="card p-4" data-testid="gx-summary">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t('Totale speso dal gruppo')}</p>
+        <p className="text-3xl font-extrabold tabular-nums" data-testid="gx-total">{formatMoney(totalSpent(db))}</p>
+        {mine && <p className={`mt-1 text-sm font-semibold ${mine.net > 0 ? 'text-inc' : mine.net < 0 ? 'text-exp' : 'text-muted'}`} data-testid="gx-mine">{mine.net > 0 ? t('Ti devono {amount} in totale', { amount: formatMoney(mine.net) }) : mine.net < 0 ? t('Devi {amount} in totale', { amount: formatMoney(-mine.net) }) : t('Sei in pari')}</p>}
+      </div>
+      <div className="card p-4">
+        <h2 className="mb-2 text-sm font-bold">{t('Chi deve a chi')}</h2>
+        {debts.length === 0 ? <p className="text-sm text-muted" data-testid="gx-nodebts">{t('Siete tutti in pari')}</p> : (
+          <ul className="space-y-2" data-testid="gx-debts">
+            {debts.map((d) => (
+              <li key={d.debtor + d.creditor} className="flex items-center justify-between gap-2 rounded-xl bg-bg px-3 py-2 text-sm" data-testid="gx-debt">
+                <span>{t('{a} deve a {b}', { a: nameIn(db, d.debtor), b: nameIn(db, d.creditor) })}</span>
+                <span className="flex items-center gap-2"><b className="tabular-nums">{formatMoney(d.amount)}</b>{!closed && <button className="btn-soft !px-2.5 !py-1 !text-xs" data-testid="gx-settle" onClick={() => setSettle({ from: d.debtor, to: d.creditor, amount: d.amount })}>{t('Segna pagato')}</button>}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className="card p-4">
+        <h2 className="mb-2 text-sm font-bold">{t('Per persona')}</h2>
+        <ul className="divide-y divide-line/60">
+          {totals.map((x) => (
+            <li key={x.member} className="flex items-center gap-3 py-2 text-sm" data-testid="gx-person-total">
+              <MemberAvatar name={nameIn(db, x.member)} color={db.members.find((m) => m.id === x.member)?.color ?? '#999'} size={28} />
+              <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{nameIn(db, x.member)}</span><span className="block text-xs text-muted">{t('Ha pagato {paid} · quota {share}', { paid: formatMoney(x.paid), share: formatMoney(x.share) })}</span></span>
+              <b className={`tabular-nums ${x.net > 0 ? 'text-inc' : x.net < 0 ? 'text-exp' : 'text-muted'}`}>{x.net > 0 ? '+' : x.net < 0 ? '−' : ''}{formatMoney(Math.abs(x.net))}</b>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {settle && <SettleSheet db={db} from={settle.from} to={settle.to} amount={settle.amount} by={me?.id ?? null} commit={commit} onClose={() => setSettle(null)} />}
+    </>
+  )
+}
+
+function SettleSheet({ db, from, to, amount, by, commit, onClose }: { db: Db; from: string; to: string; amount: number; by: string | null; commit: (fn: (d: Db) => Db) => void; onClose: () => void }) {
+  const [value, setValue] = useState(centsToInput(amount))
+  const [error, setError] = useState('')
+  const save = () => {
+    const c = parseAmount(value)
+    if (!c || c <= 0) return setError(t('Inserisci un importo maggiore di zero.'))
+    commit((d) => ({ ...d, transactions: [...d.transactions, buildSettlement(from, to, c, by)] }))
+    onClose()
+  }
+  return (
+    <Sheet open onClose={onClose} title={t('Segna pagato')} footer={<button className="btn-primary w-full" data-testid="gx-settle-save" onClick={save}>{t('Conferma')}</button>}>
+      <p className="mb-3 text-sm">{t('{a} ha pagato {b}:', { a: nameIn(db, from), b: nameIn(db, to) })}</p>
+      <Field label={t('Importo')} hint={t('Puoi segnare solo una parte: il resto resta da saldare.')}><input className="input" inputMode="decimal" data-testid="gx-settle-amount" value={value} onChange={(e) => { setValue(e.target.value); setError('') }} /></Field>
+      {error && <p className="text-sm font-medium text-exp">{error}</p>}
+    </Sheet>
+  )
+}
+
+function People({ id, db, me, owner, commit, onGone }: { id: string; db: Db; me: Member | null; owner: boolean; commit: (fn: (d: Db) => Db) => void; onGone: () => void }) {
+  const [email, setEmail] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null)
+  const [copied, setCopied] = useState(false)
+  const closed = isClosed(db)
+  const link = inviteLink(id)
+
+  const invite = async () => {
+    const e = email.trim()
+    if (!/^\S+@\S+\.\S+$/.test(e)) return setMsg({ text: t('Scrivi un indirizzo email valido.'), bad: true })
+    if (memberByEmail(db, e)) return setMsg({ text: t('Questa persona è già nel gruppo.'), bad: true })
+    const token = engine.currentToken()
+    if (!token) return setMsg({ text: t('Accedi con Google per invitare.'), bad: true })
+    setBusy(true); setMsg(null)
+    try {
+      await drive.shareFile(token, id, e, t('Ti ho invitato nel gruppo «{name}» su Money Duo: apri il link {link} e accedi con questo account Google.', { name: db.family.name, link }))
+      commit((d) => addPerson(d, e.split('@')[0], e, { guest: true }))
+      void ensureRegistered(id, token, { owner: true, force: true })
+      setEmail(''); setMsg({ text: t('Invitato: {email} riceve un\'email da Google con l\'accesso al gruppo.', { email: e }) })
+    } catch (err) { setMsg({ text: err instanceof Error ? err.message : String(err), bad: true }) } finally { setBusy(false) }
+  }
+  const remove = async (m: Member) => {
+    if (!(await ask({ title: t('Togliere {name}?', { name: m.name }), message: t('Resta nello storico delle spese ma non è più nel gruppo.'), ok: t('Togli'), danger: true }))) return
+    const token = engine.currentToken()
+    if (token && m.email) await drive.removeShare(token, id, m.email).catch(() => false)
+    commit((d) => removePerson(d, m.id))
+  }
+  const copy = async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { setMsg({ text: link }) } }
+  const toggleClosed = () => commit((d) => ({ ...d, group: closed ? {} : { closed: true } }))
+  const deleteGroup = async () => {
+    if (!(await ask({ title: t('Eliminare il gruppo?'), message: t('Il file del gruppo va nel cestino di Drive e sparisce per tutti. Le spese che hai collegato ai tuoi conti restano dove sono.'), ok: t('Elimina'), danger: true }))) return
+    const token = engine.currentToken()
+    try { if (token) await drive.trashFile(token, id) } catch (err) { return setMsg({ text: err instanceof Error ? err.message : String(err), bad: true }) }
+    forgetGroupSync(id); removeGroup(id); onGone()
+  }
+  const leave = async () => {
+    if (!(await ask({ title: t('Uscire dal gruppo?'), message: t('Lo togli da questo dispositivo. Le spese restano nel gruppo per gli altri e puoi rientrare con il codice.'), ok: t('Esci') }))) return
+    markLeft(id); forgetGroupSync(id); removeGroup(id); onGone()
+  }
+
+  return (
+    <>
+      <div className="card p-4">
+        <h2 className="mb-2 text-sm font-bold">{t('Persone del gruppo')}</h2>
+        <ul className="divide-y divide-line/60" data-testid="gx-people">
+          {db.members.filter((m) => m.active).map((m) => (
+            <li key={m.id} className="flex items-center gap-3 py-2" data-testid="gx-person">
+              <MemberAvatar name={m.name} color={m.color} size={32} />
+              <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{m.name}{me?.id === m.id ? ' ' + t('(tu)') : ''}</span><span className="block truncate text-xs text-muted">{m.email}{!m.joinedAt ? ' · ' + t('invitato') : m.guest ? ' · ' + t('ospite') : ''}</span></span>
+              {owner && me?.id !== m.id && <button className="icon-btn text-muted" aria-label={t('Togli {name}', { name: m.name })} onClick={() => void remove(m)}><Trash2 size={16} /></button>}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {owner && !closed && (
+        <div className="card space-y-3 p-4">
+          <h2 className="flex items-center gap-2 text-sm font-bold"><UserPlus size={16} className="text-brand" />{t('Invita con il loro account Google')}</h2>
+          <p className="text-xs text-muted">{t('Gli ospiti non hanno bisogno di una famiglia: entrano con il loro account Google e vedono solo questo gruppo.')}</p>
+          <input className="input" type="email" inputMode="email" autoCapitalize="none" placeholder={t('email@gmail.com')} data-testid="gx-invite-email" value={email} onChange={(e) => { setEmail(e.target.value); setMsg(null) }} />
+          <button className="btn-primary w-full" disabled={busy || !email.trim()} data-testid="gx-invite" onClick={() => void invite()}>{busy ? <Loader2 size={18} className="animate-spin" /> : <UserPlus size={18} />}{t('Invita')}</button>
+          <div className="rounded-xl bg-bg p-3 text-xs text-muted">
+            <p className="mb-1 font-semibold text-ink">{t('Oppure manda il link o il codice')}</p>
+            <p className="break-all font-mono" data-testid="gx-code">{id}</p>
+            <button className="btn-soft mt-2 !px-3 !py-1.5 !text-xs" onClick={() => void copy()}>{copied ? <Check size={14} /> : <Copy size={14} />}{copied ? t('Copiato') : t('Copia il link')}</button>
+          </div>
+        </div>
+      )}
+      {msg && <p className={`text-sm ${msg.bad ? 'font-medium text-exp' : 'text-muted'}`} data-testid="gx-msg">{msg.text}</p>}
+      <div className="card space-y-2 p-4">
+        {owner ? (
+          <>
+            <button className="btn-soft w-full" data-testid="gx-close" onClick={toggleClosed}>{closed ? t('Riapri il gruppo') : t('Chiudi il gruppo')}</button>
+            <p className="text-xs text-muted">{t('Chiuso, il gruppo resta leggibile ma non si aggiungono più spese: utile a fine viaggio, dopo aver saldato i conti.')}</p>
+            <button className="btn-danger w-full" data-testid="gx-delete" onClick={() => void deleteGroup()}><Trash2 size={16} />{t('Elimina il gruppo')}</button>
+          </>
+        ) : (
+          <button className="btn-soft w-full" data-testid="gx-leave" onClick={() => void leave()}><LogOut size={16} />{t('Esci dal gruppo')}</button>
+        )}
+      </div>
+    </>
+  )
+}

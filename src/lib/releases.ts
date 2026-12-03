@@ -17,6 +17,21 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '2.0.0', date: '2026-12-04',
+    it: [
+      'Money Duo 2.0: i Gruppi. Dal pulsante «Gruppi» (sotto le persone, nella pagina Transazioni) crei un gruppo temporaneo, per esempio per un viaggio o un evento, e dividi le spese con altre persone come in Splitwise.',
+      'Gli ospiti non hanno bisogno di una famiglia in Money Duo: li inviti con la loro email Google (o con un link) e fanno l\'accesso con il loro account Google. Vedono solo il gruppo, con le spese, i saldi («chi deve a chi») e i pagamenti.',
+      'Chi ha la famiglia può registrare una spesa del gruppo dal proprio conto, oppure scegliere una spesa già presente nei suoi conti e portarla nel gruppo: la spesa resta tra le sue e mostra l\'etichetta del gruppo.',
+      'Un gruppo si può chiudere a fine viaggio (resta leggibile) o eliminare; chi non è il creatore può uscirne. Il gruppo è un file nel Drive di chi lo crea.',
+    ],
+    en: [
+      'Money Duo 2.0: Groups. From the «Groups» button (below the people tabs, on the Transactions page) you create a temporary group, for example for a trip or an event, and split expenses with other people like in Splitwise.',
+      'Guests don\'t need a family in Money Duo: you invite them with their Google email (or with a link) and they sign in with their Google account. They only see the group, with the expenses, the balances («who owes whom») and the payments.',
+      'If you have a family, you can record a group expense from your own account, or pick an expense already on your accounts and bring it into the group: the expense stays among yours and shows the group label.',
+      'A group can be closed at the end of the trip (it stays readable) or deleted; anyone who isn\'t the creator can leave it. The group is a file in the creator\'s Drive.',
+    ],
+  },
+  {
     version: '1.0.64', date: '2026-12-04',
     it: [
       'Carte fedeltà: aprendo una carta si apre un foglio a tutta altezza, con il codice a barre in alto, grande e centrato (con lo stesso spazio bianco ai due lati), il numero sotto e i pulsanti in basso.',

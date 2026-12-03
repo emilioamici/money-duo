@@ -2,14 +2,18 @@ import type { Db } from '../types'
 import { isPristine } from '../lib/defaults'
 import { t } from '../i18n'
 import { engine } from '../sync/engine'
+import { isGroupDb, isGroupFile } from '../groups/model'
+import { rememberGroup } from '../groups/join'
 import { ask } from './dialogs'
 
 /**
  * Collega il database Drive indicato. Se sul dispositivo ci sono dati propri (non i dati di esempio)
  * chiede se unirli al file o usare solo il file. Ritorna false se l'utente annulla.
  */
-export async function linkDatabase(db: Db, fileId: string): Promise<boolean> {
+export async function linkDatabase(db: Db, fileId: string): Promise<boolean | 'group'> {
   const { file, remote } = await engine.inspect(fileId)
+  // un invito a un GRUPPO (non a una famiglia): si aggiunge ai gruppi di questo dispositivo, senza collegare nessuna famiglia
+  if (isGroupFile(file) || isGroupDb(remote)) { rememberGroup(file, remote); return 'group' }
   let mode: 'merge' | 'replace' = 'replace'
   if (!isPristine(db)) {
     const r = await ask({

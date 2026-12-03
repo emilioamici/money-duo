@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { animate, m, useMotionValue } from 'framer-motion'
 import { createPortal } from 'react-dom'
 import { Check, ChevronDown, X } from 'lucide-react'
+import type { Member } from '../types'
 import { useApp } from '../store/AppProvider'
 import { MascotImg } from './Mascots'
 import { t } from '../i18n'
@@ -118,15 +119,17 @@ export function MemberAvatar({ name, color, size = 32 }: { name: string; color: 
 }
 
 /** Scelta di uno o più membri attivi (+ eventuale opzione "nessuno" per il pagatore). */
-export function MemberChips({ value, onChange, multi = false, nullLabel, includeIds = [] }: {
+export function MemberChips({ value, onChange, multi = false, nullLabel, includeIds = [], members }: {
   value: string | string[] | null
   onChange: (v: any) => void // eslint-disable-line @typescript-eslint/no-explicit-any
   multi?: boolean
   nullLabel?: string
   includeIds?: string[] // membri non attivi da mostrare comunque (storico)
+  /** le persone tra cui scegliere, se non sono i membri della famiglia (per esempio quelle di un gruppo) */
+  members?: Member[]
 }) {
   const { db } = useApp()
-  const list = db.members.filter((m) => m.active || includeIds.includes(m.id))
+  const list = (members ?? db.members).filter((m) => m.active || includeIds.includes(m.id))
   const sel = (id: string) => (multi ? (value as string[]).includes(id) : value === id)
   const toggle = (id: string) => (multi ? onChange(sel(id) ? (value as string[]).filter((x) => x !== id) : [...(value as string[]), id]) : onChange(id))
   return (

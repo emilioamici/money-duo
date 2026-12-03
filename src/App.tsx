@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
 import { ListChecks, PieChart, Plus, Receipt, Settings, Star, Users, Wallet, X } from 'lucide-react'
 import { AppProvider, useApp } from './store/AppProvider'
@@ -14,6 +14,9 @@ import { StatsPage } from './pages/StatsPage'
 import { AccountsPage } from './pages/AccountsPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { Gate } from './components/Gate'
+import { GroupsHome } from './components/groups/GroupsHome'
+import { getGroups, subscribeGroups } from './groups/registry'
+import { useInviteToGroup } from './groups/invite'
 import { IdentityGuard } from './components/IdentityGuard'
 import { NotificationCenter, NotificationToast } from './components/Notifications'
 import { t, useLang } from './i18n'
@@ -111,7 +114,12 @@ function Shell() {
 function Root() {
   const { sync } = useApp()
   useLang()   // al cambio lingua si ridisegna tutto
-  if (!sync.fileId) return <><Gate /><DialogHost /></>
+  const groups = useSyncExternalStore(subscribeGroups, getGroups)
+  const [family, setFamily] = useState(false)
+  useInviteToGroup(!!sync.fileId && sync.signedIn)
+  // senza famiglia ma con dei gruppi (un ospite): l'app è l'elenco dei gruppi; da lì si può passare a usare anche le proprie spese
+  if (!sync.fileId && groups.length > 0 && !family) return <><GroupsHome guest onFamily={() => setFamily(true)} /><DialogHost /></>
+  if (!sync.fileId) return <><Gate />{groups.length > 0 && <button className="fixed left-3 top-3 z-50 rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-brand shadow" onClick={() => setFamily(false)}>{t('← Gruppi')}</button>}<DialogHost /></>
   // sessione scaduta (e online): la schermata di accesso copre tutto e i dati non si vedono. L'app resta montata sotto, inerte,
   // così quello che stavi scrivendo non si perde e dopo l'accesso si riprende da dove si era.
   const locked = sync.status === 'auth'

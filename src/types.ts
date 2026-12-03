@@ -23,6 +23,8 @@ export interface Member {
   active: boolean
   /** quando la persona ha aperto l'app per la prima volta (null = solo invitata) */
   joinedAt: string | null
+  /** ospite di un gruppo: partecipa solo alle spese del gruppo (non ha una famiglia in Money Duo) */
+  guest?: boolean
   /** nome utente PayPal.Me (es. «mario.rossi»): gli altri membri lo usano per rimborsarlo; assente = non collegato */
   paypal?: string | null
   /**
@@ -130,6 +132,11 @@ export interface Transaction {
   payments?: Payment[] | null
   /** rettifica del saldo di un conto («Modifica saldo attuale»): cambia il saldo ma non conta nelle statistiche né nei totali */
   adjustment?: boolean
+  /**
+   * Spesa legata a un gruppo (viaggio, evento…): nel gruppo la stessa spesa è registrata con l'id `tx`.
+   * Il gruppo la divide con gli altri partecipanti; qui resta tra le tue spese per l'intero importo che hai pagato.
+   */
+  group?: { id: string; name: string; tx: string }
   /** etichette libere (es. "vacanza", "lidl") */
   tags?: string[]
   /**
@@ -187,6 +194,12 @@ export interface LoyaltyCard {
   updatedAt: string
 }
 
+/** Dati del gruppo temporaneo (viaggio, evento…) per cui il file è stato creato. */
+export interface GroupInfo {
+  /** chiuso: resta leggibile ma non si aggiungono più spese */
+  closed?: boolean
+}
+
 export interface DbMeta {
   dbId: string
   createdAt: string
@@ -208,6 +221,8 @@ export interface Db {
   favorites: Favorite[]
   /** carte fedeltà della famiglia (assente nei file creati prima di questa funzione) */
   loyaltyCards: LoyaltyCard[]
+  /** presente solo nei file dei GRUPPI (spese divise con altre persone, anche ospiti): vedi `src/groups` */
+  group?: GroupInfo
   /** tombstone: id eliminato -> data di eliminazione (serve al merge tra dispositivi) */
   deleted: Record<string, string>
 }

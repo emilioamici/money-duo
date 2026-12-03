@@ -11,6 +11,7 @@ import { t } from '../i18n'
 import { pickDatabase, pickFolder, pickerConfigured, type Picked } from './picker'
 import { ensureRegistered, joinHouse, myHouses, type BridgeHouse, type JoinResult } from './bridge'
 import { inviteLink } from './invite'
+import { clearGroups, getGroups } from '../groups/registry'
 
 /**
  * Motore di sincronizzazione con un file JSON su Google Drive.
@@ -238,7 +239,7 @@ export class SyncEngine {
   async renewIfNeeded(): Promise<void> {
     if (hasSession()) return // ci pensa il rinnovo con la sessione persistente
     if (this.status === 'auth') return // sessione scaduta: l'accesso lo avvia il pulsante nella schermata di login (evita due popup)
-    if (!this.p.fileId || !this.p.email || this.renewing || !this.clientId) return
+    if ((!this.p.fileId && !getGroups().length) || !this.p.email || this.renewing || !this.clientId) return
     if (tokenRemainingMs() > RENEW_WINDOW_MS) return
     if (Date.now() - this.lastRenewTry < RENEW_RETRY_MS) return
     this.renewing = true
@@ -256,6 +257,7 @@ export class SyncEngine {
   async signOut(): Promise<void> {
     void logoutBroker()
     revokeToken()
+    clearGroups()
     this.p = { ...EMPTY }
     this.persist()
     this.set('off')

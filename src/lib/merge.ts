@@ -44,6 +44,8 @@ export function mergeDb(local: Db, remote: Db): Db {
     transactions: mergeList(local.transactions, remote.transactions, deleted),
     favorites: mergeList(local.favorites, remote.favorites, deleted),
     loyaltyCards: mergeList(local.loyaltyCards, remote.loyaltyCards, deleted),
+    // lo stato del gruppo (aperto/chiuso) segue chi ha scritto per ultimo
+    ...((remote.meta.updatedAt >= local.meta.updatedAt ? remote.group : local.group) ? { group: remote.meta.updatedAt >= local.meta.updatedAt ? remote.group : local.group } : {}),
     deleted,
   }
 }
@@ -149,6 +151,7 @@ export function parseDb(input: unknown): Db {
     color: str(x.color, MEMBER_COLORS[i % MEMBER_COLORS.length]),
     active: x.active !== false,
     joinedAt: typeof x.joinedAt === 'string' ? x.joinedAt : null,
+    ...(x.guest === true ? { guest: true } : {}),
     paypal: typeof x.paypal === 'string' && x.paypal ? x.paypal : null,
     ...(Array.isArray(x.walletMerchants) ? { walletMerchants: x.walletMerchants.filter((c): c is Obj => isObj(c) && typeof c.name === 'string' && !!c.name).map((c) => ({ name: c.name as string, favoriteId: typeof c.favoriteId === 'string' ? c.favoriteId : null })) } : {}),
     ...(Array.isArray(x.walletCards) ? { walletCards: x.walletCards.filter((c): c is Obj => isObj(c) && typeof c.name === 'string' && !!c.name).map((c) => ({ name: c.name as string, accountId: typeof c.accountId === 'string' ? c.accountId : null })) } : {}),
@@ -201,6 +204,7 @@ export function parseDb(input: unknown): Db {
     payments: parsePayments(x.payments),
     tags: strArr(x.tags),
     ...(x.adjustment === true ? { adjustment: true } : {}),
+    ...(isObj(x.group) && typeof x.group.id === 'string' && typeof x.group.tx === 'string' ? { group: { id: x.group.id as string, name: str(x.group.name, 'Gruppo'), tx: x.group.tx as string } } : {}),
     ...(x.pending === 'approve' || x.pending === 'complete' ? { pending: x.pending } : {}),
     ...(typeof x.walletCard === 'string' && x.walletCard ? { walletCard: x.walletCard } : {}),
     by: typeof x.by === 'string' ? x.by : null,
@@ -260,6 +264,7 @@ export function parseDb(input: unknown): Db {
     transactions,
     favorites,
     loyaltyCards,
+    ...(isObj(raw.group) ? { group: { ...(raw.group.closed === true ? { closed: true } : {}) } } : {}),
     deleted,
   }
 }

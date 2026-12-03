@@ -92,11 +92,11 @@ export async function download(token: string, id: string): Promise<unknown> {
 }
 
 /** Crea il database nella cartella scelta (null = radice di Drive). `writersCanShare: false`: solo il proprietario può invitare. */
-export async function createFile(token: string, content: string, name: string, folderId: string | null): Promise<DriveFile> {
+export async function createFile(token: string, content: string, name: string, folderId: string | null, kind: 'db' | 'group' = 'db'): Promise<DriveFile> {
   const b = 'moneyduo' + Math.random().toString(36).slice(2)
   const metadata = {
     name, mimeType: 'application/json', writersCanShare: false,
-    properties: { [DB_PROPERTY.key]: DB_PROPERTY.value },
+    properties: { [DB_PROPERTY.key]: kind === 'group' ? 'group' : DB_PROPERTY.value },
     ...(folderId && folderId !== 'root' ? { parents: [folderId] } : {}),
   }
   const body =
@@ -168,6 +168,11 @@ export async function shareFile(token: string, id: string, email: string, messag
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ type: 'user', role: 'writer', emailAddress: email }),
   })
+}
+
+/** Sposta il file nel cestino di Drive (solo il proprietario). */
+export async function trashFile(token: string, id: string): Promise<void> {
+  await call(token, `${API}/files/${enc(id)}?supportsAllDrives=true`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) })
 }
 
 /** Revoca l'accesso a un account (non fa nulla se non aveva permessi). */
