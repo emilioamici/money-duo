@@ -9,7 +9,7 @@ import { t } from '../i18n'
 /** Finestre aperte, dalla più vecchia alla più recente: Esc chiude solo l'ultima. */
 const sheetStack: symbol[] = []
 
-export function Sheet({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode }) {
+export function Sheet({ open, onClose, title, children, footer, full = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; /** a tutta altezza (su telefono), per esempio per mostrare un codice a barre */ full?: boolean }) {
   const [closing, setClosing] = useState(false)
   const closingRef = useRef(false)
   // chiusura con l'uscita verso il basso; a fine animazione il genitore smonta il foglio
@@ -49,10 +49,10 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center">
       <m.div className="absolute inset-0 bg-ink/30 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: closing ? 0 : 1 }} transition={{ duration: 0.2 }} onClick={close} />
       <m.div style={{ y: dragY }} className="relative flex w-full justify-center md:max-w-lg">
-        <m.div role="dialog" aria-modal="true" aria-label={title} className="glass-strong relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl md:rounded-2xl"
+        <m.div role="dialog" aria-modal="true" aria-label={title} className={`glass-strong relative flex w-full flex-col md:max-h-[92dvh] md:rounded-2xl ${full ? 'h-[100dvh] max-h-[100dvh] rounded-none md:h-auto' : 'max-h-[92dvh] rounded-t-2xl'}`}
           initial={{ y: 48, opacity: 0 }} animate={closing ? { y: '100%', opacity: 0 } : { y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 38 }}
           onAnimationComplete={() => { if (closingRef.current) onClose() }}>
-          <div className="flex cursor-grab touch-none justify-center pb-1 pt-3" data-testid="sheet-handle" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+          <div className={`flex cursor-grab touch-none justify-center pb-1 ${full ? 'pt-safe md:pt-3' : 'pt-3'}`} data-testid="sheet-handle" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
             <div className="h-1.5 w-10 rounded-full bg-muted/50" />
           </div>
           <div className="flex items-center justify-between px-5 pb-2">

@@ -23,7 +23,7 @@ export function LoyaltySheet({ onClose }: { onClose: () => void }) {
   const open = view.k === 'card' ? db.loyaltyCards.find((c) => c.id === view.id) : undefined
   const title = view.k === 'card' && open ? open.name : view.k === 'scan' ? t('Aggiungi una carta') : view.k === 'form' ? (view.card ? t('Modifica carta') : t('Nuova carta')) : t('Carte fedeltà')
   return (
-    <Sheet open onClose={onClose} title={title}>
+    <Sheet open onClose={onClose} title={title} full={view.k === 'card'}>
       {view.k === 'list' && <List onOpen={(id) => setView({ k: 'card', id })} onScan={() => setView({ k: 'scan' })} onManual={() => setView({ k: 'form' })} onFound={(code, format) => setView({ k: 'form', code, format })} />}
       {view.k === 'scan' && (
         <>
@@ -103,15 +103,16 @@ function CardView({ card, onBack, onEdit, onDeleted }: { card: LoyaltyCard; onBa
     if (await ask({ title: t('Eliminare la carta?'), message: t('«{name}» sparisce per tutta la famiglia.', { name: card.name }), ok: t('Elimina'), danger: true })) { commit((d) => deleteLoyaltyCard(d, card.id)); onDeleted() }
   }
   return (
-    <div>
-      <button className="btn-ghost mb-3 !px-2" onClick={onBack}><ArrowLeft size={18} />{t('Carte fedeltà')}</button>
+    <div className="flex min-h-full flex-col">
+      {/* il codice sta in alto, grande e al centro, su fondo bianco */}
       <div className="rounded-2xl p-3" style={{ background: card.color }}>
-        {card.logo && <img src={card.logo} alt="" data-testid="card-logo" className="mb-2 h-12 w-auto max-w-[60%] rounded-lg bg-white object-contain p-1" />}
+        {card.logo && <img src={card.logo} alt="" data-testid="card-logo" className="mx-auto mb-2 h-14 w-auto max-w-[70%] rounded-lg bg-white object-contain p-1" />}
         <Barcode code={card.code} format={card.format} />
       </div>
-      <p className="mt-3 break-all text-center font-mono text-lg font-semibold tracking-wider" data-testid="card-code">{card.code}</p>
+      <p className="mt-4 break-all text-center font-mono text-2xl font-semibold tracking-wider" data-testid="card-code">{card.code}</p>
       <p className="text-center text-xs text-muted">{FORMAT_LABEL[card.format]}</p>
-      <div className="mt-4 flex gap-2">
+      <div className="mt-auto flex gap-2 pt-6">
+        <button className="btn-ghost" aria-label={t('Carte fedeltà')} data-testid="card-back" onClick={onBack}><ArrowLeft size={18} />{t('Carte')}</button>
         <button className="btn-soft flex-1" onClick={onEdit}><Pencil size={16} />{t('Modifica')}</button>
         <button className="btn-danger" aria-label={t('Elimina')} onClick={() => void remove()}><Trash2 size={18} /></button>
       </div>
