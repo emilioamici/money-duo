@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.0.64', date: '2026-12-04',
+    it: [
+      'Carte fedeltà: aprendo una carta si apre un foglio a tutta altezza, con il codice a barre in alto, grande e centrato (con lo stesso spazio bianco ai due lati), il numero sotto e i pulsanti in basso.',
+    ],
+    en: [
+      'Loyalty cards: opening a card now shows a full-height sheet with the barcode at the top, large and centred (with the same white space on both sides), the number below and the buttons at the bottom.',
+    ],
+  },
+  {
     version: '1.0.63', date: '2026-12-04',
     it: [
       'Carte fedeltà: il pulsante ora è una pillola nel colore dell\'app, nella pagina Transazioni sotto le persone, accanto al gattino (non è più un\'icona in alto).',

@@ -27,9 +27,13 @@ export function Barcode({ code, format, onInvalid }: { code: string; format: Loy
         const el = svg.current
         if (!alive || !el) return
         try {
-          m.default(el, code, { format: JSBARCODE[format], width: 3, height: 120, margin: 14, background: '#ffffff', lineColor: '#000000', displayValue: false, valid: (ok: boolean) => { if (!ok) throw new Error('invalid') } })
-          // si adatta alla larghezza del riquadro mantenendo le proporzioni
-          el.setAttribute('viewBox', `0 0 ${el.getAttribute('width')} ${el.getAttribute('height')}`)
+          m.default(el, code, { format: JSBARCODE[format], width: 3, height: 120, margin: 14, background: '', lineColor: '#000000', displayValue: false, valid: (ok: boolean) => { if (!ok) throw new Error('invalid') } })
+          // si adatta alla larghezza del riquadro mantenendo le proporzioni, con le barre esattamente al centro (margine di quiete uguale ai due lati)
+          const h = parseFloat(el.getAttribute('height') ?? '') || 150, w = parseFloat(el.getAttribute('width') ?? '') || 300
+          let box = { x: 0, width: w }
+          try { const b = el.getBBox(); if (b.width > 0) box = { x: b.x, width: b.width } } catch { /* senza misure: si usa tutta la larghezza */ }
+          const quiet = 36
+          el.setAttribute('viewBox', `${box.x - quiet} 0 ${box.width + 2 * quiet} ${h}`)
           el.removeAttribute('width'); el.removeAttribute('height')
           fail(false)
         } catch { fail(true) }
