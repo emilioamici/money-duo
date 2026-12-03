@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { ArrowLeft, Check, Cloud, CloudAlert, CloudOff, Copy, Loader2, LogOut, Plus, Trash2, UserPlus } from 'lucide-react'
+import { ArrowLeft, Check, Cloud, Pencil, CloudAlert, CloudOff, Copy, Loader2, LogOut, Plus, Trash2, UserPlus } from 'lucide-react'
 import type { Db, Member, Transaction } from '../../types'
 import { dayKey, dayParts, formatMoney, parseAmount, centsToInput } from '../../lib/format'
 import { engine } from '../../sync/engine'
@@ -8,11 +8,11 @@ import { ensureRegistered } from '../../sync/bridge'
 import { inviteLink } from '../../sync/invite'
 import { forgetGroupSync, useGroup, type GroupStatus } from '../../groups/sync'
 import { markLeft, removeGroup } from '../../groups/registry'
-import { addPerson, buildSettlement, debtsOf, isClosed, memberByEmail, removePerson, totalSpent, totalsOf } from '../../groups/model'
+import { addPerson, buildSettlement, canDeleteGroup, dateRangeLabel, debtsOf, isClosed, memberByEmail, removePerson, totalSpent, totalsOf } from '../../groups/model'
 import { GroupExpenseForm } from './GroupExpenseForm'
 import { Field, MemberAvatar, Segmented, Sheet } from '../ui'
 import { ask } from '../dialogs'
-import { t } from '../../i18n'
+import { locale, t } from '../../i18n'
 
 type Tab = 'spese' | 'saldi' | 'persone'
 
@@ -39,7 +39,10 @@ export function GroupScreen({ id, onBack }: { id: string; onBack: () => void }) 
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
       <div className="flex items-center gap-2 px-4 pb-2 pt-safe">
         <button className="icon-btn" aria-label={t('Torna ai gruppi')} data-testid="group-back" onClick={onBack}><ArrowLeft size={22} /></button>
-        <h1 className="min-w-0 flex-1 truncate text-xl font-extrabold tracking-tight" data-testid="group-title">{db?.family.name ?? '…'}</h1>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-xl font-extrabold leading-tight tracking-tight" data-testid="group-title">{db?.family.name ?? '…'}</h1>
+          {db && dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale()) && <p className="truncate text-xs text-muted" data-testid="group-dates">{dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale())}</p>}
+        </div>
         <button className={`flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[11px] font-semibold ${st.cls}`} onClick={syncNow}>{st.icon}{t(st.label)}</button>
       </div>
       <div className="px-4"><Segmented<Tab> value={tab} onChange={setTab} options={[{ value: 'spese', label: t('Spese') }, { value: 'saldi', label: t('Saldi') }, { value: 'persone', label: t('Persone') }]} /></div>
@@ -207,8 +210,11 @@ function People({ id, db, me, owner, commit, onGone }: { id: string; db: Db; me:
     commit((d) => removePerson(d, m.id))
   }
   const copy = async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { setMsg({ text: link }) } }
-  const toggleClosed = () => commit((d) => ({ ...d, group: closed ? {} : { closed: true } }))
+  const toggleClosed = () => commit((d) => ({ ...d, group: closed ? { ...d.group, closed: undefined } : { ...d.group, closed: true } }))
+  const [editing, setEditing] = useState(false)
+  const deletable = canDeleteGroup(db)
   const deleteGroup = async () => {
+    if (!canDeleteGroup(db)) return setMsg({ text: t('Il gruppo ha delle transazioni: non si può eliminare. Puoi chiuderlo.'), bad: true })
     if (!(await ask({ title: t('Eliminare il gruppo?'), message: t('Il file del gruppo va nel cestino di Drive e sparisce per tutti. Le spese che hai collegato ai tuoi conti restano dove sono.'), ok: t('Elimina'), danger: true }))) return
     const token = engine.currentToken()
     try { if (token) await drive.trashFile(token, id) } catch (err) { return setMsg({ text: err instanceof Error ? err.message : String(err), bad: true }) }
@@ -247,17 +253,49 @@ function People({ id, db, me, owner, commit, onGone }: { id: string; db: Db; me:
         </div>
       )}
       {msg && <p className={`text-sm ${msg.bad ? 'font-medium text-exp' : 'text-muted'}`} data-testid="gx-msg">{msg.text}</p>}
+      {editing && <EditGroupSheet db={db} commit={commit} onClose={() => setEditing(false)} />}
       <div className="card space-y-2 p-4">
         {owner ? (
           <>
+            <button className="btn-soft w-full" data-testid="gx-edit" onClick={() => setEditing(true)}><Pencil size={16} />{t('Modifica nome e date')}</button>
             <button className="btn-soft w-full" data-testid="gx-close" onClick={toggleClosed}>{closed ? t('Riapri il gruppo') : t('Chiudi il gruppo')}</button>
             <p className="text-xs text-muted">{t('Chiuso, il gruppo resta leggibile ma non si aggiungono più spese: utile a fine viaggio, dopo aver saldato i conti.')}</p>
-            <button className="btn-danger w-full" data-testid="gx-delete" onClick={() => void deleteGroup()}><Trash2 size={16} />{t('Elimina il gruppo')}</button>
+            <button className="btn-danger w-full" data-testid="gx-delete" disabled={!deletable} onClick={() => void deleteGroup()}><Trash2 size={16} />{t('Elimina il gruppo')}</button>
+            {!deletable && <p className="text-xs text-muted" data-testid="gx-delete-why">{t('Si può eliminare solo un gruppo senza transazioni. Questo ha delle spese o dei pagamenti: puoi chiuderlo.')}</p>}
           </>
         ) : (
           <button className="btn-soft w-full" data-testid="gx-leave" onClick={() => void leave()}><LogOut size={16} />{t('Esci dal gruppo')}</button>
         )}
       </div>
     </>
+  )
+}
+
+function EditGroupSheet({ db, commit, onClose }: { db: Db; commit: (fn: (d: Db) => Db) => void; onClose: () => void }) {
+  const [name, setName] = useState(db.family.name)
+  const [start, setStart] = useState(db.group?.startsAt ?? '')
+  const [end, setEnd] = useState(db.group?.endsAt ?? '')
+  const [error, setError] = useState('')
+  const save = () => {
+    if (!name.trim()) return setError(t('Dai un nome al gruppo.'))
+    if (start && end && end < start) return setError(t('La data di fine non può essere prima di quella di inizio.'))
+    const now = new Date().toISOString()
+    commit((d) => ({
+      ...d,
+      family: { name: name.trim(), updatedAt: now },
+      group: { ...(d.group?.closed ? { closed: true } : {}), ...(start ? { startsAt: start } : {}), ...(end ? { endsAt: end } : {}) },
+    }))
+    onClose()
+  }
+  return (
+    <Sheet open onClose={onClose} title={t('Modifica il gruppo')} footer={<button className="btn-primary w-full" data-testid="gx-edit-save" onClick={save}>{t('Salva')}</button>}>
+      <Field label={t('Nome del gruppo')}><input className="input" data-testid="gx-edit-name" value={name} onChange={(e) => { setName(e.target.value); setError('') }} /></Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label={t('Dal')}><input type="date" className="input" data-testid="gx-edit-start" value={start} onChange={(e) => { setStart(e.target.value); setError('') }} /></Field>
+        <Field label={t('Al')}><input type="date" className="input" data-testid="gx-edit-end" value={end} min={start || undefined} onChange={(e) => { setEnd(e.target.value); setError('') }} /></Field>
+      </div>
+      <p className="text-xs text-muted">{t('Le date sono facoltative: servono a ricordare quando si svolge il viaggio o l\'evento.')}</p>
+      {error && <p className="mt-2 text-sm font-medium text-exp" data-testid="gx-edit-error">{error}</p>}
+    </Sheet>
   )
 }

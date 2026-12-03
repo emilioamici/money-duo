@@ -157,3 +157,22 @@ export function totalsOf(db: Db): PersonTotals[] {
 
 /** Totale speso dal gruppo (solo le spese, non i pagamenti tra persone). */
 export const totalSpent = (db: Db): number => db.transactions.filter((x) => x.type === 'expense').reduce((s, x) => s + x.amount, 0)
+
+/** Si può eliminare un gruppo solo se non ha nessuna transazione (spesa o pagamento): altrimenti si chiude. */
+export const canDeleteGroup = (db: Db): boolean => db.transactions.length === 0
+
+/** «12–20 lug 2026», «28 giu – 5 lug 2026», «dal 12 lug 2026», «fino al 20 lug 2026»; stringa vuota senza date. */
+export function dateRangeLabel(start?: string, end?: string, loc = 'it-IT'): string {
+  const d = (s: string) => new Date(s + 'T12:00:00')
+  const one = (s: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(loc, o).format(d(s)).replace(/\./g, '')
+  const full = { day: 'numeric', month: 'short', year: 'numeric' } as const
+  if (start && end) {
+    const a = d(start), b = d(end)
+    if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) return a.getDate() === b.getDate() ? one(start, full) : `${a.getDate()}–${one(end, full)}`
+    if (a.getFullYear() === b.getFullYear()) return `${one(start, { day: 'numeric', month: 'short' })} – ${one(end, full)}`
+    return `${one(start, full)} – ${one(end, full)}`
+  }
+  if (start) return t('dal {d}', { d: one(start, full) })
+  if (end) return t('fino al {d}', { d: one(end, full) })
+  return ''
+}

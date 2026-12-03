@@ -20,9 +20,13 @@ export const RELEASES: Release[] = [
     version: '2.1.0', date: '2026-12-04',
     it: [
       'Gruppi: il nome di ogni persona è il nome completo del suo account Google (per esempio «Emilio Amici», non più «emilio.amici95»). Chi ha già un gruppo lo vede corretto alla prossima sincronizzazione; un nome scelto a mano non viene cambiato.',
+      'Gruppi: il creatore può modificare il nome e le date del gruppo (per esempio quelle del viaggio), da Persone → «Modifica nome e date». Le date compaiono sotto il nome e nell\'elenco dei gruppi.',
+      'Gruppi: un gruppo si può eliminare solo se non ha nessuna transazione; se ha spese o pagamenti si può solo chiudere.',
     ],
     en: [
       'Groups: each person\'s name is the full name of their Google account (for example «Emilio Amici», no longer «emilio.amici95»). If you already have a group, it is corrected at the next sync; a name chosen by hand is not changed.',
+      'Groups: the creator can edit the group\'s name and dates (for example the trip\'s), from People → «Edit name and dates». The dates appear under the name and in the groups list.',
+      'Groups: a group can only be deleted if it has no transactions; if it has expenses or payments it can only be closed.',
     ],
   },
   {

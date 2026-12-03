@@ -14,7 +14,7 @@ const notFound = (e: unknown) => e instanceof DriveError && e.status === 404
 /** Registra un gruppo già letto tra quelli di questo dispositivo. Lancia se il file non è un gruppo. */
 export function rememberGroup(file: DriveFile, db: Db): void {
   if (!isGroupDb(db) && !isGroupFile(file)) throw new Error(t('Questo file non è un gruppo di Money Duo.'))
-  addGroup({ id: file.id, name: db.family.name, owner: !!file.ownedByMe, closed: !!db.group?.closed })
+  addGroup({ id: file.id, name: db.family.name, owner: !!file.ownedByMe, closed: !!db.group?.closed, startsAt: db.group?.startsAt, endsAt: db.group?.endsAt })
 }
 
 async function tryOpen(token: string, id: string): Promise<{ file: DriveFile; db: Db }> {

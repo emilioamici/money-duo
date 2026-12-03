@@ -9,7 +9,8 @@ import { joinGroup } from '../../groups/join'
 import { GroupScreen } from './GroupScreen'
 import { MascotImg } from '../Mascots'
 import { Field, Sheet } from '../ui'
-import { t } from '../../i18n'
+import { dateRangeLabel } from '../../groups/model'
+import { locale, t } from '../../i18n'
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
@@ -70,7 +71,7 @@ export function GroupsHome({ guest = false, onClose, onFamily }: { guest?: boole
             <li key={g.id}>
               <button className="card flex w-full items-center gap-3 p-4 text-left active:bg-line/30" data-testid="group-item" onClick={() => setOpenId(g.id)}>
                 <Users className="shrink-0 text-brand" />
-                <span className="min-w-0 flex-1"><span className="block truncate font-bold">{g.name}</span><span className="text-xs text-muted">{g.owner ? t('Creato da te') : t('Invitato')}{g.closed ? ' · ' + t('chiuso') : ''}</span></span>
+                <span className="min-w-0 flex-1"><span className="block truncate font-bold">{g.name}</span><span className="text-xs text-muted">{[dateRangeLabel(g.startsAt, g.endsAt, locale()), g.owner ? t('Creato da te') : t('Invitato'), g.closed ? t('chiuso') : ''].filter(Boolean).join(' · ')}</span></span>
               </button>
             </li>
           ))}

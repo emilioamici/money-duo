@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accountIdOf, addPerson, buildExpense, buildSettlement, createGroupDb, debtsOf, ensureAccounts, ensureMe, groupFileName, isClosed, isGroupFile, memberByEmail, removePerson, totalSpent, totalsOf } from './model'
+import { canDeleteGroup, dateRangeLabel, accountIdOf, addPerson, buildExpense, buildSettlement, createGroupDb, debtsOf, ensureAccounts, ensureMe, groupFileName, isClosed, isGroupFile, memberByEmail, removePerson, totalSpent, totalsOf } from './model'
 import { mergeDb, parseDb } from '../lib/merge'
 import type { Db } from '../types'
 
@@ -122,5 +122,30 @@ describe('gruppi: il file', () => {
     const merged = mergeDb(x, y)
     expect(merged.transactions).toHaveLength(2)
     expect(merged.group).toEqual({})
+  })
+})
+
+describe('gruppi: date, modifica ed eliminazione', () => {
+  it('le date si scrivono in modo leggibile', () => {
+    expect(dateRangeLabel('2026-07-12', '2026-07-20')).toBe('12–20 lug 2026')
+    expect(dateRangeLabel('2026-06-28', '2026-07-05')).toBe('28 giu – 5 lug 2026')
+    expect(dateRangeLabel('2026-12-28', '2027-01-03')).toBe('28 dic 2026 – 3 gen 2027')
+    expect(dateRangeLabel('2026-07-12', '2026-07-12')).toBe('12 lug 2026')
+    expect(dateRangeLabel('2026-07-12', undefined)).toBe('dal 12 lug 2026')
+    expect(dateRangeLabel(undefined, '2026-07-20')).toBe('fino al 20 lug 2026')
+    expect(dateRangeLabel(undefined, undefined)).toBe('')
+  })
+  it('le date sopravvivono al file; date non valide si scartano', () => {
+    const db = { ...base(), group: { startsAt: '2026-07-12', endsAt: '2026-07-20' } }
+    expect(parseDb(JSON.parse(JSON.stringify(db))).group).toEqual({ startsAt: '2026-07-12', endsAt: '2026-07-20' })
+    const raw = JSON.parse(JSON.stringify(db)) as { group: Record<string, unknown> }
+    raw.group.startsAt = 'domani'; raw.group.closed = true
+    expect(parseDb(raw).group).toEqual({ closed: true, endsAt: '2026-07-20' })
+  })
+  it('si elimina solo un gruppo senza transazioni', () => {
+    const { db: d0, e, a } = trip()
+    expect(canDeleteGroup(d0)).toBe(true)
+    expect(canDeleteGroup(expense(d0, e, 1000, [{ member: e, amount: 1000 }], [e, a]))).toBe(false)
+    expect(canDeleteGroup({ ...d0, transactions: [buildSettlement(a, e, 500, a)] })).toBe(false)
   })
 })
