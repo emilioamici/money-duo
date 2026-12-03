@@ -17,6 +17,19 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.0.62', date: '2026-12-03',
+    it: [
+      'Carte fedeltà: nuova terza via per aggiungerle, «Da una foto». Scegli una foto dalla galleria (per esempio lo screenshot di una carta digitale) e l\'app legge il QR o il codice a barre che c\'è nella foto.',
+      'Carte fedeltà: quando salvi una carta nuova, l\'app cerca online il logo (per esempio «Coop») e te lo propone in un popup, da accettare oppure no. Online va solo il nome della carta. Il logo si può anche cercare, cambiare o togliere dalla modifica della carta.',
+      'Aggiornamento tecnico: React 19.',
+    ],
+    en: [
+      'Loyalty cards: a new third way to add them, «From a photo». Pick a photo from your gallery (for example a screenshot of a digital card) and the app reads the QR or barcode in the photo.',
+      'Loyalty cards: when you save a new card, the app looks up its logo online (for example «Coop») and offers it in a popup, to accept or not. Only the card name is sent online. You can also look up, change or remove the logo when editing a card.',
+      'Technical update: React 19.',
+    ],
+  },
+  {
     version: '1.0.59', date: '2026-12-03',
     it: [
       'Nuove «Carte fedeltà»: in alto, nella pagina Transazioni, il pulsante con il codice a barre apre l\'elenco delle carte, comune a tutta la famiglia (le possono aggiungere, modificare ed eliminare tutti). Aprendo una carta compare il codice a barre grande da mostrare alla cassa.',

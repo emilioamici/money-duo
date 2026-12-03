@@ -16,7 +16,7 @@ React + TypeScript + Vite + Tailwind CSS. Il database è un file JSON nel **Goog
 - **Nuova transazione:** uscite, entrate e trasferimenti, con **tag** liberi (suggeriti quelli già usati, ricercabili); modifica/eliminazione con ricalcolo immediato dei saldi.
 - **Nuovo split:** una spesa condivisa, **pagata da una o più persone, ognuna dal proprio conto** (come in Splitwise) e divisa tra i partecipanti in parti uguali, **importi precisi** o **percentuali**; anteprima di chi deve cosa.
 - **Dashboard:** navigazione mensile, filtri (Tutti / Condivisi / singolo membro), conto e ricerca testuale; statistiche per categoria; **grafico dell'andamento della liquidità nell'anno** (fine di ogni mese, con tooltip, tabella e cambio anno); **saldi tra i membri** con registrazione del rimborso.
-- **Carte fedeltà:** dal pulsante in alto nella pagina Transazioni si apre l'elenco delle carte, **comune a tutta la famiglia** (le possono aggiungere, modificare ed eliminare tutti i membri). Una carta si aggiunge **inquadrando il suo codice con la fotocamera** (EAN-13/8, UPC-A/E, Code 128, Code 39, ITF, Codabar, QR) o scrivendolo a mano; aprendola si vede il codice a barre grande, su fondo bianco, da far leggere alla cassa. Le librerie di lettura e disegno si caricano solo quando servono.
+- **Carte fedeltà:** dal pulsante in alto nella pagina Transazioni si apre l'elenco delle carte, **comune a tutta la famiglia** (le possono aggiungere, modificare ed eliminare tutti i membri). Una carta si aggiunge **inquadrando il suo codice con la fotocamera** (EAN-13/8, UPC-A/E, Code 128, Code 39, ITF, Codabar, QR) o scrivendolo a mano; aprendola si vede il codice a barre grande, su fondo bianco, da far leggere alla cassa. Si può aggiungere anche **da una foto della galleria** (si legge il QR o il codice che c'è nella foto). Quando salvi una carta nuova, l'app cerca il **logo** online (Wikidata e Wikimedia Commons, inviando solo il nome della carta) e te lo propone in un popup da accettare; il logo accettato si salva ridotto (JPEG piccolo) nella carta. Le librerie di lettura e disegno si caricano solo quando servono.
 - **Notifiche:** quando un altro membro aggiunge una transazione che ti riguarda, un conto in comune, o condivide un conto con te (vedi sotto).
 - Esporta / Importa JSON (unisci o sostituisci; i file del formato precedente vengono migrati). Interfaccia in italiano, tema chiaro/scuro automatico.
 
@@ -162,7 +162,7 @@ Di base l'app chiede l'accesso a **tutto Drive**. Con il selettore di Google con
   "favorites": [{ "id", "by": "<id membro: i preferiti sono personali>", "type", "amount", "accountId", "toAccountId", "categoryId", "title", "note",
                   "paidBy", "participants", "splitMode", "splitValues", "payments", "tags", "createdAt", "updatedAt" }] /* modelli di transazione; assente nei file più vecchi (si legge come []) */,
   "loyaltyCards": [{ "id", "name", "code": "contenuto del codice", "format": "ean13|ean8|upca|upce|code128|code39|itf|codabar|qr", "color": "#2E933C",
-                     "by": "<id membro>", "createdAt", "updatedAt" }] /* carte fedeltà, comuni alla famiglia; assente nei file più vecchi (si legge come []) */,
+                     "logo": "data:image/jpeg;base64,… (facoltativo, piccolo)", "by": "<id membro>", "createdAt", "updatedAt" }] /* carte fedeltà, comuni alla famiglia; assente nei file più vecchi (si legge come []) */,
   "deleted": { "<id>": "ISO" }
 }
 ```

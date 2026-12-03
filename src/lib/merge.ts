@@ -235,6 +235,7 @@ export function parseDb(input: unknown): Db {
     code: x.code as string,
     format: pick(x.format, FORMATS, 'code128'),
     color: /^#[0-9a-fA-F]{6}$/.test(str(x.color)) ? str(x.color) : '#4A4A4A',
+    ...(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(str(x.logo)) && str(x.logo).length <= 60_000 ? { logo: str(x.logo) } : {}),
     by: typeof x.by === 'string' ? x.by : null,
     createdAt: str(x.createdAt, EPOCH),
     updatedAt: str(x.updatedAt, EPOCH),

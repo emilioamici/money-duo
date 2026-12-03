@@ -117,7 +117,7 @@ function Root() {
   const locked = sync.status === 'auth'
   return (
     <>
-      <div aria-hidden={locked || undefined} {...(locked ? { inert: '' } : {})} data-locked={locked || undefined}><Shell /></div>
+      <div aria-hidden={locked || undefined} inert={locked || undefined} data-locked={locked || undefined}><Shell /></div>
       {locked && <div className="fixed inset-0 z-[100] overflow-y-auto bg-bg" data-testid="login-overlay"><Gate reconnect /></div>}
       <DialogHost />
       <AppLock />

@@ -169,7 +169,7 @@ export function TitleRow({ value, onChange, placeholder }: { value: string; onCh
   const { db } = useApp()
   const [focus, setFocus] = useState(false)
   // su iPhone toccare una proposta toglie prima il fuoco al campo: se la lista sparisse subito, il tocco andrebbe perso. Si chiude con un attimo di ritardo.
-  const closeTimer = useRef<ReturnType<typeof setTimeout>>()
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(closeTimer.current), [])
   const list = useMemo(() => (focus ? titleSuggestions(db, value) : []), [db, value, focus])
   return (
