@@ -198,6 +198,9 @@ export interface LoyaltyCard {
 export interface GroupInfo {
   /** chiuso: resta leggibile ma non si aggiungono più spese */
   closed?: boolean
+  /** date del viaggio o dell'evento (AAAA-MM-GG), facoltative */
+  startsAt?: string
+  endsAt?: string
 }
 
 export interface DbMeta {

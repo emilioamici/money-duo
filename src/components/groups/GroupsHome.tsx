@@ -9,7 +9,8 @@ import { joinGroup } from '../../groups/join'
 import { GroupScreen } from './GroupScreen'
 import { MascotImg } from '../Mascots'
 import { Field, Sheet } from '../ui'
-import { t } from '../../i18n'
+import { dateRangeLabel } from '../../groups/model'
+import { locale, t } from '../../i18n'
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
@@ -29,6 +30,16 @@ export function GroupsHome({ guest = false, onClose, onFamily }: { guest?: boole
   const [err, setErr] = useState('')
 
   if (openId && groups.some((g) => g.id === openId)) return <GroupScreen id={openId} onBack={() => setOpenId(null)} />
+  const active = groups.filter((g) => !g.archived)
+  const old = groups.filter((g) => g.archived)
+  const item = (g: (typeof groups)[number]) => (
+    <li key={g.id}>
+      <button className="card flex w-full items-center gap-3 p-4 text-left active:bg-line/30" data-testid="group-item" onClick={() => setOpenId(g.id)}>
+        <Users className="shrink-0 text-brand" />
+        <span className="min-w-0 flex-1"><span className="block truncate font-bold">{g.name}</span><span className="text-xs text-muted">{[dateRangeLabel(g.startsAt, g.endsAt, locale()), g.owner ? t('Creato da te') : t('Invitato'), g.closed ? t('chiuso') : ''].filter(Boolean).join(' · ')}</span></span>
+      </button>
+    </li>
+  )
 
   const guard = async (fn: () => Promise<void>) => { setBusy(true); setErr(''); try { await fn() } catch (e) { setErr(msg(e)) } finally { setBusy(false) } }
   const create = () => guard(async () => { const id = await createGroup(name); setMode(null); setName(''); setOpenId(id) })
@@ -58,23 +69,20 @@ export function GroupsHome({ guest = false, onClose, onFamily }: { guest?: boole
         <button className="btn-soft" data-testid="group-join" disabled={!signedIn} onClick={() => setMode('join')}><Keyboard size={18} />{t('Ho un codice')}</button>
       </div>
 
-      {groups.length === 0 ? (
+      {active.length === 0 ? (
         <div className="py-8 text-center" data-testid="groups-empty">
           <MascotImg kind="pair" className="mx-auto mb-3 w-36" />
-          <p className="font-bold">{t('Nessun gruppo')}</p>
-          <p className="mx-auto mt-1 max-w-xs text-sm text-muted">{t('Crea un gruppo per il prossimo viaggio, oppure entra con il codice che ti ha mandato un amico.')}</p>
+          <p className="font-bold">{old.length ? t('Nessun gruppo attivo') : t('Nessun gruppo')}</p>
+          <p className="mx-auto mt-1 max-w-xs text-sm text-muted">{old.length ? t('I tuoi gruppi vecchi sono tra gli archiviati, qui sotto.') : t('Crea un gruppo per il prossimo viaggio, oppure entra con il codice che ti ha mandato un amico.')}</p>
         </div>
       ) : (
-        <ul className="space-y-2" data-testid="groups-list">
-          {groups.map((g) => (
-            <li key={g.id}>
-              <button className="card flex w-full items-center gap-3 p-4 text-left active:bg-line/30" data-testid="group-item" onClick={() => setOpenId(g.id)}>
-                <Users className="shrink-0 text-brand" />
-                <span className="min-w-0 flex-1"><span className="block truncate font-bold">{g.name}</span><span className="text-xs text-muted">{g.owner ? t('Creato da te') : t('Invitato')}{g.closed ? ' · ' + t('chiuso') : ''}</span></span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <ul className="space-y-2" data-testid="groups-list">{active.map(item)}</ul>
+      )}
+      {old.length > 0 && (
+        <details className="mt-6" data-testid="groups-archived">
+          <summary className="cursor-pointer text-sm font-semibold text-muted">{t('Archiviati ({n})', { n: old.length })}</summary>
+          <ul className="mt-2 space-y-2" data-testid="groups-archived-list">{old.map(item)}</ul>
+        </details>
       )}
 
       {guest && (

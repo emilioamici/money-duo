@@ -69,16 +69,21 @@ export function addPerson(db: Db, name: string, email: string | null, opts: { gu
   return ensureAccounts({ ...db, members: [...db.members, m], meta: { ...db.meta, updatedAt: now } })
 }
 
+const localPart = (email: string | null | undefined): string => lower((email ?? '').split('@')[0])
+
 /**
  * Chi apre il gruppo con il proprio account Google: se è già tra le persone si segna che è entrato, altrimenti si aggiunge
- * (arrivato dal link o dal codice). Ritorna il gruppo aggiornato.
+ * (arrivato dal link o dal codice). Il nome di ogni persona è il nome completo del suo account Google: chi era solo invitato, o aveva come nome
+ * la parte prima della @ dell'email, lo prende da lì. Ritorna il gruppo aggiornato.
  */
 export function ensureMe(db: Db, me: { name: string; email: string }, guest: boolean): Db {
   const found = memberByEmail(db, me.email)
   const now = nowIso()
-  // chi era solo invitato: entrando prende il nome del suo account Google (prima c'era la parte prima della @ dell'email)
-  if (found) return found.joinedAt ? db : { ...db, members: db.members.map((m) => (m.id === found.id ? { ...m, name: me.name.trim() || m.name, joinedAt: now, updatedAt: now } : m)) }
-  return addPerson(db, me.name, me.email, { guest, joined: true })
+  if (!found) return addPerson(db, me.name, me.email, { guest, joined: true })
+  const full = me.name.trim()
+  const rename = !!full && full !== found.name && (!found.joinedAt || lower(found.name) === localPart(found.email))
+  if (found.joinedAt && !rename) return db
+  return { ...db, members: db.members.map((m) => (m.id === found.id ? { ...m, ...(rename ? { name: full } : {}), joinedAt: m.joinedAt ?? now, updatedAt: now } : m)) }
 }
 
 /** Toglie una persona dal gruppo: resta nello storico delle spese ma non è più selezionabile. */
@@ -152,3 +157,22 @@ export function totalsOf(db: Db): PersonTotals[] {
 
 /** Totale speso dal gruppo (solo le spese, non i pagamenti tra persone). */
 export const totalSpent = (db: Db): number => db.transactions.filter((x) => x.type === 'expense').reduce((s, x) => s + x.amount, 0)
+
+/** Si può eliminare un gruppo solo se non ha nessuna transazione (spesa o pagamento): altrimenti si chiude. */
+export const canDeleteGroup = (db: Db): boolean => db.transactions.length === 0
+
+/** «12–20 lug 2026», «28 giu – 5 lug 2026», «dal 12 lug 2026», «fino al 20 lug 2026»; stringa vuota senza date. */
+export function dateRangeLabel(start?: string, end?: string, loc = 'it-IT'): string {
+  const d = (s: string) => new Date(s + 'T12:00:00')
+  const one = (s: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(loc, o).format(d(s)).replace(/\./g, '')
+  const full = { day: 'numeric', month: 'short', year: 'numeric' } as const
+  if (start && end) {
+    const a = d(start), b = d(end)
+    if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) return a.getDate() === b.getDate() ? one(start, full) : `${a.getDate()}–${one(end, full)}`
+    if (a.getFullYear() === b.getFullYear()) return `${one(start, { day: 'numeric', month: 'short' })} – ${one(end, full)}`
+    return `${one(start, full)} – ${one(end, full)}`
+  }
+  if (start) return t('dal {d}', { d: one(start, full) })
+  if (end) return t('fino al {d}', { d: one(end, full) })
+  return ''
+}

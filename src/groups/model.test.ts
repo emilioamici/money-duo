@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accountIdOf, addPerson, buildExpense, buildSettlement, createGroupDb, debtsOf, ensureAccounts, ensureMe, groupFileName, isClosed, isGroupFile, memberByEmail, removePerson, totalSpent, totalsOf } from './model'
+import { canDeleteGroup, dateRangeLabel, accountIdOf, addPerson, buildExpense, buildSettlement, createGroupDb, debtsOf, ensureAccounts, ensureMe, groupFileName, isClosed, isGroupFile, memberByEmail, removePerson, totalSpent, totalsOf } from './model'
 import { mergeDb, parseDb } from '../lib/merge'
 import type { Db } from '../types'
 
@@ -41,6 +41,20 @@ describe('gruppi: creazione e persone', () => {
     expect(newcomer.members).toHaveLength(4)
     expect(newcomer.members[3]).toMatchObject({ name: 'Marta', guest: true })
     expect(newcomer.accounts).toHaveLength(4)
+  })
+  it('il nome di ogni persona è il nome completo del suo account Google', () => {
+    // il creatore era stato aggiunto con la parte prima della @ dell'email: alla prima sincronizzazione prende il nome Google
+    const db = createGroupDb('Madrid', { name: 'emilio.amici95', email: 'emilio.amici95@gmail.com' })
+    const fixed = ensureMe(db, { name: 'Emilio Amici', email: 'emilio.amici95@gmail.com' }, false)
+    expect(fixed.members[0].name).toBe('Emilio Amici')
+    // un nome scelto a mano non si sovrascrive
+    const manual = { ...db, members: [{ ...db.members[0], name: 'Emi' }] }
+    expect(ensureMe(manual, { name: 'Emilio Amici', email: 'emilio.amici95@gmail.com' }, false)).toBe(manual)
+    // un invitato prende il nome Google quando entra
+    let g = addPerson(db, 'marta.rossi', 'marta.rossi@gmail.com', { guest: true })
+    g = ensureMe(g, { name: 'Marta Rossi', email: 'marta.rossi@gmail.com' }, true)
+    expect(g.members.find((m) => m.email === 'marta.rossi@gmail.com')).toMatchObject({ name: 'Marta Rossi' })
+    expect(g.members.find((m) => m.email === 'marta.rossi@gmail.com')?.joinedAt).toBeTruthy()
   })
   it('il nome del file è riconoscibile', () => {
     expect(groupFileName('Viaggio in Grecia 2026!')).toBe('moneyduo-gruppo-viaggio-in-grecia-2026.json')
@@ -108,5 +122,30 @@ describe('gruppi: il file', () => {
     const merged = mergeDb(x, y)
     expect(merged.transactions).toHaveLength(2)
     expect(merged.group).toEqual({})
+  })
+})
+
+describe('gruppi: date, modifica ed eliminazione', () => {
+  it('le date si scrivono in modo leggibile', () => {
+    expect(dateRangeLabel('2026-07-12', '2026-07-20')).toBe('12–20 lug 2026')
+    expect(dateRangeLabel('2026-06-28', '2026-07-05')).toBe('28 giu – 5 lug 2026')
+    expect(dateRangeLabel('2026-12-28', '2027-01-03')).toBe('28 dic 2026 – 3 gen 2027')
+    expect(dateRangeLabel('2026-07-12', '2026-07-12')).toBe('12 lug 2026')
+    expect(dateRangeLabel('2026-07-12', undefined)).toBe('dal 12 lug 2026')
+    expect(dateRangeLabel(undefined, '2026-07-20')).toBe('fino al 20 lug 2026')
+    expect(dateRangeLabel(undefined, undefined)).toBe('')
+  })
+  it('le date sopravvivono al file; date non valide si scartano', () => {
+    const db = { ...base(), group: { startsAt: '2026-07-12', endsAt: '2026-07-20' } }
+    expect(parseDb(JSON.parse(JSON.stringify(db))).group).toEqual({ startsAt: '2026-07-12', endsAt: '2026-07-20' })
+    const raw = JSON.parse(JSON.stringify(db)) as { group: Record<string, unknown> }
+    raw.group.startsAt = 'domani'; raw.group.closed = true
+    expect(parseDb(raw).group).toEqual({ closed: true, endsAt: '2026-07-20' })
+  })
+  it('si elimina solo un gruppo senza transazioni', () => {
+    const { db: d0, e, a } = trip()
+    expect(canDeleteGroup(d0)).toBe(true)
+    expect(canDeleteGroup(expense(d0, e, 1000, [{ member: e, amount: 1000 }], [e, a]))).toBe(false)
+    expect(canDeleteGroup({ ...d0, transactions: [buildSettlement(a, e, 500, a)] })).toBe(false)
   })
 })

@@ -8,6 +8,11 @@ export interface KnownGroup {
   /** creato da me su questo account (posso invitare, chiudere ed eliminare) */
   owner: boolean
   closed?: boolean
+  /** archiviato su questo dispositivo (gruppo vecchio): sta nella sezione «Archiviati», senza cambiare nulla per gli altri */
+  archived?: boolean
+  /** date del gruppo (AAAA-MM-GG), solo per mostrarle nell'elenco */
+  startsAt?: string
+  endsAt?: string
 }
 
 const KEY = 'moneyduo:groups'
@@ -39,7 +44,7 @@ export function updateGroup(id: string, patch: Partial<Omit<KnownGroup, 'id'>>):
   const cur = cache.find((x) => x.id === id)
   if (!cur) return
   const next = { ...cur, ...patch }
-  if (next.name === cur.name && !!next.closed === !!cur.closed && next.owner === cur.owner) return
+  if (next.name === cur.name && !!next.closed === !!cur.closed && next.owner === cur.owner && next.startsAt === cur.startsAt && next.endsAt === cur.endsAt && !!next.archived === !!cur.archived) return
   write(cache.map((x) => (x.id === id ? next : x)))
 }
 export function removeGroup(id: string): void {
