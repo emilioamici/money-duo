@@ -31,6 +31,15 @@ export function checkDigitOk(code: string): boolean {
   return (10 - (sum % 10)) % 10 === Number(code[code.length - 1])
 }
 
+/**
+ * Un UPC-A (12 cifre) è lo stesso codice a barre di un EAN-13 che comincia con 0: i lettori e molte carte usano la forma a 13 cifre
+ * (0 + le 12 cifre). Dopo una lettura si tiene quella, così il numero coincide con quello stampato sulla carta; le barre sono identiche.
+ */
+export function normalizeScan(code: string, format: LoyaltyFormat): { code: string; format: LoyaltyFormat } {
+  if (format === 'upca' && /^\d{12}$/.test(code)) return { code: '0' + code, format: 'ean13' }
+  return { code, format }
+}
+
 /** Il formato che più probabilmente corrisponde a un codice scritto a mano. */
 export function guessFormat(code: string): LoyaltyFormat {
   const c = code.trim()

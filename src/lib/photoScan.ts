@@ -1,4 +1,5 @@
 import type { LoyaltyFormat } from '../types'
+import { normalizeScan } from './loyalty'
 
 export interface ScanResult { code: string; format: LoyaltyFormat }
 
@@ -45,7 +46,7 @@ export async function readCodeFromPhoto(file: Blob): Promise<ScanResult | null> 
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
     try {
       const r = reader.decodeFromCanvas(canvas)
-      return { code: r.getText(), format: MAP[r.getBarcodeFormat()] ?? 'code128' }
+      return normalizeScan(r.getText(), MAP[r.getBarcodeFormat()] ?? 'code128')
     } catch { /* niente a questa misura: si prova con la prossima */ }
   }
   return null

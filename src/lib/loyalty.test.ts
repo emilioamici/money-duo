@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkDigitOk, codeProblem, findCardByCode, guessFormat, inkOn, sortedCards } from './loyalty'
+import { checkDigitOk, codeProblem, findCardByCode, guessFormat, inkOn, normalizeScan, sortedCards } from './loyalty'
 import { createFamilyDb } from './defaults'
 import { mergeDb, parseDb } from './merge'
 import { deleteLoyaltyCard, saveLoyaltyCard } from './mutations'
@@ -32,6 +32,12 @@ describe('carte fedeltà: codici', () => {
     expect(codeProblem('code39', 'ABC-123')).toBeNull()
     expect(codeProblem('code128', 'Carta 42')).toBeNull()
     expect(codeProblem('qr', '')).toBe('vuoto')
+  })
+  it('un UPC-A letto diventa un EAN-13 con lo 0 davanti (stesse barre, numero come sulla carta)', () => {
+    expect(normalizeScan('220690890112', 'upca')).toEqual({ code: '0220690890112', format: 'ean13' })
+    expect(checkDigitOk('0220690890112')).toBe(true)
+    expect(normalizeScan('8001234567897', 'ean13')).toEqual({ code: '8001234567897', format: 'ean13' })
+    expect(normalizeScan('ABC', 'code128')).toEqual({ code: 'ABC', format: 'code128' })
   })
   it('il testo sul riquadro è leggibile', () => {
     expect(inkOn('#4A4A4A')).toBe('#ffffff')
