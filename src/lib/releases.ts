@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '2.2.0', date: '2026-12-05',
+    it: [
+      'Gruppi: sistemati i campi data e ora che su iPhone sbordavano dal modulo (modifica del gruppo e nuova spesa).',
+      'Gruppi: la scheda «Persone» ora si chiama «Impostazioni» e le sue sezioni (Persone, Invita, Gruppo) si aprono e si chiudono toccandole.',
+    ],
+    en: [
+      'Groups: fixed the date and time fields that overflowed the form on iPhone (edit group and new expense).',
+      'Groups: the «People» tab is now called «Settings» and its sections (People, Invite, Group) open and close when tapped.',
+    ],
+  },
+  {
     version: '2.1.0', date: '2026-12-04',
     it: [
       'Gruppi: il nome di ogni persona è il nome completo del suo account Google (per esempio «Emilio Amici», non più «emilio.amici95»). Chi ha già un gruppo lo vede corretto alla prossima sincronizzazione; un nome scelto a mano non viene cambiato.',

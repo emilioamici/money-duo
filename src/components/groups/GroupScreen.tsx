@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Archive, ArrowLeft, Check, Cloud, Pencil, CloudAlert, CloudOff, Copy, Loader2, LogOut, Plus, Trash2, UserPlus } from 'lucide-react'
+import { Archive, ArrowLeft, Check, Cloud, Pencil, Settings2, Users, CloudAlert, CloudOff, Copy, Loader2, LogOut, Plus, Trash2, UserPlus } from 'lucide-react'
 import type { Db, Member, Transaction } from '../../types'
 import { dayKey, dayParts, formatMoney, parseAmount, centsToInput } from '../../lib/format'
 import { engine } from '../../sync/engine'
@@ -10,11 +10,11 @@ import { forgetGroupSync, useGroup, type GroupStatus } from '../../groups/sync'
 import { getGroups, markLeft, removeGroup, updateGroup } from '../../groups/registry'
 import { addPerson, buildSettlement, canDeleteGroup, dateRangeLabel, debtsOf, isClosed, memberByEmail, removePerson, totalSpent, totalsOf } from '../../groups/model'
 import { GroupExpenseForm } from './GroupExpenseForm'
-import { Field, MemberAvatar, Segmented, Sheet } from '../ui'
+import { Accordion, Field, MemberAvatar, Segmented, Sheet } from '../ui'
 import { ask } from '../dialogs'
 import { locale, t } from '../../i18n'
 
-type Tab = 'spese' | 'saldi' | 'persone'
+type Tab = 'spese' | 'saldi' | 'impostazioni'
 
 const STATUS: Record<GroupStatus, { icon: ReactNode; label: string; cls: string }> = {
   loading: { icon: <Loader2 size={14} className="animate-spin" />, label: 'Apro…', cls: 'text-muted' },
@@ -45,7 +45,7 @@ export function GroupScreen({ id, onBack }: { id: string; onBack: () => void }) 
         </div>
         <button className={`flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[11px] font-semibold ${st.cls}`} onClick={syncNow}>{st.icon}{t(st.label)}</button>
       </div>
-      <div className="px-4"><Segmented<Tab> value={tab} onChange={setTab} options={[{ value: 'spese', label: t('Spese') }, { value: 'saldi', label: t('Saldi') }, { value: 'persone', label: t('Persone') }]} /></div>
+      <div className="px-4"><Segmented<Tab> value={tab} onChange={setTab} options={[{ value: 'spese', label: t('Spese') }, { value: 'saldi', label: t('Saldi') }, { value: 'impostazioni', label: t('Impostazioni') }]} /></div>
 
       <div className="flex-1 space-y-3 px-4 pb-32 pt-3">
         {state.status === 'auth' && (
@@ -60,10 +60,10 @@ export function GroupScreen({ id, onBack }: { id: string; onBack: () => void }) 
 
         {db && tab === 'spese' && <Expenses db={db} me={me} onOpen={(tx) => setForm({ tx })} />}
         {db && tab === 'saldi' && <Balances db={db} me={me} closed={closed} commit={commit} />}
-        {db && tab === 'persone' && <People id={id} db={db} me={me} owner={state.canShare} commit={commit} onGone={onBack} />}
+        {db && tab === 'impostazioni' && <Settings id={id} db={db} me={me} owner={state.canShare} commit={commit} onGone={onBack} />}
       </div>
 
-      {db && me && tab !== 'persone' && !closed && (
+      {db && me && tab !== 'impostazioni' && !closed && (
         <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-lg px-4 pb-6">
           <button className="btn-primary w-full !py-3.5" data-testid="gx-add" onClick={() => setForm({})}><Plus size={20} />{t('Aggiungi spesa')}</button>
         </div>
@@ -181,7 +181,7 @@ function SettleSheet({ db, from, to, amount, by, commit, onClose }: { db: Db; fr
   )
 }
 
-function People({ id, db, me, owner, commit, onGone }: { id: string; db: Db; me: Member | null; owner: boolean; commit: (fn: (d: Db) => Db) => void; onGone: () => void }) {
+function Settings({ id, db, me, owner, commit, onGone }: { id: string; db: Db; me: Member | null; owner: boolean; commit: (fn: (d: Db) => Db) => void; onGone: () => void }) {
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null)
@@ -228,12 +228,15 @@ function People({ id, db, me, owner, commit, onGone }: { id: string; db: Db; me:
     markLeft(id); forgetGroupSync(id); removeGroup(id); onGone()
   }
 
+  const [open, setOpen] = useState({ people: true, invite: false, group: false })
+  const flip = (k: keyof typeof open) => setOpen((o) => ({ ...o, [k]: !o[k] }))
+  const people = db.members.filter((m) => m.active)
+
   return (
     <>
-      <div className="card p-4">
-        <h2 className="mb-2 text-sm font-bold">{t('Persone del gruppo')}</h2>
+      <Accordion title={t('Persone')} icon={<Users size={20} />} open={open.people} onToggle={() => flip('people')} summary={people.length === 1 ? t('1 persona') : t('{n} persone', { n: people.length })}>
         <ul className="divide-y divide-line/60" data-testid="gx-people">
-          {db.members.filter((m) => m.active).map((m) => (
+          {people.map((m) => (
             <li key={m.id} className="flex items-center gap-3 py-2" data-testid="gx-person">
               <MemberAvatar name={m.name} color={m.color} size={32} />
               <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{m.name}{me?.id === m.id ? ' ' + t('(tu)') : ''}</span><span className="block truncate text-xs text-muted">{m.email}{!m.joinedAt ? ' · ' + t('invitato') : m.guest ? ' · ' + t('ospite') : ''}</span></span>
@@ -241,37 +244,46 @@ function People({ id, db, me, owner, commit, onGone }: { id: string; db: Db; me:
             </li>
           ))}
         </ul>
-      </div>
+      </Accordion>
+
       {owner && !closed && (
-        <div className="card space-y-3 p-4">
-          <h2 className="flex items-center gap-2 text-sm font-bold"><UserPlus size={16} className="text-brand" />{t('Invita con il loro account Google')}</h2>
-          <p className="text-xs text-muted">{t('Gli ospiti non hanno bisogno di una famiglia: entrano con il loro account Google e vedono solo questo gruppo.')}</p>
-          <input className="input" type="email" inputMode="email" autoCapitalize="none" placeholder={t('email@gmail.com')} data-testid="gx-invite-email" value={email} onChange={(e) => { setEmail(e.target.value); setMsg(null) }} />
-          <button className="btn-primary w-full" disabled={busy || !email.trim()} data-testid="gx-invite" onClick={() => void invite()}>{busy ? <Loader2 size={18} className="animate-spin" /> : <UserPlus size={18} />}{t('Invita')}</button>
-          <div className="rounded-xl bg-bg p-3 text-xs text-muted">
-            <p className="mb-1 font-semibold text-ink">{t('Oppure manda il link o il codice')}</p>
-            <p className="break-all font-mono" data-testid="gx-code">{id}</p>
-            <button className="btn-soft mt-2 !px-3 !py-1.5 !text-xs" onClick={() => void copy()}>{copied ? <Check size={14} /> : <Copy size={14} />}{copied ? t('Copiato') : t('Copia il link')}</button>
+        <Accordion title={t('Invita')} icon={<UserPlus size={20} />} open={open.invite} onToggle={() => flip('invite')} summary={t('Con la loro email Google, un link o un codice')}>
+          <div className="space-y-3">
+            <p className="text-xs text-muted">{t('Gli ospiti non hanno bisogno di una famiglia: entrano con il loro account Google e vedono solo questo gruppo.')}</p>
+            <input className="input" type="email" inputMode="email" autoCapitalize="none" placeholder={t('email@gmail.com')} data-testid="gx-invite-email" value={email} onChange={(e) => { setEmail(e.target.value); setMsg(null) }} />
+            <button className="btn-primary w-full" disabled={busy || !email.trim()} data-testid="gx-invite" onClick={() => void invite()}>{busy ? <Loader2 size={18} className="animate-spin" /> : <UserPlus size={18} />}{t('Invita')}</button>
+            <div className="rounded-xl bg-bg p-3 text-xs text-muted">
+              <p className="mb-1 font-semibold text-ink">{t('Oppure manda il link o il codice')}</p>
+              <p className="break-all font-mono" data-testid="gx-code">{id}</p>
+              <button className="btn-soft mt-2 !px-3 !py-1.5 !text-xs" onClick={() => void copy()}>{copied ? <Check size={14} /> : <Copy size={14} />}{copied ? t('Copiato') : t('Copia il link')}</button>
+            </div>
           </div>
-        </div>
+        </Accordion>
       )}
+
+      <Accordion title={t('Gruppo')} icon={<Settings2 size={20} />} open={open.group} onToggle={() => flip('group')} summary={owner ? t('Nome e date, chiusura, archivio, eliminazione') : t('Archivio e uscita')}>
+        <div className="space-y-2">
+          {owner ? (
+            <>
+              <button className="btn-soft w-full" data-testid="gx-edit" onClick={() => setEditing(true)}><Pencil size={16} />{t('Modifica nome e date')}</button>
+              <button className="btn-soft w-full" data-testid="gx-close" onClick={toggleClosed}>{closed ? t('Riapri il gruppo') : t('Chiudi il gruppo')}</button>
+              <p className="text-xs text-muted">{t('Chiuso, il gruppo resta leggibile ma non si aggiungono più spese: utile a fine viaggio, dopo aver saldato i conti.')}</p>
+            </>
+          ) : null}
+          <button className="btn-soft w-full" data-testid="gx-archive" onClick={archive}><Archive size={16} />{archived ? t('Togli dall\'archivio') : t('Archivia il gruppo')}</button>
+          <p className="text-xs text-muted">{archived ? t('Torna tra i gruppi di questo dispositivo.') : t('Lo sposta tra i gruppi archiviati (i gruppi vecchi) di questo dispositivo: non cambia nulla per gli altri e puoi riaprirlo quando vuoi.')}</p>
+          {owner ? (
+            <>
+              <button className="btn-danger w-full" data-testid="gx-delete" disabled={!deletable} onClick={() => void deleteGroup()}><Trash2 size={16} />{t('Elimina il gruppo')}</button>
+              {!deletable && <p className="text-xs text-muted" data-testid="gx-delete-why">{t('Si può eliminare solo un gruppo senza transazioni. Questo ha delle spese o dei pagamenti: puoi chiuderlo.')}</p>}
+            </>
+          ) : (
+            <button className="btn-soft w-full" data-testid="gx-leave" onClick={() => void leave()}><LogOut size={16} />{t('Esci dal gruppo')}</button>
+          )}
+        </div>
+      </Accordion>
       {msg && <p className={`text-sm ${msg.bad ? 'font-medium text-exp' : 'text-muted'}`} data-testid="gx-msg">{msg.text}</p>}
       {editing && <EditGroupSheet db={db} commit={commit} onClose={() => setEditing(false)} />}
-      <div className="card space-y-2 p-4">
-        <button className="btn-soft w-full" data-testid="gx-archive" onClick={archive}><Archive size={16} />{archived ? t('Togli dall\'archivio') : t('Archivia il gruppo')}</button>
-        <p className="text-xs text-muted">{archived ? t('Torna tra i gruppi di questo dispositivo.') : t('Lo sposta tra i gruppi archiviati (i gruppi vecchi) di questo dispositivo: non cambia nulla per gli altri e puoi riaprirlo quando vuoi.')}</p>
-        {owner ? (
-          <>
-            <button className="btn-soft w-full" data-testid="gx-edit" onClick={() => setEditing(true)}><Pencil size={16} />{t('Modifica nome e date')}</button>
-            <button className="btn-soft w-full" data-testid="gx-close" onClick={toggleClosed}>{closed ? t('Riapri il gruppo') : t('Chiudi il gruppo')}</button>
-            <p className="text-xs text-muted">{t('Chiuso, il gruppo resta leggibile ma non si aggiungono più spese: utile a fine viaggio, dopo aver saldato i conti.')}</p>
-            <button className="btn-danger w-full" data-testid="gx-delete" disabled={!deletable} onClick={() => void deleteGroup()}><Trash2 size={16} />{t('Elimina il gruppo')}</button>
-            {!deletable && <p className="text-xs text-muted" data-testid="gx-delete-why">{t('Si può eliminare solo un gruppo senza transazioni. Questo ha delle spese o dei pagamenti: puoi chiuderlo.')}</p>}
-          </>
-        ) : (
-          <button className="btn-soft w-full" data-testid="gx-leave" onClick={() => void leave()}><LogOut size={16} />{t('Esci dal gruppo')}</button>
-        )}
-      </div>
     </>
   )
 }
@@ -295,7 +307,7 @@ function EditGroupSheet({ db, commit, onClose }: { db: Db; commit: (fn: (d: Db) 
   return (
     <Sheet open onClose={onClose} title={t('Modifica il gruppo')} footer={<button className="btn-primary w-full" data-testid="gx-edit-save" onClick={save}>{t('Salva')}</button>}>
       <Field label={t('Nome del gruppo')}><input className="input" data-testid="gx-edit-name" value={name} onChange={(e) => { setName(e.target.value); setError('') }} /></Field>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 [&>div]:min-w-0">
         <Field label={t('Dal')}><input type="date" className="input" data-testid="gx-edit-start" value={start} onChange={(e) => { setStart(e.target.value); setError('') }} /></Field>
         <Field label={t('Al')}><input type="date" className="input" data-testid="gx-edit-end" value={end} min={start || undefined} onChange={(e) => { setEnd(e.target.value); setError('') }} /></Field>
       </div>
