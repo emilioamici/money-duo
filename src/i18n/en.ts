@@ -53,6 +53,8 @@ export const EN: Record<string, string> = {
   "Da quale conto": "From which account",
   "Importo da trasferire": "Amount to transfer",
   "Nessuno": "None",
+  "Privacy e contatti": "Privacy and contact",
+  "Dove stanno i tuoi dati e come scriverci": "Where your data lives and how to reach us",
   "Troppi tentativi: riprova tra {s} secondi.": "Too many attempts: try again in {s} seconds.",
   "Codice errato.": "Wrong code.",
   "Oppure inserisci il codice di sblocco a 6 cifre": "Or enter your 6-digit unlock code",

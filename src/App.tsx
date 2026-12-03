@@ -51,7 +51,7 @@ function Shell() {
         <button className="btn-soft" onClick={() => setFavOpen(true)}><Star size={18} />{t('Preferiti')}</button>
       </aside>
 
-      <main className="min-w-0 flex-1 pb-32 md:pb-10">
+      <main className="min-w-0 flex-1 pb-40 md:pb-10">
         <AnimatePresence mode="wait" initial={false}>
           <m.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
             {tab === 'home' && <HomePage onOpenSync={goSync} />}
@@ -63,7 +63,7 @@ function Shell() {
       </main>
 
       {fabOpen && <div className="fixed inset-0 z-20 animate-fade bg-ink/30 md:hidden" onClick={() => setFabOpen(false)} />}
-      <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-5 z-30 flex flex-col items-end gap-3 md:hidden">
+      <div className="fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] right-5 z-30 flex flex-col items-end gap-3 md:hidden">
         {fabOpen && (
           <>
             <button onClick={() => { setFabOpen(false); setFavOpen(true) }} className="flex animate-sheet items-center gap-2 glass rounded-xl py-3 pl-4 pr-5 text-sm font-semibold">
@@ -83,13 +83,15 @@ function Shell() {
         </m.button>
       </div>
 
-      <nav className="glass fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 !border-x-0 !border-b-0 px-2 pt-1.5 md:hidden" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 0.375rem)' }}>
+      {/* pillola di vetro flottante, solo icone (i nomi restano per i lettori di schermo); la voce attiva ha una «goccia» più chiara */}
+      <nav className="glass-bar fixed inset-x-4 bottom-4 z-40 grid grid-cols-4 gap-1 rounded-full p-1.5 md:hidden" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
         {TABS.map((tb) => (
-          <button key={tb.id} onClick={() => setTab(tb.id)} aria-current={tab === tb.id ? 'page' : undefined}
-            className="relative flex flex-col items-center gap-0.5 rounded-xl py-2 text-[10px] font-semibold transition active:scale-90">
-            {/* la «goccia» di vetro è un solo elemento che passa da una scheda all'altra: Framer Motion la anima con una molla */}
-            {tab === tb.id && <m.span layoutId="nav-drop" className="glass-active absolute inset-0 rounded-xl" transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.9 }} />}
-            <span className={`relative flex flex-col items-center gap-0.5 transition ${tab === tb.id ? 'text-brand' : 'text-muted'}`}><tb.icon size={22} strokeWidth={tab === tb.id ? 2.6 : 2.1} />{t(tb.label)}</span>
+          <button key={tb.id} onClick={() => setTab(tb.id)} aria-current={tab === tb.id ? 'page' : undefined} aria-label={t(tb.label)} title={t(tb.label)}
+            className="relative flex h-12 items-center justify-center rounded-full transition active:scale-90">
+            {/* la «goccia» è un solo elemento che passa da una scheda all'altra: Framer Motion la anima con una molla */}
+            {tab === tb.id && <m.span layoutId="nav-drop" className="glass-active absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.9 }} />}
+            <span className={`relative transition ${tab === tb.id ? 'text-brand' : 'text-muted'}`}><tb.icon size={24} strokeWidth={tab === tb.id ? 2.6 : 2} /></span>
+            <span className="sr-only">{t(tb.label)}</span>
           </button>
         ))}
       </nav>

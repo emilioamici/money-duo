@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.0.53', date: '2026-12-03',
+    it: [
+      'In Impostazioni c\'è la nuova voce «Privacy e contatti», che apre l\'informativa: dove stanno i tuoi dati, che l\'esportazione si crea sul dispositivo e come contattarmi (LinkedIn, Instagram o una segnalazione su GitHub).',
+      'La barra in basso torna a essere una pillola flottante di vetro, solo con le icone e una «goccia» più chiara sulla voce attiva.',
+    ],
+    en: [
+      'Settings has a new «Privacy and contact» entry that opens the privacy notice: where your data lives, that the export is created on your device and how to reach me (LinkedIn, Instagram or a GitHub issue).',
+      'The bottom bar is a floating glass pill again, with icons only and a lighter «drop» on the active item.',
+    ],
+  },
+  {
     version: '1.0.52', date: '2026-12-02',
     it: [
       'Nelle carte di credito, il conto da cui pareggiare si sceglie ora da un menu a tendina e ne basta uno solo (prima era un elenco di pulsanti con più scelte).',

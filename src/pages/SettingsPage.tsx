@@ -113,6 +113,10 @@ export function SettingsPage({ syncRef, openSync = 0 }: { syncRef: React.RefObje
 
         <WhatsNewRow />
 
+        <a className="card flex w-full items-center gap-3 p-4 text-left" href="./privacy.html" target="_blank" rel="noopener" data-testid="privacy-link">
+          <ShieldCheck className="text-brand" /><span className="flex-1"><span className="block font-bold">{t('Privacy e contatti')}</span><span className="text-xs text-muted">{t('Dove stanno i tuoi dati e come scriverci')}</span></span><ChevronRight className="text-muted" />
+        </a>
+
         <Accordion title={t('Backup e dati')} icon={<Database size={20} />} open={!!open.data} onToggle={() => flip('data')}
           summary={t('{a} conti · {b} transazioni', { a: db.accounts.length, b: db.transactions.length })}>
           <div className="grid grid-cols-2 gap-2">

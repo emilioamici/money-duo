@@ -116,8 +116,11 @@ button { @apply select-none; }
   .chip { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium text-ink transition active:scale-95; }
   /* Barre, finestre e avvisi: stessa superficie piena delle schede, con il filo sottile (nome «glass» mantenuto per le classi esistenti) */
   .glass, .glass-strong { background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); }
+  /* barra di navigazione: pillola flottante di vetro (traslucida, sfocata, con luce sul bordo alto) */
+  .glass-bar { background: rgb(var(--glass)); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+    border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), 0 10px 30px -10px rgb(var(--glass-shade)); }
   /* voce attiva della barra di navigazione */
-  .glass-active { background: rgb(var(--brand) / 0.12); }
+  .glass-active { background: rgb(var(--brand) / 0.16); box-shadow: inset 0 1px 0 rgb(var(--glass-edge-soft)); }
   .chip-on { @apply border-brand bg-brand text-onbrand; }
 }
 
@@ -126,3 +129,6 @@ button { @apply select-none; }
 .pt-safe { padding-top: calc(max(env(safe-area-inset-top), 0px) + 1rem); }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+/* Senza sfocatura o con «Riduci trasparenza» attivo sul dispositivo: barra piena, stessa forma */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass-bar { background: rgb(var(--surface)); } }
+@media (prefers-reduced-transparency: reduce) { .glass-bar { background: rgb(var(--surface)); -webkit-backdrop-filter: none; backdrop-filter: none; } }
