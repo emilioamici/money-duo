@@ -42,6 +42,20 @@ describe('gruppi: creazione e persone', () => {
     expect(newcomer.members[3]).toMatchObject({ name: 'Marta', guest: true })
     expect(newcomer.accounts).toHaveLength(4)
   })
+  it('il nome di ogni persona è il nome completo del suo account Google', () => {
+    // il creatore era stato aggiunto con la parte prima della @ dell'email: alla prima sincronizzazione prende il nome Google
+    const db = createGroupDb('Madrid', { name: 'emilio.amici95', email: 'emilio.amici95@gmail.com' })
+    const fixed = ensureMe(db, { name: 'Emilio Amici', email: 'emilio.amici95@gmail.com' }, false)
+    expect(fixed.members[0].name).toBe('Emilio Amici')
+    // un nome scelto a mano non si sovrascrive
+    const manual = { ...db, members: [{ ...db.members[0], name: 'Emi' }] }
+    expect(ensureMe(manual, { name: 'Emilio Amici', email: 'emilio.amici95@gmail.com' }, false)).toBe(manual)
+    // un invitato prende il nome Google quando entra
+    let g = addPerson(db, 'marta.rossi', 'marta.rossi@gmail.com', { guest: true })
+    g = ensureMe(g, { name: 'Marta Rossi', email: 'marta.rossi@gmail.com' }, true)
+    expect(g.members.find((m) => m.email === 'marta.rossi@gmail.com')).toMatchObject({ name: 'Marta Rossi' })
+    expect(g.members.find((m) => m.email === 'marta.rossi@gmail.com')?.joinedAt).toBeTruthy()
+  })
   it('il nome del file è riconoscibile', () => {
     expect(groupFileName('Viaggio in Grecia 2026!')).toBe('moneyduo-gruppo-viaggio-in-grecia-2026.json')
     expect(groupFileName('')).toBe('moneyduo-gruppo-gruppo.json')

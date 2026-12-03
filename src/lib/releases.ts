@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '2.1.0', date: '2026-12-04',
+    it: [
+      'Gruppi: il nome di ogni persona è il nome completo del suo account Google (per esempio «Emilio Amici», non più «emilio.amici95»). Chi ha già un gruppo lo vede corretto alla prossima sincronizzazione; un nome scelto a mano non viene cambiato.',
+    ],
+    en: [
+      'Groups: each person\'s name is the full name of their Google account (for example «Emilio Amici», no longer «emilio.amici95»). If you already have a group, it is corrected at the next sync; a name chosen by hand is not changed.',
+    ],
+  },
+  {
     version: '2.0.0', date: '2026-12-04',
     it: [
       'Money Duo 2.0: i Gruppi. Dal pulsante «Gruppi» (sotto le persone, nella pagina Transazioni) crei un gruppo temporaneo, per esempio per un viaggio o un evento, e dividi le spese con altre persone come in Splitwise.',

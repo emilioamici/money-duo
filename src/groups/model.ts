@@ -69,16 +69,21 @@ export function addPerson(db: Db, name: string, email: string | null, opts: { gu
   return ensureAccounts({ ...db, members: [...db.members, m], meta: { ...db.meta, updatedAt: now } })
 }
 
+const localPart = (email: string | null | undefined): string => lower((email ?? '').split('@')[0])
+
 /**
  * Chi apre il gruppo con il proprio account Google: se è già tra le persone si segna che è entrato, altrimenti si aggiunge
- * (arrivato dal link o dal codice). Ritorna il gruppo aggiornato.
+ * (arrivato dal link o dal codice). Il nome di ogni persona è il nome completo del suo account Google: chi era solo invitato, o aveva come nome
+ * la parte prima della @ dell'email, lo prende da lì. Ritorna il gruppo aggiornato.
  */
 export function ensureMe(db: Db, me: { name: string; email: string }, guest: boolean): Db {
   const found = memberByEmail(db, me.email)
   const now = nowIso()
-  // chi era solo invitato: entrando prende il nome del suo account Google (prima c'era la parte prima della @ dell'email)
-  if (found) return found.joinedAt ? db : { ...db, members: db.members.map((m) => (m.id === found.id ? { ...m, name: me.name.trim() || m.name, joinedAt: now, updatedAt: now } : m)) }
-  return addPerson(db, me.name, me.email, { guest, joined: true })
+  if (!found) return addPerson(db, me.name, me.email, { guest, joined: true })
+  const full = me.name.trim()
+  const rename = !!full && full !== found.name && (!found.joinedAt || lower(found.name) === localPart(found.email))
+  if (found.joinedAt && !rename) return db
+  return { ...db, members: db.members.map((m) => (m.id === found.id ? { ...m, ...(rename ? { name: full } : {}), joinedAt: m.joinedAt ?? now, updatedAt: now } : m)) }
 }
 
 /** Toglie una persona dal gruppo: resta nello storico delle spese ma non è più selezionabile. */

@@ -32,6 +32,15 @@ interface Saved { db: Db; version: string | null; dirty: boolean }
 
 const SYNC_EVERY_MS = 60_000
 
+let nameCache: { email: string; name: string } | null = null
+/** Il nome completo dell'account Google in uso (con l'accesso persistente l'app conosce solo l'email: il nome si chiede a Google una volta). */
+export async function googleName(token: string): Promise<string | null> {
+  const s = engine.getSnapshot()
+  if (s.name) return s.name
+  if (nameCache && nameCache.email === s.email) return nameCache.name
+  try { const me = await drive.about(token); nameCache = { email: me.email, name: me.name }; return me.name } catch { return null }
+}
+
 function loadSaved(id: string): Saved | null {
   try {
     const raw = localStorage.getItem(LOCAL + id)
@@ -64,10 +73,10 @@ export class GroupSync {
   getSnapshot = (): GroupState => this.state
   private set(patch: Partial<GroupState>): void { this.state = { ...this.state, ...patch }; this.listeners.forEach((l) => l()) }
 
-  /** Chi sono io: l'account Google con cui sono entrato e se uso solo i gruppi (nessuna famiglia collegata). */
-  private identity = (): { email: string; name: string; guest: boolean } | null => {
+  /** Chi sono io: l'account Google con cui sono entrato (con il suo nome completo) e se uso solo i gruppi (nessuna famiglia collegata). */
+  private identity = async (token: string): Promise<{ email: string; name: string; guest: boolean } | null> => {
     const s = engine.getSnapshot()
-    return s.email ? { email: s.email, name: s.name ?? s.email.split('@')[0], guest: !s.fileId } : null
+    return s.email ? { email: s.email, name: (await googleName(token)) ?? s.email.split('@')[0], guest: !s.fileId } : null
   }
 
   private save(): void {
@@ -132,7 +141,7 @@ export class GroupSync {
       }
 
       // chi apre il gruppo con il suo account: se manca tra le persone si aggiunge, se era solo invitato si segna come entrato
-      const me = this.identity()
+      const me = await this.identity(token)
       if (me && this.state.db) {
         const withMe = ensureMe(this.state.db, me, me.guest)
         if (withMe !== this.state.db) { this.set({ db: withMe }); needPush = true }
@@ -196,7 +205,7 @@ export async function createGroup(name: string): Promise<string> {
   const token = engine.currentToken()
   const s = engine.getSnapshot()
   if (!token || !s.email) throw new Error(t('Accedi con Google per creare un gruppo.'))
-  const db = createGroupDb(name, { name: s.name ?? s.email.split('@')[0], email: s.email }, !s.fileId)
+  const db = createGroupDb(name, { name: (await googleName(token)) ?? s.email.split('@')[0], email: s.email }, !s.fileId)
   const f = await drive.createFile(token, JSON.stringify(db), groupFileName(name), null, 'group')
   addGroup({ id: f.id, name: db.family.name, owner: true })
   try { localStorage.setItem(LOCAL + f.id, JSON.stringify({ db, version: f.version, dirty: false })) } catch { /* noop */ }
