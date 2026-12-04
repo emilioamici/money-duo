@@ -1,7 +1,8 @@
-import type { Account, Db, Member, SplitMode, Transaction } from '../types'
+import type { Account, Db, GroupLogEntry, Member, SplitMode, Transaction } from '../types'
 import { createDefaultDb, MEMBER_COLORS } from '../lib/defaults'
 import { expenseShares, familyBalances, simplifyDebts, txPayments, type Debt } from '../lib/calc'
 import { nowIso, uid } from '../lib/ids'
+import { LOG_MAX } from '../lib/merge'
 import { t } from '../i18n'
 
 /**
@@ -105,15 +106,19 @@ export interface ExpenseInput {
   by: string | null
   /** collegamento alla spesa sul conto di una persona con la famiglia (vedi `Transaction.group`) */
   id?: string
+  /** una delle categorie fisse (`GROUP_CATEGORIES`), facoltativa */
+  categoryId?: string | null
+  /** foto dello scontrino (data URL), facoltativa */
+  receipt?: string | null
 }
 
 export function buildExpense(i: ExpenseInput): Transaction {
   const now = nowIso()
   const single = i.payers.length === 1
   return {
-    id: i.id ?? uid(), type: 'expense', amount: i.amount, date: i.date, accountId: accountIdOf(i.payers[0].member), toAccountId: null, categoryId: null,
+    id: i.id ?? uid(), type: 'expense', amount: i.amount, date: i.date, accountId: accountIdOf(i.payers[0].member), toAccountId: null, categoryId: i.categoryId ?? null,
     title: i.title.trim(), note: '', paidBy: single ? i.payers[0].member : null, participants: i.participants, splitMode: i.splitMode, splitValues: i.splitValues,
-    payments: single ? null : i.payers.map((p) => ({ member: p.member, accountId: accountIdOf(p.member), amount: p.amount })), tags: [], by: i.by, createdAt: now, updatedAt: now,
+    payments: single ? null : i.payers.map((p) => ({ member: p.member, accountId: accountIdOf(p.member), amount: p.amount })), tags: [], ...(i.receipt ? { receipt: i.receipt } : {}), by: i.by, createdAt: now, updatedAt: now,
   }
 }
 
@@ -177,3 +182,59 @@ export function dateRangeLabel(start?: string, end?: string, loc = 'it-IT'): str
   if (end) return t('fino al {d}', { d: one(end, full) })
   return ''
 }
+
+/**
+ * Aggiunge alla cronologia del gruppo ciò che è cambiato tra `prev` e `next` nelle spese e nei pagamenti
+ * (nuova, modificata, eliminata). Conserva solo le ultime `LOG_MAX` voci.
+ */
+export function withLog(prev: Db, next: Db, by: string | null, at = nowIso()): Db {
+  if (!next.group || prev.transactions === next.transactions) return next
+  const before = new Map(prev.transactions.map((x) => [x.id, x]))
+  const after = new Map(next.transactions.map((x) => [x.id, x]))
+  const entries: GroupLogEntry[] = []
+  const entry = (kind: GroupLogEntry['kind'], x: Transaction) => entries.push({ id: uid(), at, by, kind: x.type === 'transfer' && kind !== 'delete' ? 'pay' : kind, title: x.type === 'transfer' ? '' : x.title, amount: x.amount })
+  for (const x of next.transactions) { const o = before.get(x.id); if (!o) entry('add', x); else if (o.updatedAt !== x.updatedAt) entry('edit', x) }
+  for (const o of prev.transactions) if (!after.has(o.id)) entry('delete', o)
+  if (!entries.length) return next
+  return { ...next, group: { ...next.group, log: [...(next.group.log ?? []), ...entries].slice(-LOG_MAX) } }
+}
+export interface GroupStats {
+  total: number
+  count: number
+  /** spesa media per persona (totale diviso le persone che hanno una quota o hanno pagato) */
+  perPerson: number
+  people: number
+  topPayer: { member: string; amount: number } | null
+  biggest: Transaction | null
+  /** giorno (AAAA-MM-GG) -> centesimi */
+  byDay: Array<{ day: string; amount: number }>
+  /** categoria (id o '') -> centesimi, dal più alto */
+  byCategory: Array<{ id: string; amount: number }>
+}
+
+/** Numeri del riepilogo del gruppo: solo le spese (i pagamenti tra persone non contano come spesa). */
+export function statsOf(db: Db): GroupStats {
+  const expenses = db.transactions.filter((x) => x.type === 'expense')
+  const totals = totalsOf(db).filter((x) => x.paid || x.share)
+  const total = expenses.reduce((s, x) => s + x.amount, 0)
+  const top = [...totals].sort((a, b) => b.paid - a.paid)[0]
+  const days = new Map<string, number>(), cats = new Map<string, number>()
+  for (const x of expenses) {
+    const d = x.date.slice(0, 10); days.set(d, (days.get(d) ?? 0) + x.amount)
+    const c = x.categoryId ?? ''; cats.set(c, (cats.get(c) ?? 0) + x.amount)
+  }
+  return {
+    total, count: expenses.length, people: totals.length, perPerson: totals.length ? Math.round(total / totals.length) : 0,
+    topPayer: top && top.paid > 0 ? { member: top.member, amount: top.paid } : null,
+    biggest: [...expenses].sort((a, b) => b.amount - a.amount)[0] ?? null,
+    byDay: [...days.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([day, amount]) => ({ day, amount })),
+    byCategory: [...cats.entries()].map(([id, amount]) => ({ id, amount })).sort((a, b) => b.amount - a.amount),
+  }
+}
+
+/** La mia posizione nel gruppo (centesimi, positivo = mi devono): per mostrarla nell'elenco dei gruppi. */
+export function netOf(db: Db, memberId: string | null | undefined): number | undefined {
+  return memberId ? totalsOf(db).find((x) => x.member === memberId)?.net : undefined
+}
+/** Ultima attività: la spesa o la modifica più recente. */
+export const lastActivity = (db: Db): string => db.transactions.reduce((m, x) => (x.updatedAt > m ? x.updatedAt : m), db.meta.createdAt)

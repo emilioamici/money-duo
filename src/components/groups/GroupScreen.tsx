@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Archive, ArrowLeft, Check, Cloud, Pencil, Settings as GearIcon, Settings2, Users, CloudAlert, CloudOff, Copy, Loader2, LogOut, Plus, Trash2, UserPlus } from 'lucide-react'
+import { Archive, ArrowLeft, BarChart3, Camera, Check, Cloud, History, MessageCircle, Pencil, Wallet, Settings as GearIcon, Settings2, Users, CloudAlert, CloudOff, Copy, Loader2, LogOut, Plus, Trash2, UserPlus } from 'lucide-react'
 import type { Db, Member, Transaction } from '../../types'
 import { dayKey, dayParts, formatMoney, parseAmount, centsToInput } from '../../lib/format'
 import { engine } from '../../sync/engine'
@@ -9,8 +9,13 @@ import { inviteLink } from '../../sync/invite'
 import { forgetGroupSync, useGroup, type GroupStatus } from '../../groups/sync'
 import { shrinkToGroupIcon } from '../../lib/groupIcon'
 import { getGroups, markLeft, removeGroup, updateGroup } from '../../groups/registry'
-import { addPerson, buildSettlement, canDeleteGroup, dateRangeLabel, debtsOf, isClosed, memberByEmail, removePerson, totalSpent, totalsOf } from '../../groups/model'
+import { addPerson, buildSettlement, withLog, canDeleteGroup, dateRangeLabel, debtsOf, isClosed, memberByEmail, removePerson, totalSpent, totalsOf } from '../../groups/model'
 import { GroupExpenseForm } from './GroupExpenseForm'
+import { GroupHistory } from './GroupHistory'
+import { GroupSummary } from './GroupSummary'
+import { groupCategory } from '../../groups/categories'
+import { parsePaypalHandle, paypalUrl } from '../../lib/paypal'
+import { nowIso, uid } from '../../lib/ids'
 import { Accordion, Field, GroupAvatar, MemberAvatar, Segmented, Sheet, Toggle } from '../ui'
 import { ask } from '../dialogs'
 import { locale, t } from '../../i18n'
@@ -29,7 +34,9 @@ const STATUS: Record<GroupStatus, { icon: ReactNode; label: string; cls: string 
 
 /** Un gruppo: spese, saldi tra le persone e persone. */
 export function GroupScreen({ id, onBack, embedded = false }: { id: string; onBack: () => void; /** dentro l'app con la barra delle schede in basso: il pulsante «Aggiungi spesa» sta sopra la barra */ embedded?: boolean }) {
-  const { state, commit, syncNow, me } = useGroup(id)
+  const { state, commit: rawCommit, syncNow, me } = useGroup(id)
+  // ogni modifica alle spese finisce anche nella cronologia del gruppo (chi, cosa, quando)
+  const commit = (fn: (d: Db) => Db) => rawCommit((d) => withLog(d, fn(d), me?.id ?? null))
   const [tab, setTab] = useState<Tab>('spese')
   const [form, setForm] = useState<{ tx?: Transaction } | null>(null)
   const db = state.db
@@ -81,7 +88,8 @@ export function GroupScreen({ id, onBack, embedded = false }: { id: string; onBa
         </div>
       )}
       {db && me && form && (
-        <GroupExpenseForm groupId={id} groupName={db.family.name} db={db} me={me} tx={form.tx} onClose={() => setForm(null)}
+        <GroupExpenseForm onComment={form.tx ? (text) => commit((d) => ({ ...d, group: { ...d.group, comments: [...(d.group?.comments ?? []), { id: uid(), tx: form.tx!.id, by: me.id, at: nowIso(), text }] } })) : undefined}
+          onDeleteComment={(cid) => commit((d) => ({ ...d, group: { ...d.group, comments: (d.group?.comments ?? []).filter((c) => c.id !== cid) }, deleted: { ...d.deleted, [cid]: nowIso() } }))} groupId={id} groupName={db.family.name} db={db} me={me} tx={form.tx} onClose={() => setForm(null)}
           onSave={(tx) => commit((d) => ({ ...d, transactions: d.transactions.some((x) => x.id === tx.id) ? d.transactions.map((x) => (x.id === tx.id ? tx : x)) : [...d.transactions, tx] }))}
           onDelete={form.tx ? () => commit((d) => ({ ...d, transactions: d.transactions.filter((x) => x.id !== form.tx!.id), deleted: { ...d.deleted, [form.tx!.id]: new Date().toISOString() } })) : undefined} />
       )}
@@ -113,11 +121,14 @@ function Expenses({ db, me, onOpen }: { db: Db; me: Member | null; onOpen: (tx: 
                 const from = settle ? db.accounts.find((a) => a.id === tx.accountId)?.members[0] : tx.paidBy
                 const to = settle ? db.accounts.find((a) => a.id === tx.toAccountId)?.members[0] : null
                 const mine = me && tx.type === 'expense' && tx.participants.includes(me.id)
+                const cat = groupCategory(tx.categoryId)
+                const ncom = (db.group?.comments ?? []).filter((c) => c.tx === tx.id).length
                 return (
                   <li key={tx.id}>
                     <button className="flex w-full items-center gap-3 px-4 py-2.5 text-left" data-testid="gx-row" onClick={() => onOpen(tx)}>
+                      {cat && <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand" data-testid="gx-row-cat" title={cat.label()}><cat.icon size={17} /></span>}
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px] font-semibold">{settle ? t('{a} ha pagato {b}', { a: nameIn(db, from), b: nameIn(db, to) }) : tx.title}</span>
+                        <span className="flex items-center gap-1.5 truncate text-[15px] font-semibold"><span className="truncate">{settle ? t('{a} ha pagato {b}', { a: nameIn(db, from), b: nameIn(db, to) }) : tx.title}</span>{tx.receipt && <Camera size={13} className="shrink-0 text-muted" aria-label={t('Con scontrino')} data-testid="gx-row-receipt" />}{ncom > 0 && <span className="flex shrink-0 items-center gap-0.5 text-[11px] font-normal text-muted" data-testid="gx-row-comments"><MessageCircle size={12} />{ncom}</span>}</span>
                         <span className="block truncate text-xs text-muted">{settle ? t('Pagamento tra persone') : tx.paidBy ? t('Pagata da {name} · divisa tra {n}', { name: nameIn(db, tx.paidBy), n: tx.participants.length }) : t('Pagata da più persone · divisa tra {n}', { n: tx.participants.length })}{mine ? '' : ''}</span>
                       </span>
                       <span className={`text-[15px] font-semibold tabular-nums ${settle ? 'text-trf' : 'text-exp'}`}>{formatMoney(tx.amount)}</span>
@@ -138,10 +149,11 @@ function Balances({ db, me, owner, closed, commit }: { db: Db; me: Member | null
   const totals = totalsOf(db).filter((x) => db.members.find((m) => m.id === x.member)?.active || x.paid || x.share)
   const mine = me ? totals.find((x) => x.member === me.id) : undefined
   const [settle, setSettle] = useState<{ from: string; to: string; amount: number } | null>(null)
+  const [summary, setSummary] = useState(false)
   return (
     <>
       <div className="card p-4" data-testid="gx-summary">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t('Totale speso dal gruppo')}</p>
+        <div className="flex items-start justify-between gap-2"><p className="text-xs font-semibold uppercase tracking-wide text-muted">{t('Totale speso dal gruppo')}</p><button className="btn-soft !px-2.5 !py-1 !text-xs" data-testid="gx-open-summary" onClick={() => setSummary(true)}><BarChart3 size={14} />{t('Riepilogo')}</button></div>
         <p className="text-3xl font-extrabold tabular-nums" data-testid="gx-total">{formatMoney(totalSpent(db))}</p>
         {mine && <p className={`mt-1 text-sm font-semibold ${mine.net > 0 ? 'text-inc' : mine.net < 0 ? 'text-exp' : 'text-muted'}`} data-testid="gx-mine">{mine.net > 0 ? t('Ti devono {amount} in totale', { amount: formatMoney(mine.net) }) : mine.net < 0 ? t('Devi {amount} in totale', { amount: formatMoney(-mine.net) }) : t('Sei in pari')}</p>}
       </div>
@@ -158,7 +170,7 @@ function Balances({ db, me, owner, closed, commit }: { db: Db; me: Member | null
             {debts.map((d) => (
               <li key={d.debtor + d.creditor} className="flex items-center justify-between gap-2 rounded-xl bg-bg px-3 py-2 text-sm" data-testid="gx-debt">
                 <span>{t('{a} deve a {b}', { a: nameIn(db, d.debtor), b: nameIn(db, d.creditor) })}</span>
-                <span className="flex items-center gap-2"><b className="tabular-nums">{formatMoney(d.amount)}</b>{!closed && <button className="btn-soft !px-2.5 !py-1 !text-xs" data-testid="gx-settle" onClick={() => setSettle({ from: d.debtor, to: d.creditor, amount: d.amount })}>{t('Segna pagato')}</button>}</span>
+                <span className="flex items-center gap-2"><b className="tabular-nums">{formatMoney(d.amount)}</b>{!closed && <button className="btn-soft !px-2.5 !py-1 !text-xs" data-testid="gx-settle" onClick={() => setSettle({ from: d.debtor, to: d.creditor, amount: d.amount })}>{me?.id === d.debtor ? t('Paga') : t('Segna pagato')}</button>}</span>
               </li>
             ))}
           </ul>
@@ -176,6 +188,7 @@ function Balances({ db, me, owner, closed, commit }: { db: Db; me: Member | null
           ))}
         </ul>
       </div>
+      {summary && <GroupSummary db={db} onClose={() => setSummary(false)} />}
       {settle && <SettleSheet db={db} from={settle.from} to={settle.to} amount={settle.amount} by={me?.id ?? null} commit={commit} onClose={() => setSettle(null)} />}
     </>
   )
@@ -184,6 +197,8 @@ function Balances({ db, me, owner, closed, commit }: { db: Db; me: Member | null
 function SettleSheet({ db, from, to, amount, by, commit, onClose }: { db: Db; from: string; to: string; amount: number; by: string | null; commit: (fn: (d: Db) => Db) => void; onClose: () => void }) {
   const [value, setValue] = useState(centsToInput(amount))
   const [error, setError] = useState('')
+  const handle = db.members.find((m) => m.id === to)?.paypal
+  const cents = parseAmount(value)
   const save = () => {
     const c = parseAmount(value)
     if (!c || c <= 0) return setError(t('Inserisci un importo maggiore di zero.'))
@@ -193,6 +208,10 @@ function SettleSheet({ db, from, to, amount, by, commit, onClose }: { db: Db; fr
   return (
     <Sheet open onClose={onClose} title={t('Segna pagato')} footer={<button className="btn-primary w-full" data-testid="gx-settle-save" onClick={save}>{t('Conferma')}</button>}>
       <p className="mb-3 text-sm">{t('{a} ha pagato {b}:', { a: nameIn(db, from), b: nameIn(db, to) })}</p>
+      {handle && by === from && cents && cents > 0 && (
+        <a className="btn-soft mb-3 flex w-full" data-testid="gx-paypal" href={paypalUrl(handle, cents)} target="_blank" rel="noopener noreferrer"><Wallet size={16} />{t('Paga {name} con PayPal', { name: nameIn(db, to) })}</a>
+      )}
+      {handle && by === from && <p className="mb-3 text-xs text-muted">{t('Dopo aver pagato torna qui e tocca «Conferma» per segnare il pagamento.')}</p>}
       <Field label={t('Importo')} hint={t('Puoi segnare solo una parte: il resto resta da saldare.')}><input className="input" inputMode="decimal" data-testid="gx-settle-amount" value={value} onChange={(e) => { setValue(e.target.value); setError('') }} /></Field>
       {error && <p className="text-sm font-medium text-exp">{error}</p>}
     </Sheet>
@@ -246,7 +265,7 @@ function Settings({ id, db, me, owner, commit, onGone }: { id: string; db: Db; m
     markLeft(id); forgetGroupSync(id); removeGroup(id); onGone()
   }
 
-  const [open, setOpen] = useState({ people: true, invite: false, group: false })
+  const [open, setOpen] = useState({ people: true, invite: false, history: false, group: false })
   const flip = (k: keyof typeof open) => setOpen((o) => ({ ...o, [k]: !o[k] }))
   const people = db.members.filter((m) => m.active)
 
@@ -262,6 +281,7 @@ function Settings({ id, db, me, owner, commit, onGone }: { id: string; db: Db; m
             </li>
           ))}
         </ul>
+        {me && <PaypalRow key={me.id + (me.paypal ?? '')} handle={me.paypal ?? ''} onSave={(h) => commit((d) => ({ ...d, members: d.members.map((x) => (x.id === me.id ? { ...x, paypal: h, updatedAt: nowIso() } : x)) }))} />}
       </Accordion>
 
       {owner && !closed && (
@@ -278,6 +298,10 @@ function Settings({ id, db, me, owner, commit, onGone }: { id: string; db: Db; m
           </div>
         </Accordion>
       )}
+
+      <Accordion title={t('Cronologia')} icon={<History size={20} />} open={open.history} onToggle={() => flip('history')} summary={t('Chi ha aggiunto, cambiato o eliminato le spese')}>
+        <GroupHistory db={db} />
+      </Accordion>
 
       <Accordion title={t('Gruppo')} icon={<Settings2 size={20} />} open={open.group} onToggle={() => flip('group')} summary={owner ? t('Nome e date, chiusura, archivio, eliminazione') : t('Archivio e uscita')}>
         <div className="space-y-2">
@@ -348,5 +372,27 @@ function EditGroupSheet({ db, commit, onClose }: { db: Db; commit: (fn: (d: Db) 
       <p className="text-xs text-muted">{t('Le date sono facoltative: servono a ricordare quando si svolge il viaggio o l\'evento.')}</p>
       {error && <p className="mt-2 text-sm font-medium text-exp" data-testid="gx-edit-error">{error}</p>}
     </Sheet>
+  )
+}
+
+/** Il PayPal.Me di chi usa l'app: nelle richieste di pagamento il debitore può pagare con l'importo già impostato. */
+function PaypalRow({ handle, onSave }: { handle: string; onSave: (h: string | null) => void }) {
+  const [text, setText] = useState(handle)
+  const [error, setError] = useState('')
+  const save = () => {
+    const r = parsePaypalHandle(text)
+    if ('error' in r) return setError(r.error)
+    setError(''); onSave(r.handle)
+  }
+  return (
+    <div className="mt-3 space-y-2 border-t border-line/60 pt-3" data-testid="gx-paypal-row">
+      <p className="text-sm font-semibold">{t('Il tuo PayPal')}</p>
+      <p className="text-xs text-muted">{t('Se lo indichi, chi ti deve dei soldi può pagarti con PayPal con l\'importo già impostato. Lo vedono tutte le persone del gruppo.')}</p>
+      <div className="flex gap-2">
+        <input className="input flex-1" data-testid="gx-paypal-input" aria-label={t('Nome PayPal.Me')} placeholder={t('Il tuo nome PayPal.Me (es. mario.rossi)')} value={text} autoCapitalize="none" autoCorrect="off" onChange={(e) => { setText(e.target.value); setError('') }} />
+        <button className="btn-soft" data-testid="gx-paypal-save" onClick={save}>{t('Salva')}</button>
+      </div>
+      {error && <p className="text-sm font-medium text-exp">{error}</p>}
+    </div>
   )
 }

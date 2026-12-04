@@ -17,6 +17,27 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.7.0', date: '2026-12-11',
+    it: [
+      'Gruppi, pagare un debito: in Saldi, dove sei tu a dover dei soldi, il pulsante diventa «Paga». Se chi deve ricevere ha indicato il suo PayPal (Impostazioni del gruppo → Persone → «Il tuo PayPal»), puoi pagarlo con PayPal con l\'importo già impostato; poi torni nell\'app e confermi il pagamento.',
+      'Gruppi, elenco: puoi fissare un gruppo in alto con la puntina, gli altri sono ordinati dall\'attività più recente, e in ogni gruppo vedi subito quanto ti devono o quanto devi (si aggiorna quando il gruppo si sincronizza).',
+      'Gruppi, cronologia: in Impostazioni del gruppo → Cronologia vedi chi ha aggiunto, modificato o eliminato una spesa o un pagamento, e quando (le ultime 200 modifiche, a partire da ora).',
+      'Gruppi, commenti: aprendo una spesa puoi scrivere dei commenti visibili a tutte le persone del gruppo, ad esempio a cosa si riferisce. Puoi eliminare solo i tuoi.',
+      'Gruppi, categoria e scontrino: ogni spesa può avere una categoria (cibo, trasporti, alloggio, svago, shopping, altro) e la foto dello scontrino, ridotta per non appesantire il gruppo. Si vedono nell\'elenco delle spese.',
+      'Gruppi, riepilogo: in Saldi, il pulsante «Riepilogo» mostra totale, spesa media a persona, chi ha anticipato di più, la spesa più grande, l\'andamento giorno per giorno e per categoria, e puoi condividerlo come immagine a fine viaggio.',
+      'Sistemato: la foto-icona di un gruppo non veniva mantenuta quando il gruppo si riapriva da Drive su un altro dispositivo; ora resta.',
+    ],
+    en: [
+      'Groups, paying a debt: in Balances, where you are the one who owes money, the button becomes «Pay». If the person to be paid has added their PayPal (group settings → People → «Your PayPal»), you can pay them with PayPal with the amount already set; then you come back to the app and confirm the payment.',
+      'Groups, list: you can pin a group to the top with the pin, the others are sorted by most recent activity, and each group shows right away how much you are owed or you owe (it updates when the group syncs).',
+      'Groups, history: in group settings → History you see who added, edited or deleted an expense or a payment, and when (the last 200 changes, starting from now).',
+      'Groups, comments: opening an expense you can write comments visible to everyone in the group, for example what it refers to. You can only delete your own.',
+      'Groups, category and receipt: every expense can have a category (food, transport, lodging, fun, shopping, other) and a photo of the receipt, shrunk so it does not weigh the group down. They show in the expenses list.',
+      'Groups, summary: in Balances, the «Summary» button shows the total, average spend per person, who paid the most upfront, the biggest expense, the day-by-day trend and the split by category, and you can share it as an image at the end of the trip.',
+      'Fixed: a group\'s photo icon was not kept when the group was reopened from Drive on another device; it now stays.',
+    ],
+  },
+  {
     version: '3.6.0', date: '2026-12-10',
     it: [
       'Gruppi: ora ogni gruppo può avere una foto-icona. Chi ha creato il gruppo la sceglie da «Modifica il gruppo» (Impostazioni del gruppo → Gruppo): la foto viene ritagliata al centro e mostrata rotonda, nell\'elenco dei gruppi e in cima al gruppo, e la vedono tutti i partecipanti. Puoi cambiarla o toglierla quando vuoi.',
