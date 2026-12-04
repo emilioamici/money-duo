@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Archive, ArrowLeft, Check, Cloud, Pencil, Receipt, Scale, Settings2, Users, CloudAlert, CloudOff, Copy, Loader2, LogOut, Plus, Trash2, UserPlus } from 'lucide-react'
+import { Archive, ArrowLeft, Check, Cloud, Pencil, Settings as GearIcon, Settings2, Users, CloudAlert, CloudOff, Copy, Loader2, LogOut, Plus, Trash2, UserPlus } from 'lucide-react'
 import type { Db, Member, Transaction } from '../../types'
 import { dayKey, dayParts, formatMoney, parseAmount, centsToInput } from '../../lib/format'
 import { engine } from '../../sync/engine'
@@ -10,7 +10,7 @@ import { forgetGroupSync, useGroup, type GroupStatus } from '../../groups/sync'
 import { getGroups, markLeft, removeGroup, updateGroup } from '../../groups/registry'
 import { addPerson, buildSettlement, canDeleteGroup, dateRangeLabel, debtsOf, isClosed, memberByEmail, removePerson, totalSpent, totalsOf } from '../../groups/model'
 import { GroupExpenseForm } from './GroupExpenseForm'
-import { Accordion, Field, MemberAvatar, Sheet } from '../ui'
+import { Accordion, Field, MemberAvatar, Segmented, Sheet } from '../ui'
 import { ask } from '../dialogs'
 import { locale, t } from '../../i18n'
 
@@ -37,22 +37,20 @@ export function GroupScreen({ id, onBack, embedded = false }: { id: string; onBa
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
-      <div className="flex items-center gap-2 px-4 pb-2 pt-safe">
+      {/* riga in alto: indietro, a destra impostazioni (ingranaggio) e stato della sincronizzazione; il titolo sta sotto, su tutta la larghezza, così si legge per intero */}
+      <div className="flex items-center gap-2 px-4 pt-safe">
         <button className="tool-btn" aria-label={t('Torna ai gruppi')} data-testid="group-back" onClick={onBack}><ArrowLeft size={22} /></button>
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-extrabold leading-tight tracking-tight" data-testid="group-title">{db?.family.name ?? '…'}</h1>
-          {db && dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale()) && <p className="truncate text-xs text-muted" data-testid="group-dates">{dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale())}</p>}
-        </div>
+        <span className="flex-1" />
+        <button className={`tool-btn ${tab === 'impostazioni' ? 'pill-on' : ''}`} aria-label={t('Impostazioni')} aria-pressed={tab === 'impostazioni'} data-testid="seg-impostazioni" onClick={() => setTab(tab === 'impostazioni' ? 'spese' : 'impostazioni')}><GearIcon size={22} /></button>
         <button className={`flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[11px] font-semibold ${st.cls}`} onClick={syncNow}>{st.icon}{t(st.label)}</button>
       </div>
-      {/* schede a «pillole», come i pulsanti Carte fedeltà e Gruppi: la scheda attiva è piena, le altre solo con il bordo */}
-      <div role="tablist" className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-1">
-        {([['spese', t('Spese'), Receipt], ['saldi', t('Saldi'), Scale], ['impostazioni', t('Impostazioni'), Settings2]] as const).map(([v, label, Icon]) => (
-          <button key={v} role="tab" aria-selected={tab === v} data-testid={`seg-${v}`} onClick={() => setTab(v)}
-            className={`pill !px-4 !text-sm ${tab === v ? 'pill-on' : ''}`}>
-            <Icon size={16} />{label}
-          </button>
-        ))}
+      <div className="px-4 pb-3 pt-2">
+        <h1 className="break-words text-2xl font-extrabold leading-tight tracking-tight" data-testid="group-title">{db?.family.name ?? '…'}</h1>
+        {db && dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale()) && <p className="text-sm text-muted" data-testid="group-dates">{dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale())}</p>}
+      </div>
+      {/* Spese e Saldi: selettore a segmenti con la «lente» di vetro (Impostazioni si apre dall'ingranaggio) */}
+      <div className="px-4">
+        <Segmented<'spese' | 'saldi'> value={tab as 'spese' | 'saldi'} onChange={setTab} options={[{ value: 'spese', label: t('Spese') }, { value: 'saldi', label: t('Saldi') }]} />
       </div>
 
       <div className={`flex-1 space-y-3 px-4 pt-3 ${embedded ? 'pb-48' : 'pb-32'}`}>

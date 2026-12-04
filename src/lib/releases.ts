@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.3.0', date: '2026-12-07',
+    it: [
+      'Gruppi: in alto, a destra, c\'è ora il pulsante con l\'ingranaggio per le impostazioni del gruppo, vicino allo stato della sincronizzazione. Spese e Saldi sono un selettore a segmenti.',
+      'Gruppi: il titolo sta sotto, su tutta la larghezza, così i nomi lunghi si leggono per intero.',
+    ],
+    en: [
+      'Groups: at the top right there is now a gear button for the group\'s settings, next to the sync status. Expenses and Balances are a segmented control.',
+      'Groups: the title sits below, across the full width, so long names can be read in full.',
+    ],
+  },
+  {
     version: '3.2.0', date: '2026-12-07',
     it: [
       'I Gruppi sono ora una sezione dell\'app: li trovi nella barra in basso, insieme a Transazioni, Statistiche, Conti e Impostazioni (sul computer, nel menu a sinistra). Non c\'è più il pulsante «Gruppi» sopra le Transazioni.',
