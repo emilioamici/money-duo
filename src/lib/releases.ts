@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.1.0', date: '2026-12-06',
+    it: [
+      'Effetto vetro più trasparente, come nelle linee guida Apple: barra delle schede, pulsanti, fogli e avvisi lasciano vedere e sfocare ciò che hanno dietro, con più luce sui bordi. Lo sfondo ha macchie di colore più vive da rifrangere. Il testo resta ben leggibile; con «Riduci trasparenza» il vetro diventa pieno come prima.',
+    ],
+    en: [
+      'A more transparent glass effect, as in Apple\'s guidelines: the tab bar, buttons, sheets and alerts let you see and blur what is behind them, with more light on the edges. The background has livelier colour blobs to refract. Text stays easy to read; with «Reduce Transparency» the glass becomes solid as before.',
+    ],
+  },
+  {
     version: '3.0.0', date: '2026-12-05',
     it: [
       'Nuovo design «Liquid Glass» in tutta l\'app, seguendo le linee guida di Apple: il vetro è solo lo strato che galleggia sopra il contenuto (barra delle schede, pulsanti in alto, tasto +, selettori, fogli e avvisi); carte ed elenchi restano superfici normali, così si leggono bene.',
