@@ -1,8 +1,9 @@
-import type { Account, Category, Db, Favorite, LoyaltyCard, LoyaltyFormat, Member, Payment, Transaction } from '../types'
+import type { Account, Category, Db, Favorite, GroupInfo, LoyaltyCard, LoyaltyFormat, Member, Payment, Transaction } from '../types'
 import { SCHEMA_VERSION } from '../types'
 import { nowIso, uid } from './ids'
 import { MEMBER_COLORS } from './defaults'
 import { t as tr } from '../i18n'
+import { isDataImage, isGroupIcon, RECEIPT_MAX_CHARS } from './groupIcon'
 
 type Rec = { id: string; updatedAt: string }
 const EPOCH = '1970-01-01T00:00:00.000Z'
@@ -45,10 +46,23 @@ export function mergeDb(local: Db, remote: Db): Db {
     favorites: mergeList(local.favorites, remote.favorites, deleted),
     loyaltyCards: mergeList(local.loyaltyCards, remote.loyaltyCards, deleted),
     // lo stato del gruppo (aperto/chiuso) segue chi ha scritto per ultimo
-    ...((remote.meta.updatedAt >= local.meta.updatedAt ? remote.group : local.group) ? { group: remote.meta.updatedAt >= local.meta.updatedAt ? remote.group : local.group } : {}),
+    ...mergeGroup(local, remote, deleted),
     deleted,
   }
 }
+
+/** Lo stato del gruppo segue chi ha scritto per ultimo; cronologia e commenti si uniscono per id (nessuno si perde). */
+function mergeGroup(local: Db, remote: Db, deleted: Record<string, string>): { group?: GroupInfo } {
+  const [a, b] = remote.meta.updatedAt >= local.meta.updatedAt ? [local.group, remote.group] : [remote.group, local.group]
+  const base = b ?? a
+  if (!base) return {}
+  const union = <T extends { id: string; at: string }>(x?: T[], y?: T[]): T[] => [...new Map([...(x ?? []), ...(y ?? [])].map((e) => [e.id, e])).values()].filter((e) => !deleted[e.id]).sort((p, q) => (p.at < q.at ? -1 : p.at > q.at ? 1 : 0))
+  const log = union(a?.log, b?.log).slice(-LOG_MAX)
+  const comments = union(a?.comments, b?.comments)
+  const { log: _l, comments: _c, ...rest } = base
+  return { group: { ...rest, ...(log.length ? { log } : {}), ...(comments.length ? { comments } : {}) } }
+}
+export const LOG_MAX = 200
 
 /** I due DB hanno lo stesso contenuto (ignorando i metadati)? */
 export function sameData(a: Db, b: Db): boolean {
@@ -104,6 +118,24 @@ const strArr = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is 
 const pick = <T extends string>(v: unknown, allowed: readonly T[], d: T): T => (allowed.includes(v as T) ? (v as T) : d)
 
 type Obj = Record<string, unknown>
+
+/** Il gruppo: solo i campi che conosciamo, ognuno controllato (il file può averlo scritto chiunque abbia accesso). */
+function parseGroup(g: Obj): GroupInfo {
+  const date = (v: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(str(v)) ? str(v) : null)
+  const log = (Array.isArray(g.log) ? g.log : []).filter(isObj).filter((e) => typeof e.id === 'string' && typeof e.at === 'string').map((e) => ({
+    id: e.id as string, at: e.at as string, by: typeof e.by === 'string' ? e.by : null, kind: pick(e.kind, ['add', 'edit', 'delete', 'pay'] as const, 'edit'),
+    title: str(e.title).slice(0, 120), amount: Math.abs(Math.round(num(e.amount))),
+  }))
+  const comments = (Array.isArray(g.comments) ? g.comments : []).filter(isObj).filter((c) => typeof c.id === 'string' && typeof c.tx === 'string' && typeof c.at === 'string' && str(c.text).trim()).map((c) => ({
+    id: c.id as string, tx: c.tx as string, by: typeof c.by === 'string' ? c.by : null, at: c.at as string, text: str(c.text).slice(0, 500),
+  }))
+  return {
+    ...(g.closed === true ? { closed: true } : {}), ...(g.simplify === true ? { simplify: true } : {}),
+    ...(date(g.startsAt) ? { startsAt: date(g.startsAt)! } : {}), ...(date(g.endsAt) ? { endsAt: date(g.endsAt)! } : {}),
+    ...(isGroupIcon(g.icon) ? { icon: g.icon } : {}),
+    ...(log.length ? { log } : {}), ...(comments.length ? { comments } : {}),
+  }
+}
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v)
 
 /**
@@ -204,6 +236,7 @@ export function parseDb(input: unknown): Db {
     payments: parsePayments(x.payments),
     tags: strArr(x.tags),
     ...(x.adjustment === true ? { adjustment: true } : {}),
+    ...(isDataImage(x.receipt, RECEIPT_MAX_CHARS) ? { receipt: x.receipt } : {}),
     ...(isObj(x.group) && typeof x.group.id === 'string' && typeof x.group.tx === 'string' ? { group: { id: x.group.id as string, name: str(x.group.name, 'Gruppo'), tx: x.group.tx as string } } : {}),
     ...(x.pending === 'approve' || x.pending === 'complete' ? { pending: x.pending } : {}),
     ...(typeof x.walletCard === 'string' && x.walletCard ? { walletCard: x.walletCard } : {}),
@@ -264,7 +297,7 @@ export function parseDb(input: unknown): Db {
     transactions,
     favorites,
     loyaltyCards,
-    ...(isObj(raw.group) ? { group: { ...(raw.group.closed === true ? { closed: true } : {}), ...(raw.group.simplify === true ? { simplify: true } : {}), ...(/^\d{4}-\d{2}-\d{2}$/.test(str(raw.group.startsAt)) ? { startsAt: str(raw.group.startsAt) } : {}), ...(/^\d{4}-\d{2}-\d{2}$/.test(str(raw.group.endsAt)) ? { endsAt: str(raw.group.endsAt) } : {}) } } : {}),
+    ...(isObj(raw.group) ? { group: parseGroup(raw.group) } : {}),
     deleted,
   }
 }

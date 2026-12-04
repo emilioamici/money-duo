@@ -139,6 +139,8 @@ export interface Transaction {
   group?: { id: string; name: string; tx: string }
   /** etichette libere (es. "vacanza", "lidl") */
   tags?: string[]
+  /** foto dello scontrino (solo nei gruppi): JPEG piccolo in data URL, vedi `src/lib/groupIcon.ts` */
+  receipt?: string
   /**
    * Importata da Apple Wallet e non ancora controllata: 'approve' = pronta da approvare, 'complete' = il conto non è stato riconosciuto.
    * Sparisce quando l'utente approva, oppure apre la transazione e la salva.
@@ -205,6 +207,31 @@ export interface GroupInfo {
   simplify?: boolean
   /** foto-icona del gruppo (JPEG piccolo in data URL, vedi `src/lib/groupIcon.ts`); la UI la mostra rotonda */
   icon?: string
+  /** cronologia delle modifiche alle spese (le ultime), per capire chi ha cambiato cosa */
+  log?: GroupLogEntry[]
+  /** commenti sulle spese; si uniscono tra dispositivi per id, e si eliminano con una voce in `deleted` */
+  comments?: GroupComment[]
+}
+
+export interface GroupLogEntry {
+  id: string
+  /** ISO 8601 */
+  at: string
+  /** persona che ha fatto la modifica (id del membro) */
+  by: string | null
+  kind: 'add' | 'edit' | 'delete' | 'pay'
+  title: string
+  /** centesimi */
+  amount: number
+}
+
+export interface GroupComment {
+  id: string
+  /** id della spesa */
+  tx: string
+  by: string | null
+  at: string
+  text: string
 }
 
 export interface DbMeta {

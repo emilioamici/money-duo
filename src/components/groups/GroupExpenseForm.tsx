@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Link2, Trash2 } from 'lucide-react'
-import type { Db, Member, Transaction } from '../../types'
+import { Camera, Link2, MessageCircle, Send, Trash2, X } from 'lucide-react'
+import type { Db, GroupComment, Member, Transaction } from '../../types'
 import { useApp } from '../../store/AppProvider'
 import { payableAccounts, sortedAccounts, visibleTo } from '../../lib/calc'
 import { centsToInput, formatMoney, fromLocalInput, parseAmount, toLocalInput } from '../../lib/format'
@@ -8,6 +8,8 @@ import { dateTimeLabel } from '../../lib/format'
 import { nowIso, uid } from '../../lib/ids'
 import { saveTransaction } from '../../lib/mutations'
 import { buildExpense, type ExpenseInput } from '../../groups/model'
+import { GROUP_CATEGORIES } from '../../groups/categories'
+import { shrinkToReceipt } from '../../lib/groupIcon'
 import { SplitEditor, resolveSplit, equalPrefill, type SplitState } from '../SplitEditor'
 import { Field, Sheet } from '../ui'
 import { SelectField, accountLabel } from '../formParts'
@@ -18,8 +20,11 @@ import { t } from '../../i18n'
  * Nuova spesa (o modifica) in un gruppo. Chi ha anche una famiglia in Money Duo può registrarla sul proprio conto
  * oppure partire da una spesa già presente sui suoi conti: nel gruppo la spesa si divide, sul conto resta l'importo che ha pagato.
  */
-export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDelete, onClose }: {
+export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDelete, onClose, onComment, onDeleteComment }: {
   groupId: string; groupName: string; db: Db; me: Member; tx?: Transaction
+  /** commenti sulla spesa (solo in modifica) */
+  onComment?: (text: string) => void
+  onDeleteComment?: (id: string) => void
   onSave: (t: Transaction) => void
   onDelete?: () => void
   onClose: () => void
@@ -38,7 +43,18 @@ export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDel
     }
     return { mode: 'equal', participants: db.members.filter((m) => m.active).map((m) => m.id), vals: {} }
   })
+  const [categoryId, setCategoryId] = useState<string | null>(tx?.categoryId ?? null)
+  const [receipt, setReceipt] = useState<string | null>(tx?.receipt ?? null)
+  const [viewing, setViewing] = useState(false)
+  const [comment, setComment] = useState('')
   const [error, setError] = useState('')
+  const pickReceipt = async (f: File | undefined) => {
+    if (!f) return
+    const d = await shrinkToReceipt(f)
+    if (d) { setReceipt(d); setError('') } else setError(t('Non riesco a usare questa foto: prova con un\'altra.'))
+  }
+  const comments: GroupComment[] = tx ? (db.group?.comments ?? []).filter((c) => c.tx === tx.id) : []
+  const sendComment = () => { const x = comment.trim(); if (x && onComment) { onComment(x.slice(0, 500)); setComment('') } }
   // spesa sul mio conto (solo con la famiglia): nuova, oppure una già presente che porto nel gruppo
   const myAccounts = useMemo(() => payableAccounts(sortedAccounts(family.db).filter((a) => !a.hidden && !a.splitAccount && visibleTo(family.db, a, family.me?.id ?? null))), [family.db, family.me])
   const [onMyAccount, setOnMyAccount] = useState(false)
@@ -63,7 +79,7 @@ export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDel
     const sp = resolveSplit(split, cents, people.map((m) => m.id))
     if (typeof sp === 'string') return setError(sp)
     const id = tx?.id ?? uid()
-    const input: ExpenseInput = { id, title, amount: cents, date: fromLocalInput(date), payers: [{ member: payer, amount: cents }], participants: sp.participants, splitMode: sp.splitMode, splitValues: sp.splitValues, by: me.id }
+    const input: ExpenseInput = { id, title, amount: cents, date: fromLocalInput(date), payers: [{ member: payer, amount: cents }], participants: sp.participants, splitMode: sp.splitMode, splitValues: sp.splitValues, by: me.id, categoryId, receipt }
     const built = buildExpense(input)
     onSave(tx ? { ...built, createdAt: tx.createdAt, note: tx.note } : built)
     // sul conto di chi ha anche la famiglia: spesa nuova, oppure quella scelta viene collegata al gruppo
@@ -101,6 +117,20 @@ export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDel
           {people.map((m) => <button key={m.id} type="button" aria-pressed={payer === m.id} onClick={() => setPayer(m.id)} className={`chip ${payer === m.id ? 'chip-on' : ''}`}>{m.id === me.id ? t('Io') : m.name}</button>)}
         </div>
       </Field>
+      <Field label={t('Categoria')}>
+        <div className="flex flex-wrap gap-2" data-testid="gx-category">
+          {GROUP_CATEGORIES.map((c) => <button key={c.id} type="button" aria-pressed={categoryId === c.id} data-testid={'gx-cat-' + c.id} onClick={() => setCategoryId(categoryId === c.id ? null : c.id)} className={`chip ${categoryId === c.id ? 'chip-on' : ''}`}><c.icon size={14} />{c.label()}</button>)}
+        </div>
+      </Field>
+      <Field label={t('Scontrino')} hint={t('Una foto dello scontrino, visibile a tutte le persone del gruppo.')}>
+        <div className="flex items-center gap-3">
+          {receipt && <button type="button" aria-label={t('Vedi lo scontrino')} data-testid="gx-receipt-thumb" onClick={() => setViewing(true)}><img src={receipt} alt="" className="h-14 w-14 rounded-xl object-cover" /></button>}
+          <label className="btn-soft cursor-pointer text-sm"><Camera size={16} />{receipt ? t('Cambia foto') : t('Aggiungi una foto')}
+            <input type="file" accept="image/*" className="sr-only" data-testid="gx-receipt-input" onChange={(e) => { void pickReceipt(e.target.files?.[0]); e.target.value = '' }} />
+          </label>
+          {receipt && <button type="button" className="btn-soft text-sm" data-testid="gx-receipt-remove" onClick={() => setReceipt(null)}>{t('Togli la foto')}</button>}
+        </div>
+      </Field>
       <div className="mb-4"><SplitEditor state={split} onChange={(s) => { setSplit(s); setError('') }} members={people} chipMembers={people} cents={cents} payerIds={[payer]} /></div>
 
       {canLink && (
@@ -121,8 +151,30 @@ export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDel
           {linked && <button type="button" className="btn-ghost w-full !text-xs" onClick={() => setLinked(null)}>{t('Scollega')}</button>}
         </div>
       )}
+      {tx && onComment && (
+        <section className="mb-4 rounded-2xl border border-line p-3" data-testid="gx-comments">
+          <p className="mb-2 flex items-center gap-2 text-sm font-semibold"><MessageCircle size={16} className="text-brand" />{t('Commenti')}</p>
+          {comments.length === 0 ? <p className="mb-2 text-xs text-muted">{t('Nessun commento: usali per ricordare a chi serve o a cosa si riferisce questa spesa.')}</p> : (
+            <ul className="mb-2 space-y-2">
+              {comments.map((c) => (
+                <li key={c.id} className="rounded-xl bg-bg px-3 py-2 text-sm" data-testid="gx-comment">
+                  <p className="flex items-center justify-between gap-2 text-xs text-muted"><span>{db.members.find((m) => m.id === c.by)?.name ?? '?'} · {dateTimeLabel(c.at)}</span>{c.by === me.id && onDeleteComment && <button type="button" aria-label={t('Elimina il commento')} data-testid="gx-comment-del" onClick={() => onDeleteComment(c.id)}><X size={14} /></button>}</p>
+                  <p className="whitespace-pre-wrap break-words">{c.text}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex gap-2">
+            <input className="input flex-1" data-testid="gx-comment-input" maxLength={500} placeholder={t('Scrivi un commento')} value={comment} onChange={(e) => setComment(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); sendComment() } }} />
+            <button type="button" className="btn-soft" aria-label={t('Invia')} data-testid="gx-comment-send" disabled={!comment.trim()} onClick={sendComment}><Send size={16} /></button>
+          </div>
+        </section>
+      )}
       {error && <p className="mb-2 text-sm font-medium text-exp" data-testid="gx-error">{error}</p>}
 
+      {viewing && receipt && (
+        <Sheet open onClose={() => setViewing(false)} title={t('Scontrino')}><img src={receipt} alt={t('Scontrino')} className="mx-auto max-h-[70dvh] w-full rounded-xl object-contain" data-testid="gx-receipt-full" /></Sheet>
+      )}
       {picking && (
         <Sheet open onClose={() => setPicking(false)} title={t('Scegli una tua spesa')}>
           {recent.length === 0 ? <p className="py-6 text-center text-sm text-muted">{t('Non ci sono spese recenti sui tuoi conti.')}</p> : (
