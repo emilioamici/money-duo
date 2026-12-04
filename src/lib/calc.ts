@@ -344,6 +344,34 @@ export function familyBalances(db: Db, txs: Transaction[]): Debt[] {
   return out.sort((a, b) => b.amount - a.amount)
 }
 
+/**
+ * «Semplifica debiti» (come Splitwise): dai debiti tra coppie si ricava il saldo netto di ogni persona (quanto deve avere meno quanto deve dare)
+ * e si propongono il minor numero di pagamenti che azzera tutto: si abbina sempre chi deve di più a chi deve ricevere di più.
+ * Con N persone i pagamenti sono al massimo N−1 (anche se i debiti di partenza erano di più); la somma da pagare per persona non cambia.
+ * Esempio: Anna deve 10 a Luca e Luca deve 10 a Marco → Anna paga 10 direttamente a Marco, e Luca non deve più niente.
+ */
+export function simplifyDebts(debts: Debt[]): Debt[] {
+  const net = new Map<MemberId, number>()
+  for (const d of debts) {
+    net.set(d.creditor, (net.get(d.creditor) ?? 0) + d.amount)
+    net.set(d.debtor, (net.get(d.debtor) ?? 0) - d.amount)
+  }
+  const side = (sign: 1 | -1) => [...net].filter(([, v]) => v * sign > 0).map(([id, v]) => ({ id, left: Math.abs(v) }))
+  const by = (a: { id: string; left: number }, b: { id: string; left: number }) => b.left - a.left || a.id.localeCompare(b.id)
+  const cr = side(1).sort(by), db = side(-1).sort(by)
+  const out: Debt[] = []
+  while (cr.length && db.length) {
+    const c = cr[0], d = db[0]
+    const amount = Math.min(c.left, d.left)
+    out.push({ debtor: d.id, creditor: c.id, amount })
+    c.left -= amount; d.left -= amount
+    if (c.left === 0) cr.shift()
+    if (d.left === 0) db.shift()
+    cr.sort(by); db.sort(by)
+  }
+  return out.sort((a, b) => b.amount - a.amount || a.debtor.localeCompare(b.debtor))
+}
+
 export type DebtTone = 'credit' | 'debit' | 'neutral'
 
 /** Colore di un saldo per chi lo guarda: verde se gli devono dei soldi, rosso se li deve lui, neutro se non lo riguarda. */

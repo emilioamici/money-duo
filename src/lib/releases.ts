@@ -17,6 +17,19 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.4.0', date: '2026-12-08',
+    it: [
+      'Gruppi: nuovo interruttore «Semplifica debiti» in Saldi, come in Splitwise, che solo chi ha creato il gruppo può attivare o spegnere. Di solito i saldi mostrano chi deve a chi per ogni spesa: Anna deve 10 a Luca, Luca deve 10 a Marco. Con «Semplifica debiti» l\'app guarda quanto ognuno deve dare o ricevere in tutto il gruppo e propone il minor numero di pagamenti: Anna paga 10 direttamente a Marco e Luca non deve più niente.',
+      'Con «Semplifica debiti» nessuno paga o riceve una cifra diversa da prima: cambiano solo le coppie, quindi i pagamenti sono al massimo uno in meno delle persone (con 4 persone, al massimo 3). Puoi spegnerlo quando vuoi e tornare ai saldi spesa per spesa; vale per tutto il gruppo, e chi non l\'ha creato vede solo un avviso.',
+      'Gruppi: le impostazioni del gruppo (nome e date, inviti, persone, chiusura, eliminazione) si cambiano solo da chi l\'ha creato; gli altri possono archiviarlo o uscirne, e la scheda lo spiega.',
+    ],
+    en: [
+      'Groups: new «Simplify debts» switch in Balances, as in Splitwise, which only the group\'s creator can turn on or off. Normally the balances show who owes whom for each expense: Anna owes Luca 10, Luca owes Marco 10. With «Simplify debts» the app looks at how much each person has to pay or receive across the whole group and suggests the fewest payments: Anna pays Marco 10 directly and Luca owes nothing.',
+      'With «Simplify debts» nobody pays or receives a different total than before: only the pairs change, so there are at most one fewer payments than people (with 4 people, at most 3). You can turn it off any time and go back to expense-by-expense balances; it applies to the whole group, and members who did not create it only see a notice.',
+      'Groups: the group\'s settings (name and dates, invitations, people, closing, deletion) can only be changed by its creator; the others can archive it or leave, and the tab says so.',
+    ],
+  },
+  {
     version: '3.3.0', date: '2026-12-07',
     it: [
       'Gruppi: in alto, a destra, c\'è ora il pulsante con l\'ingranaggio per le impostazioni del gruppo, vicino allo stato della sincronizzazione. Spese e Saldi sono un selettore a segmenti.',
