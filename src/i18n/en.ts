@@ -909,4 +909,10 @@ export const EN: Record<string, string> = {
   "ha modificato": "edited",
   "ha eliminato": "deleted",
   "ha registrato un pagamento": "recorded a payment",
+  "Fissa": "Pin",
+  "Stacca": "Unpin",
+  "Archivia": "Archive",
+  "Elimina spesa": "Delete expense",
+  "Eliminare il pagamento?": "Delete the payment?",
+  "Fissato in alto": "Pinned to top",
 }

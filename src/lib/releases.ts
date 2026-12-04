@@ -20,9 +20,11 @@ export const RELEASES: Release[] = [
     version: '3.9.0', date: '2026-12-13',
     it: [
       'Info App: i tasti LinkedIn e Instagram ora hanno la loro icona e c\'è anche il collegamento a GitHub.',
+      'Gruppi, scorrimento: scorrendo una spesa verso sinistra compaiono «Modifica» ed «Elimina»; scorrendo un gruppo nell\'elenco compaiono «Fissa» (o «Stacca») e «Archivia» (o «Ripristina»). Il gruppo fissato ora si riconosce dalla puntina accanto al nome.',
     ],
     en: [
       'App info: the LinkedIn and Instagram buttons now have their icons, and there is a GitHub link too.',
+      'Groups, swiping: swiping an expense to the left shows «Edit» and «Delete»; swiping a group in the list shows «Pin» (or «Unpin») and «Archive» (or «Restore»). A pinned group is now recognised by the pin next to its name.',
     ],
   },
   {

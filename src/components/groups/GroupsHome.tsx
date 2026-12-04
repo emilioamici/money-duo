@@ -1,11 +1,12 @@
 import { useState, useSyncExternalStore } from 'react'
-import { Keyboard, Loader2, LogOut, Pin, Plus } from 'lucide-react'
+import { Archive, ArchiveRestore, Keyboard, Loader2, LogOut, Pin, PinOff, Plus } from 'lucide-react'
 import { engine } from '../../sync/engine'
 import { parseFamilyCode } from '../../sync/invite'
 import { getGroups, subscribeGroups, updateGroup } from '../../groups/registry'
 import { createGroup } from '../../groups/sync'
 import { joinGroup } from '../../groups/join'
 import { GroupScreen } from './GroupScreen'
+import { SwipeRow } from '../SwipeRow'
 import { MascotImg } from '../Mascots'
 import { Field, GroupAvatar, Sheet } from '../ui'
 import { dateRangeLabel } from '../../groups/model'
@@ -35,16 +36,19 @@ export function GroupsHome({ guest = false, embedded = false, onFamily }: { gues
   const active = sorted.filter((g) => !g.archived)
   const old = sorted.filter((g) => g.archived)
   const item = (g: (typeof groups)[number]) => (
-    <li key={g.id} className="card flex items-center" data-testid="group-item" data-pinned={g.pinned ? '1' : undefined}>
-      <button className="flex min-w-0 flex-1 items-center gap-3 p-4 text-left active:bg-line/30" data-testid="group-open" onClick={() => setOpenId(g.id)}>
+    <li key={g.id} className="card overflow-hidden" data-testid="group-item" data-pinned={g.pinned ? '1' : undefined}>
+      <SwipeRow testId="group-open" onTap={() => setOpenId(g.id)} buttonClass="flex w-full min-w-0 items-center gap-3 p-4 text-left active:bg-line/30" actionWidth={76}
+        actions={[
+          { label: g.pinned ? 'Stacca' : 'Fissa', ariaLabel: g.pinned ? 'Togli dai fissati' : 'Fissa in alto', icon: g.pinned ? <PinOff size={18} /> : <Pin size={18} />, className: 'bg-brand', onClick: () => updateGroup(g.id, { pinned: !g.pinned }) },
+          { label: g.archived ? 'Ripristina' : 'Archivia', ariaLabel: g.archived ? 'Togli dall\'archivio' : 'Archivia il gruppo', icon: g.archived ? <ArchiveRestore size={18} /> : <Archive size={18} />, className: 'bg-trf', onClick: () => updateGroup(g.id, { archived: !g.archived }) },
+        ]}>
         <GroupAvatar name={g.name} icon={g.icon} size={40} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-bold">{g.name}</span>
+          <span className="flex items-center gap-1.5"><span className="block truncate font-bold">{g.name}</span>{g.pinned && <Pin size={13} className="shrink-0 text-brand" aria-label={t('Fissato in alto')} data-testid="group-pinned" />}</span>
           <span className="block truncate text-xs text-muted">{[dateRangeLabel(g.startsAt, g.endsAt, locale()), g.owner ? t('Creato da te') : t('Invitato'), g.closed ? t('chiuso') : ''].filter(Boolean).join(' · ')}</span>
           {g.net !== undefined && g.net !== 0 && <span className={`block text-xs font-semibold ${g.net > 0 ? 'text-inc' : 'text-exp'}`} data-testid="group-net">{g.net > 0 ? t('Ti devono {amount}', { amount: formatMoney(g.net) }) : t('Devi {amount}', { amount: formatMoney(-g.net) })}</span>}
         </span>
-      </button>
-      <button className={`tool-btn mr-3 shrink-0 ${g.pinned ? 'pill-on' : ''}`} aria-pressed={!!g.pinned} aria-label={g.pinned ? t('Togli dai fissati') : t('Fissa in alto')} data-testid="group-pin" onClick={() => updateGroup(g.id, { pinned: !g.pinned })}><Pin size={16} /></button>
+      </SwipeRow>
     </li>
   )
 
