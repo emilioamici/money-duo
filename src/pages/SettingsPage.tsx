@@ -111,7 +111,6 @@ export function SettingsPage({ syncRef, openSync = 0 }: { syncRef: React.RefObje
           <Tags className="text-brand" /><span className="flex-1"><span className="block font-bold">{t('Categorie e sottocategorie')}</span><span className="text-xs text-muted">{t('Aggiungi, modifica, nascondi o mostra')}</span></span><ChevronRight className="text-muted" />
         </button>
 
-        <AppInfo open={!!open.about} onToggle={() => flip('about')} />
 
         <a className="card flex w-full items-center gap-3 p-4 text-left" href="./privacy.html" target="_blank" rel="noopener" data-testid="privacy-link">
           <ShieldCheck className="text-brand" /><span className="flex-1"><span className="block font-bold">{t('Privacy e contatti')}</span><span className="text-xs text-muted">{t('Dove stanno i tuoi dati e come scriverci')}</span></span><ChevronRight className="text-muted" />
@@ -127,6 +126,8 @@ export function SettingsPage({ syncRef, openSync = 0 }: { syncRef: React.RefObje
           {msg && <p className="mt-3 text-sm text-muted">{msg}</p>}
           <button className="btn-danger mt-3 w-full" onClick={reset}><RotateCcw size={18} />{t('Ripristina dati iniziali')}</button>
         </Accordion>
+
+        <AppInfo open={!!open.about} onToggle={() => flip('about')} />
 
         <p className="flex gap-2 px-1 pb-4 text-xs text-muted"><ShieldCheck size={16} className="shrink-0" />{t('I tuoi dati vivono in questo browser e nel file su Google Drive della famiglia, e nessun dato è nel repository del codice. Se attivi le funzioni del server (notifiche, accesso persistente, ingresso con codice, Apple Wallet), un servizio Cloudflare gestito da chi ha installato l\'app fa solo da tramite: non legge né conserva i dati della famiglia.')}</p>
       </div>

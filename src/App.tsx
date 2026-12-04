@@ -25,11 +25,12 @@ import { IdentityGuard } from './components/IdentityGuard'
 import { NotificationCenter, NotificationToast } from './components/Notifications'
 import { t, useLang } from './i18n'
 
-type Tab = 'home' | 'stats' | 'accounts' | 'settings'
+type Tab = 'home' | 'stats' | 'accounts' | 'groups' | 'settings'
 const TABS: Array<{ id: Tab; label: string; icon: typeof Plus }> = [
   { id: 'home', label: 'Transazioni', icon: ListChecks },
   { id: 'stats', label: 'Statistiche', icon: PieChart },
   { id: 'accounts', label: 'Conti', icon: Wallet },
+  { id: 'groups', label: 'Gruppi', icon: Users },
   { id: 'settings', label: 'Impostazioni', icon: Settings },
 ]
 
@@ -45,9 +46,9 @@ function Shell() {
   const [firstRun] = useState(() => readSeenVersion() === null && !tourSeen())
   const [newsPending, setNewsPending] = useState(() => unseenReleases(readSeenVersion()).length > 0)
   useEffect(() => {
-    const news = () => setNewsPending(false), open = () => setTour(true)
-    window.addEventListener('moneyduo:whatsnew-closed', news); window.addEventListener('moneyduo:tour', open)
-    return () => { window.removeEventListener('moneyduo:whatsnew-closed', news); window.removeEventListener('moneyduo:tour', open) }
+    const news = () => setNewsPending(false), open = () => setTour(true), groups = () => setTab('groups')
+    window.addEventListener('moneyduo:whatsnew-closed', news); window.addEventListener('moneyduo:tour', open); window.addEventListener('moneyduo:open-groups', groups)
+    return () => { window.removeEventListener('moneyduo:whatsnew-closed', news); window.removeEventListener('moneyduo:tour', open); window.removeEventListener('moneyduo:open-groups', groups) }
   }, [])
   useEffect(() => { if (firstRun && !newsPending && !tourSeen()) setTour(true) }, [firstRun, newsPending])
   // chi non ha mai deciso sulle notifiche se lo sente chiedere una volta, al prossimo accesso (chi è alla prima apertura lo trova nella guida)
@@ -88,13 +89,14 @@ function Shell() {
             {tab === 'home' && <HomePage onOpenSync={goSync} />}
             {tab === 'stats' && <StatsPage />}
             {tab === 'accounts' && <AccountsPage />}
+            {tab === 'groups' && <GroupsHome embedded />}
             {tab === 'settings' && <SettingsPage syncRef={syncRef} openSync={syncReq} />}
           </m.div>
         </AnimatePresence>
       </main>
 
       {fabOpen && <div className="fixed inset-0 z-20 animate-fade bg-ink/25 md:hidden" onClick={() => setFabOpen(false)} />}
-      <div className="fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] right-5 z-30 flex flex-col items-end gap-3 md:hidden">
+      <div className={`fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] right-5 z-30 flex-col items-end gap-3 md:hidden ${tab === 'groups' ? 'hidden' : 'flex'}`}>
         <AnimatePresence>
           {fabOpen && ([
             [t('Preferiti'), <Star size={18} className="text-brand" />, () => setFavOpen(true)],
@@ -116,7 +118,7 @@ function Shell() {
       </div>
 
       {/* pillola di vetro flottante, solo icone (i nomi restano per i lettori di schermo); la voce attiva ha una «goccia» più chiara */}
-      <nav className="glass-bar fixed inset-x-4 bottom-4 z-40 grid grid-cols-4 gap-1 rounded-full p-1.5 md:hidden" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
+      <nav className="glass-bar fixed inset-x-4 bottom-4 z-40 grid grid-cols-5 gap-1 rounded-full p-1.5 md:hidden" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
         {TABS.map((tb) => (
           <button key={tb.id} data-tour={`tab-${tb.id}`} onClick={() => setTab(tb.id)} aria-current={tab === tb.id ? 'page' : undefined} aria-label={t(tb.label)} title={t(tb.label)}
             className="relative flex h-12 items-center justify-center rounded-full transition active:scale-90">

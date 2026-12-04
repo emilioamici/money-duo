@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Receipt, ScanBarcode, Search, SlidersHorizontal, Users, X } from 'lucide-react'
+import { Receipt, ScanBarcode, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { ALL_TIME, countFilters, emptyFilters, filterTransactions, periodRange, summarize, countsInTotals, totalsViewer } from '../lib/calc'
 import { formatMoney } from '../lib/format'
@@ -10,7 +10,6 @@ import { MascotImg, MascotPeek } from '../components/Mascots'
 import { EmptyState } from '../components/ui'
 import { NotificationBell } from '../components/Notifications'
 import { LoyaltySheet } from '../components/LoyaltyCards'
-import { GroupsOverlay } from '../components/groups/GroupsHome'
 import { t } from '../i18n'
 
 const PAGE = 100
@@ -20,9 +19,7 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
   const [search, setSearch] = useState(!!view.q)
   const [filtering, setFiltering] = useState(false)
   const [loyalty, setLoyalty] = useState(false)
-  const [groups, setGroups] = useState(false)
   // un invito a un gruppo aperto mentre l'app è già in uso: si apre l'elenco dei gruppi
-  useEffect(() => { const open = () => setGroups(true); window.addEventListener('moneyduo:open-groups', open); return () => window.removeEventListener('moneyduo:open-groups', open) }, [])
   // il testo digitato resta subito reattivo; la ricerca vera parte 250 ms dopo l'ultimo tasto
   const [text, setText] = useState(view.q)
   useEffect(() => { if (view.q === '' && text !== '') setText('') }, [view.q]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -67,9 +64,6 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
             <button className="pill pill-on" aria-label={t('Carte fedeltà')} data-testid="loyalty-btn" onClick={() => setLoyalty(true)}>
               <ScanBarcode size={16} />{t('Carte fedeltà')}
             </button>
-            <button className="pill" aria-label={t('Gruppi')} data-testid="groups-btn" onClick={() => setGroups(true)}>
-              <Users size={16} />{t('Gruppi')}
-            </button>
           </div>}>
           <div className="card grid grid-cols-3 divide-x divide-line/70 py-3 text-center">
             <div><p className="text-[11px] font-semibold uppercase text-muted">{t('Entrate')}</p><p className="font-bold text-inc tabular-nums">{formatMoney(sum.income)}</p></div>
@@ -98,7 +92,6 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
       </div>
       {filtering && <FilterSheet onClose={() => setFiltering(false)} />}
       {loyalty && <LoyaltySheet onClose={() => setLoyalty(false)} />}
-      {groups && <GroupsOverlay onClose={() => setGroups(false)} />}
     </div>
   )
 }

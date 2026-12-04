@@ -81,12 +81,13 @@ const COPY: Record<StepId, { title: () => string; body: () => string }> = {
   add: { title: () => t('Aggiungi'), body: () => t('Il tasto + crea una nuova transazione o uno split (una spesa da dividere), oppure apre i tuoi preferiti: le spese che ripeti spesso, pronte con un tocco.') },
   accounts: { title: () => t('Conti'), body: () => t('Conti correnti, carte e contanti con il loro saldo. Qui trovi anche i conti split: chi deve cosa a chi, con il pulsante per saldare.') },
   stats: { title: () => t('Statistiche'), body: () => t('Dove vanno i soldi: per categoria, nel tempo, e quanta liquidità hai nel mese.') },
-  extras: { title: () => t('Carte fedeltà e Gruppi'), body: () => t('Le carte fedeltà con il codice a barre sempre in tasca. I gruppi servono per dividere le spese con altre persone, per esempio in viaggio: gli ospiti entrano con il loro account Google.') },
+  extras: { title: () => t('Carte fedeltà'), body: () => t('Le carte fedeltà con il codice a barre sempre in tasca: il pulsante in alto nelle Transazioni le apre, e puoi aggiungerne una con la fotocamera.') },
+  groups: { title: () => t('Gruppi'), body: () => t('Dividi le spese di un viaggio o di un evento con altre persone, come in Splitwise: gli ospiti entrano con il loro account Google e vedono solo il gruppo. Qui crei un gruppo, entri con un codice e vedi chi deve cosa.') },
   settings: { title: () => t('Impostazioni'), body: () => t('Qui inviti il partner nella famiglia, controlli la sincronizzazione, attivi le notifiche e il blocco con Face ID, scegli aspetto e lingua. Puoi rivedere questa guida da Impostazioni → «Guida all\'uso».') },
 }
 
 /** Giro guidato: una scheda in basso (o in alto) che spiega un passo e, dove possibile, mette in evidenza il pezzo di schermo. */
-export function Tour({ start, onClose, setTab }: { /** scheda da cui parte la guida: ci si torna alla fine */ start: 'home' | 'stats' | 'accounts' | 'settings'; onClose: () => void; setTab: (tab: 'home' | 'stats' | 'accounts' | 'settings') => void }) {
+export function Tour({ start, onClose, setTab }: { /** scheda da cui parte la guida: ci si torna alla fine */ start: 'home' | 'stats' | 'accounts' | 'groups' | 'settings'; onClose: () => void; setTab: (tab: 'home' | 'stats' | 'accounts' | 'groups' | 'settings') => void }) {
   useLang()
   const [i, setI] = useState(0)
   const [from] = useState(start)
