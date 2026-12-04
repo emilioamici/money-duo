@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.9.0', date: '2026-12-13',
+    it: [
+      'Info App: i tasti LinkedIn e Instagram ora hanno la loro icona.',
+    ],
+    en: [
+      'App info: the LinkedIn and Instagram buttons now have their icons.',
+    ],
+  },
+  {
     version: '3.8.0', date: '2026-12-12',
     it: [
       'Sistemato su iPhone: toccando «Ho un codice» (nei Gruppi) o il campo del codice famiglia, la pagina si ingrandiva e la scheda restava tagliata a destra. Ora il campo ha la dimensione giusta e la schermata resta intera.',
