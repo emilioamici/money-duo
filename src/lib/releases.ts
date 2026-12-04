@@ -17,6 +17,28 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.6.0', date: '2026-12-10',
+    it: [
+      'Gruppi: ora ogni gruppo può avere una foto-icona. Chi ha creato il gruppo la sceglie da «Modifica il gruppo» (Impostazioni del gruppo → Gruppo): la foto viene ritagliata al centro e mostrata rotonda, nell\'elenco dei gruppi e in cima al gruppo, e la vedono tutti i partecipanti. Puoi cambiarla o toglierla quando vuoi.',
+      'Sistemato: modificando nome o date di un gruppo, «Semplifica debiti» restava spento; ora l\'impostazione viene mantenuta.',
+    ],
+    en: [
+      'Groups: every group can now have a photo icon. The group\'s creator picks it from «Edit the group» (group settings → Group): the photo is cropped to the centre and shown round, in the groups list and at the top of the group, and every participant sees it. You can change or remove it any time.',
+      'Fixed: editing a group\'s name or dates used to turn «Simplify debts» off; the setting is now kept.',
+    ],
+  },
+  {
+    version: '3.5.0', date: '2026-12-09',
+    it: [
+      'I nuovi database (della famiglia e dei gruppi) non finiscono più nella pagina principale del tuo Google Drive: l\'app li crea nella cartella «_duoDB/moneyduo» e, se non c\'è, la crea lei.',
+      'I database che hai già restano dove sono: non vengono spostati. Quando crei una famiglia puoi ancora toccare «Cambia» per scegliere un\'altra cartella o il tuo Drive principale.',
+    ],
+    en: [
+      'New databases (for your family and for groups) no longer land in the main page of your Google Drive: the app creates them in the «_duoDB/moneyduo» folder and creates the folder if it is missing.',
+      'Databases you already have stay where they are: they are not moved. When you create a family you can still tap «Change» to pick another folder or your main Drive.',
+    ],
+  },
+  {
     version: '3.4.0', date: '2026-12-08',
     it: [
       'Gruppi: nuovo interruttore «Semplifica debiti» in Saldi, come in Splitwise, che solo chi ha creato il gruppo può attivare o spegnere. Di solito i saldi mostrano chi deve a chi per ogni spesa: Anna deve 10 a Luca, Luca deve 10 a Marco. Con «Semplifica debiti» l\'app guarda quanto ognuno deve dare o ricevere in tutto il gruppo e propone il minor numero di pagamenti: Anna paga 10 direttamente a Marco e Luca non deve più niente.',

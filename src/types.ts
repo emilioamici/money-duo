@@ -203,6 +203,8 @@ export interface GroupInfo {
   endsAt?: string
   /** «Semplifica debiti» (come Splitwise): i saldi si riducono al minor numero di pagamenti. Lo decide il creatore. */
   simplify?: boolean
+  /** foto-icona del gruppo (JPEG piccolo in data URL, vedi `src/lib/groupIcon.ts`); la UI la mostra rotonda */
+  icon?: string
 }
 
 export interface DbMeta {

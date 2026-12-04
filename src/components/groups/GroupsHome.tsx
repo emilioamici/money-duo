@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore } from 'react'
-import { Keyboard, Loader2, LogOut, Plus, Users } from 'lucide-react'
+import { Keyboard, Loader2, LogOut, Plus } from 'lucide-react'
 import { engine } from '../../sync/engine'
 import { parseFamilyCode } from '../../sync/invite'
 import { getGroups, subscribeGroups } from '../../groups/registry'
@@ -7,7 +7,7 @@ import { createGroup } from '../../groups/sync'
 import { joinGroup } from '../../groups/join'
 import { GroupScreen } from './GroupScreen'
 import { MascotImg } from '../Mascots'
-import { Field, Sheet } from '../ui'
+import { Field, GroupAvatar, Sheet } from '../ui'
 import { dateRangeLabel } from '../../groups/model'
 import { locale, t } from '../../i18n'
 
@@ -34,7 +34,7 @@ export function GroupsHome({ guest = false, embedded = false, onFamily }: { gues
   const item = (g: (typeof groups)[number]) => (
     <li key={g.id}>
       <button className="card flex w-full items-center gap-3 p-4 text-left active:bg-line/30" data-testid="group-item" onClick={() => setOpenId(g.id)}>
-        <Users className="shrink-0 text-brand" />
+        <GroupAvatar name={g.name} icon={g.icon} size={40} />
         <span className="min-w-0 flex-1"><span className="block truncate font-bold">{g.name}</span><span className="text-xs text-muted">{[dateRangeLabel(g.startsAt, g.endsAt, locale()), g.owner ? t('Creato da te') : t('Invitato'), g.closed ? t('chiuso') : ''].filter(Boolean).join(' · ')}</span></span>
       </button>
     </li>
