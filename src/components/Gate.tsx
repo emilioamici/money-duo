@@ -215,7 +215,7 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
             <div className="space-y-2 rounded-2xl border border-line p-3">
               <p className="flex items-center gap-2 text-sm font-semibold"><KeyRound size={16} className="text-brand" />{t('Hai ricevuto un invito?')}</p>
               <p className="text-xs text-muted">{t('Incolla il codice famiglia (o il link d\'invito) che ti ha mandato il capofamiglia: lo trova in Impostazioni → Famiglia.')}</p>
-              <input className="input font-mono !text-xs" placeholder={t('Codice famiglia')} aria-label={t('Codice famiglia')} value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" autoCorrect="off" />
+              <input className="input font-mono" placeholder={t('Codice famiglia')} aria-label={t('Codice famiglia')} value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" autoCorrect="off" />
               <button className="btn-primary w-full" disabled={busy || !code.trim()} onClick={() => void joinWithCode()}>{busy ? <Loader2 size={18} className="animate-spin" /> : <KeyRound size={18} />}{t('Entra in famiglia')}</button>
               {pickerConfigured() && <button className="btn-ghost w-full !text-xs" disabled={busy} onClick={() => void pickDatabaseNow()}>{t('Scegli il database di famiglia')}</button>}
             </div>

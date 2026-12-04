@@ -108,7 +108,7 @@ export function GroupsHome({ guest = false, embedded = false, onFamily }: { gues
       )}
       {mode === 'join' && (
         <Sheet open onClose={() => setMode(null)} title={t('Entra in un gruppo')} footer={<button className="btn-primary w-full" data-testid="group-join-go" disabled={busy || !code.trim()} onClick={() => void join()}>{busy ? <Loader2 size={18} className="animate-spin" /> : null}{t('Entra')}</button>}>
-          <Field label={t('Codice o link d\'invito')}><input className="input font-mono !text-xs" autoFocus data-testid="group-code" autoCapitalize="none" autoCorrect="off" placeholder={t('Incolla qui')} value={code} onChange={(e) => setCode(e.target.value)} /></Field>
+          <Field label={t('Codice o link d\'invito')}><input className="input font-mono" autoFocus data-testid="group-code" autoCapitalize="none" autoCorrect="off" placeholder={t('Incolla qui')} value={code} onChange={(e) => setCode(e.target.value)} /></Field>
           {err && <p className="mt-2 text-sm font-medium text-exp" data-testid="group-err">{err}</p>}
         </Sheet>
       )}

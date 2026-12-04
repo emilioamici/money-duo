@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.8.0', date: '2026-12-12',
+    it: [
+      'Sistemato su iPhone: toccando «Ho un codice» (nei Gruppi) o il campo del codice famiglia, la pagina si ingrandiva e la scheda restava tagliata a destra. Ora il campo ha la dimensione giusta e la schermata resta intera.',
+    ],
+    en: [
+      'Fixed on iPhone: tapping «I have a code» (in Groups) or the family code field zoomed the page in and left the sheet cut off on the right. The field now has the right size and the screen stays whole.',
+    ],
+  },
+  {
     version: '3.7.0', date: '2026-12-11',
     it: [
       'Gruppi, pagare un debito: in Saldi, dove sei tu a dover dei soldi, il pulsante diventa «Paga». Se chi deve ricevere ha indicato il suo PayPal (Impostazioni del gruppo → Persone → «Il tuo PayPal»), puoi pagarlo con PayPal con l\'importo già impostato; poi torni nell\'app e confermi il pagamento.',
