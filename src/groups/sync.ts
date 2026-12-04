@@ -200,13 +200,14 @@ export function useGroup(id: string): { state: GroupState; commit: (fn: (db: Db)
   return { state, commit: g.commit, syncNow: () => void g.syncNow(), me: state.db ? memberByEmail(state.db, email) : null }
 }
 
-/** Crea un gruppo nuovo: un file nel Drive di chi lo crea (nella radice), che diventa il proprietario. Ritorna l'id del file. */
+/** Crea un gruppo nuovo: un file nel Drive di chi lo crea (nella cartella `_duoDB/moneyduo`), che diventa il proprietario. Ritorna l'id del file. */
 export async function createGroup(name: string): Promise<string> {
   const token = engine.currentToken()
   const s = engine.getSnapshot()
   if (!token || !s.email) throw new Error(t('Accedi con Google per creare un gruppo.'))
   const db = createGroupDb(name, { name: (await googleName(token)) ?? s.email.split('@')[0], email: s.email }, !s.fileId)
-  const f = await drive.createFile(token, JSON.stringify(db), groupFileName(name), null, 'group')
+  const folderId = await drive.ensureDefaultFolder(token).catch(() => null)
+  const f = await drive.createFile(token, JSON.stringify(db), groupFileName(name), folderId, 'group')
   addGroup({ id: f.id, name: db.family.name, owner: true })
   try { localStorage.setItem(LOCAL + f.id, JSON.stringify({ db, version: f.version, dirty: false })) } catch { /* noop */ }
   void ensureRegistered(f.id, token, { owner: true, force: true })

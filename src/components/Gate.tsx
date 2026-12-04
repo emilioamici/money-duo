@@ -32,7 +32,7 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
   const [bridged, setBridgedIds] = useState<Set<string>>(new Set())
   const [familyName, setFamilyName] = useState(() => t('Famiglia'))
   const [myName, setMyName] = useState(sync.name ?? '')
-  const [folder, setFolder] = useState<PickedFolder>({ id: 'root', name: 'Il mio Drive' })
+  const [folder, setFolder] = useState<PickedFolder>({ id: 'default', name: '_duoDB/moneyduo' })
   const [picking, setPicking] = useState(false)
   const started = useRef(false)
 
@@ -133,7 +133,7 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
   const login = (selectAccount = false) => guard(async () => { started.current = false; await engine.signIn({ selectAccount }) })
   const pickFolderNow = () => guard(async () => { const f = await engine.pickFolder(); if (f) setFolder(f) })
   const pickDatabaseNow = () => guard(async () => { const f = await engine.pickDatabase(); if (f) await connect(f.id) })
-  const create = () => guard(() => engine.createFamily({ familyName, memberName: myName || sync.email || '', folderId: folder.id === 'root' ? null : folder.id }))
+  const create = () => guard(() => engine.createFamily({ familyName, memberName: myName || sync.email || '', folderId: folder.id === 'default' ? null : folder.id }))
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-5 py-10">

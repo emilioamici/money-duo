@@ -271,14 +271,15 @@ export class SyncEngine {
    * Crea la famiglia: un nuovo database nella cartella scelta del Drive di chi lo crea (capofamiglia).
    * Se sul dispositivo ci sono già dati propri (es. un import) li tiene e dà solo il nome alla famiglia.
    */
-  async createFamily(opts: { familyName: string; memberName: string; folderId: string | null }): Promise<void> {
+  async createFamily(opts: { familyName: string; memberName: string; /** null = cartella predefinita `_duoDB/moneyduo`; 'root' = la radice del Drive; altrimenti l'id della cartella scelta */ folderId: string | null }): Promise<void> {
     const token = await this.token()
     const email = this.p.email ?? ''
     const local = this.host!.getDb()
     const fresh = createFamilyDb(opts.familyName, { name: opts.memberName, email })
     const db = this.stamp(isPristine(local) ? fresh : { ...local, family: fresh.family }, 1)
     const slug = opts.familyName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'famiglia'
-    const f = await drive.createFile(token, JSON.stringify(db), `moneyduo-db-${slug}.json`, opts.folderId)
+    const folderId = opts.folderId ?? (await drive.ensureDefaultFolder(token).catch(() => null))   // se la cartella non si può creare si ripiega sulla radice
+    const f = await drive.createFile(token, JSON.stringify(db), `moneyduo-db-${slug}.json`, folderId)
     // si riapplicano solo i metadati: eventuali modifiche fatte durante l'upload non vanno perse
     this.host!.applyDb((prev) => (isPristine(prev) ? db : { ...prev, family: db.family, meta: db.meta }), false)
     this.reconciled = true

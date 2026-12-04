@@ -147,6 +147,27 @@ export async function createFolder(token: string, name: string, parentId: string
   return r.json()
 }
 
+/** Cartella predefinita dei database nuovi: «_duoDB» nel Drive di chi li crea, e dentro «moneyduo». */
+export const DEFAULT_FOLDER_PATH = ['_duoDB', 'moneyduo'] as const
+
+/**
+ * Trova (o crea) la cartella `_duoDB/moneyduo` e ne dà l'id. Con il permesso `drive.file` l'app vede solo le cartelle che ha creato lei
+ * (o che l'utente le ha aperto con il selettore di Google): se `_duoDB` esiste già ma l'ha creata un'altra app, qui non si vede e ne nasce una nuova.
+ * Una sola ricerca alla volta (due database creati insieme non fanno due cartelle).
+ */
+let folderJob: Promise<string> | null = null
+export function ensureDefaultFolder(token: string): Promise<string> {
+  folderJob ??= (async () => {
+    let parent = 'root'
+    for (const name of DEFAULT_FOLDER_PATH) {
+      const found = (await listFolders(token, parent)).find((f) => f.name === name)
+      parent = found ? found.id : (await createFolder(token, name, parent)).id
+    }
+    return parent
+  })().finally(() => { folderJob = null })
+  return folderJob
+}
+
 export async function folderName(token: string, id: string): Promise<string> {
   if (id === 'root') return t('Il mio Drive')
   return ((await (await call(token, `${API}/files/${enc(id)}?fields=name&supportsAllDrives=true`)).json()) as { name: string }).name
