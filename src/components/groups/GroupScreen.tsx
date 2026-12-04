@@ -16,6 +16,7 @@ import { GroupSummary } from './GroupSummary'
 import { groupCategory } from '../../groups/categories'
 import { parsePaypalHandle, paypalUrl } from '../../lib/paypal'
 import { nowIso, uid } from '../../lib/ids'
+import { SwipeRow } from '../SwipeRow'
 import { Accordion, Field, GroupAvatar, MemberAvatar, Segmented, Sheet, Toggle } from '../ui'
 import { ask } from '../dialogs'
 import { locale, t } from '../../i18n'
@@ -77,7 +78,7 @@ export function GroupScreen({ id, onBack, embedded = false }: { id: string; onBa
         {closed && <p className="rounded-xl bg-line/40 p-3 text-sm text-muted" data-testid="group-closed">{t('Gruppo chiuso: resta leggibile ma non si aggiungono più spese.')}</p>}
         {!db && state.status !== 'error' && state.status !== 'auth' && <div className="flex justify-center py-10 text-muted"><Loader2 className="animate-spin" /></div>}
 
-        {db && tab === 'spese' && <Expenses db={db} me={me} onOpen={(tx) => setForm({ tx })} />}
+        {db && tab === 'spese' && <Expenses db={db} me={me} onOpen={(tx) => setForm({ tx })} onDelete={me ? (tx) => commit((d) => ({ ...d, transactions: d.transactions.filter((x) => x.id !== tx.id), deleted: { ...d.deleted, [tx.id]: new Date().toISOString() } })) : undefined} />}
         {db && tab === 'saldi' && <Balances db={db} me={me} owner={state.canShare} closed={closed} commit={commit} />}
         {db && tab === 'impostazioni' && <Settings id={id} db={db} me={me} owner={state.canShare} commit={commit} onGone={onBack} />}
       </div>
@@ -99,7 +100,10 @@ export function GroupScreen({ id, onBack, embedded = false }: { id: string; onBa
 
 const nameIn = (db: Db, id: string | null | undefined): string => db.members.find((m) => m.id === id)?.name ?? '?'
 
-function Expenses({ db, me, onOpen }: { db: Db; me: Member | null; onOpen: (tx: Transaction) => void }) {
+function Expenses({ db, me, onOpen, onDelete }: { db: Db; me: Member | null; onOpen: (tx: Transaction) => void; /** assente se non posso modificare (nessuna persona di questo account nel gruppo) */ onDelete?: (tx: Transaction) => void }) {
+  const remove = async (tx: Transaction) => {
+    if (onDelete && (await ask({ title: tx.type === 'transfer' ? t('Eliminare il pagamento?') : t('Eliminare la spesa?'), message: t('Sparisce per tutte le persone del gruppo.'), ok: t('Elimina'), danger: true }))) onDelete(tx)
+  }
   const days = useMemo(() => {
     const map = new Map<string, Transaction[]>()
     for (const tx of [...db.transactions].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.createdAt < b.createdAt ? 1 : -1))) {
@@ -125,14 +129,17 @@ function Expenses({ db, me, onOpen }: { db: Db; me: Member | null; onOpen: (tx: 
                 const ncom = (db.group?.comments ?? []).filter((c) => c.tx === tx.id).length
                 return (
                   <li key={tx.id}>
-                    <button className="flex w-full items-center gap-3 px-4 py-2.5 text-left" data-testid="gx-row" onClick={() => onOpen(tx)}>
+                    <SwipeRow testId="gx-row" onTap={() => onOpen(tx)} buttonClass="flex w-full items-center gap-3 px-4 py-2.5 text-left" actions={onDelete ? [
+                      { label: 'Modifica', ariaLabel: 'Modifica spesa', icon: <Pencil size={18} />, className: 'bg-brand', onClick: () => onOpen(tx) },
+                      { label: 'Elimina', ariaLabel: 'Elimina spesa', icon: <Trash2 size={18} />, className: 'bg-exp', onClick: () => void remove(tx) },
+                    ] : []}>
                       {cat && <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand" data-testid="gx-row-cat" title={cat.label()}><cat.icon size={17} /></span>}
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5 truncate text-[15px] font-semibold"><span className="truncate">{settle ? t('{a} ha pagato {b}', { a: nameIn(db, from), b: nameIn(db, to) }) : tx.title}</span>{tx.receipt && <Camera size={13} className="shrink-0 text-muted" aria-label={t('Con scontrino')} data-testid="gx-row-receipt" />}{ncom > 0 && <span className="flex shrink-0 items-center gap-0.5 text-[11px] font-normal text-muted" data-testid="gx-row-comments"><MessageCircle size={12} />{ncom}</span>}</span>
                         <span className="block truncate text-xs text-muted">{settle ? t('Pagamento tra persone') : tx.paidBy ? t('Pagata da {name} · divisa tra {n}', { name: nameIn(db, tx.paidBy), n: tx.participants.length }) : t('Pagata da più persone · divisa tra {n}', { n: tx.participants.length })}{mine ? '' : ''}</span>
                       </span>
                       <span className={`text-[15px] font-semibold tabular-nums ${settle ? 'text-trf' : 'text-exp'}`}>{formatMoney(tx.amount)}</span>
-                    </button>
+                    </SwipeRow>
                   </li>
                 )
               })}

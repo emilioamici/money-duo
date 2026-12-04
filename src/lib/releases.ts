@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.9.0', date: '2026-12-13',
+    it: [
+      'Info App: i tasti LinkedIn e Instagram ora hanno la loro icona e c\'è anche il collegamento a GitHub.',
+      'Gruppi, scorrimento: scorrendo una spesa verso sinistra compaiono «Modifica» ed «Elimina»; scorrendo un gruppo nell\'elenco compaiono «Fissa» (o «Stacca») e «Archivia» (o «Ripristina»). Il gruppo fissato ora si riconosce dalla puntina accanto al nome.',
+    ],
+    en: [
+      'App info: the LinkedIn and Instagram buttons now have their icons, and there is a GitHub link too.',
+      'Groups, swiping: swiping an expense to the left shows «Edit» and «Delete»; swiping a group in the list shows «Pin» (or «Unpin») and «Archive» (or «Restore»). A pinned group is now recognised by the pin next to its name.',
+    ],
+  },
+  {
     version: '3.8.0', date: '2026-12-12',
     it: [
       'Sistemato su iPhone: toccando «Ho un codice» (nei Gruppi) o il campo del codice famiglia, la pagina si ingrandiva e la scheda restava tagliata a destra. Ora il campo ha la dimensione giusta e la schermata resta intera.',
@@ -71,12 +82,12 @@ export const RELEASES: Release[] = [
   {
     version: '3.4.0', date: '2026-12-08',
     it: [
-      'Gruppi: nuovo interruttore «Semplifica debiti» in Saldi, come in Splitwise, che solo chi ha creato il gruppo può attivare o spegnere. Di solito i saldi mostrano chi deve a chi per ogni spesa: Anna deve 10 a Luca, Luca deve 10 a Marco. Con «Semplifica debiti» l\'app guarda quanto ognuno deve dare o ricevere in tutto il gruppo e propone il minor numero di pagamenti: Anna paga 10 direttamente a Marco e Luca non deve più niente.',
+      'Gruppi: nuovo interruttore «Semplifica debiti» in Saldi, che solo chi ha creato il gruppo può attivare o spegnere. Di solito i saldi mostrano chi deve a chi per ogni spesa: Anna deve 10 a Luca, Luca deve 10 a Marco. Con «Semplifica debiti» l\'app guarda quanto ognuno deve dare o ricevere in tutto il gruppo e propone il minor numero di pagamenti: Anna paga 10 direttamente a Marco e Luca non deve più niente.',
       'Con «Semplifica debiti» nessuno paga o riceve una cifra diversa da prima: cambiano solo le coppie, quindi i pagamenti sono al massimo uno in meno delle persone (con 4 persone, al massimo 3). Puoi spegnerlo quando vuoi e tornare ai saldi spesa per spesa; vale per tutto il gruppo, e chi non l\'ha creato vede solo un avviso.',
       'Gruppi: le impostazioni del gruppo (nome e date, inviti, persone, chiusura, eliminazione) si cambiano solo da chi l\'ha creato; gli altri possono archiviarlo o uscirne, e la scheda lo spiega.',
     ],
     en: [
-      'Groups: new «Simplify debts» switch in Balances, as in Splitwise, which only the group\'s creator can turn on or off. Normally the balances show who owes whom for each expense: Anna owes Luca 10, Luca owes Marco 10. With «Simplify debts» the app looks at how much each person has to pay or receive across the whole group and suggests the fewest payments: Anna pays Marco 10 directly and Luca owes nothing.',
+      'Groups: new «Simplify debts» switch in Balances, which only the group\'s creator can turn on or off. Normally the balances show who owes whom for each expense: Anna owes Luca 10, Luca owes Marco 10. With «Simplify debts» the app looks at how much each person has to pay or receive across the whole group and suggests the fewest payments: Anna pays Marco 10 directly and Luca owes nothing.',
       'With «Simplify debts» nobody pays or receives a different total than before: only the pairs change, so there are at most one fewer payments than people (with 4 people, at most 3). You can turn it off any time and go back to expense-by-expense balances; it applies to the whole group, and members who did not create it only see a notice.',
       'Groups: the group\'s settings (name and dates, invitations, people, closing, deletion) can only be changed by its creator; the others can archive it or leave, and the tab says so.',
     ],
@@ -173,13 +184,13 @@ export const RELEASES: Release[] = [
   {
     version: '2.0.0', date: '2026-12-04',
     it: [
-      'Money Duo 2.0: i Gruppi. Dal pulsante «Gruppi» (sotto le persone, nella pagina Transazioni) crei un gruppo temporaneo, per esempio per un viaggio o un evento, e dividi le spese con altre persone come in Splitwise.',
+      'Money Duo 2.0: i Gruppi. Dal pulsante «Gruppi» (sotto le persone, nella pagina Transazioni) crei un gruppo temporaneo, per esempio per un viaggio o un evento, e dividi le spese con altre persone.',
       'Gli ospiti non hanno bisogno di una famiglia in Money Duo: li inviti con la loro email Google (o con un link) e fanno l\'accesso con il loro account Google. Vedono solo il gruppo, con le spese, i saldi («chi deve a chi») e i pagamenti.',
       'Chi ha la famiglia può registrare una spesa del gruppo dal proprio conto, oppure scegliere una spesa già presente nei suoi conti e portarla nel gruppo: la spesa resta tra le sue e mostra l\'etichetta del gruppo.',
       'Un gruppo si può chiudere a fine viaggio (resta leggibile) o eliminare; chi non è il creatore può uscirne. Il gruppo è un file nel Drive di chi lo crea.',
     ],
     en: [
-      'Money Duo 2.0: Groups. From the «Groups» button (below the people tabs, on the Transactions page) you create a temporary group, for example for a trip or an event, and split expenses with other people like in Splitwise.',
+      'Money Duo 2.0: Groups. From the «Groups» button (below the people tabs, on the Transactions page) you create a temporary group, for example for a trip or an event, and split expenses with other people.',
       'Guests don\'t need a family in Money Duo: you invite them with their Google email (or with a link) and they sign in with their Google account. They only see the group, with the expenses, the balances («who owes whom») and the payments.',
       'If you have a family, you can record a group expense from your own account, or pick an expense already on your accounts and bring it into the group: the expense stays among yours and shows the group label.',
       'A group can be closed at the end of the trip (it stays readable) or deleted; anyone who isn\'t the creator can leave it. The group is a file in the creator\'s Drive.',

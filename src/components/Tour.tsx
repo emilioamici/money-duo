@@ -82,7 +82,7 @@ const COPY: Record<StepId, { title: () => string; body: () => string }> = {
   accounts: { title: () => t('Conti'), body: () => t('Conti correnti, carte e contanti con il loro saldo. Qui trovi anche i conti split: chi deve cosa a chi, con il pulsante per saldare.') },
   stats: { title: () => t('Statistiche'), body: () => t('Dove vanno i soldi: per categoria, nel tempo, e quanta liquidità hai nel mese.') },
   extras: { title: () => t('Carte fedeltà'), body: () => t('Le carte fedeltà con il codice a barre sempre in tasca: il pulsante in alto nelle Transazioni le apre, e puoi aggiungerne una con la fotocamera.') },
-  groups: { title: () => t('Gruppi'), body: () => t('Dividi le spese di un viaggio o di un evento con altre persone, come in Splitwise: gli ospiti entrano con il loro account Google e vedono solo il gruppo. Qui crei un gruppo, entri con un codice e vedi chi deve cosa.') },
+  groups: { title: () => t('Gruppi'), body: () => t('Dividi le spese di un viaggio o di un evento con altre persone: gli ospiti entrano con il loro account Google e vedono solo il gruppo. Qui crei un gruppo, entri con un codice e vedi chi deve cosa.') },
   settings: { title: () => t('Impostazioni'), body: () => t('Qui inviti il partner nella famiglia, controlli la sincronizzazione, attivi le notifiche e il blocco con Face ID, scegli aspetto e lingua. Puoi rivedere questa guida da Impostazioni → «Guida all\'uso».') },
 }
 

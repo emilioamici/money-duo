@@ -345,7 +345,7 @@ export function familyBalances(db: Db, txs: Transaction[]): Debt[] {
 }
 
 /**
- * «Semplifica debiti» (come Splitwise): dai debiti tra coppie si ricava il saldo netto di ogni persona (quanto deve avere meno quanto deve dare)
+ * «Semplifica debiti»: dai debiti tra coppie si ricava il saldo netto di ogni persona (quanto deve avere meno quanto deve dare)
  * e si propongono il minor numero di pagamenti che azzera tutto: si abbina sempre chi deve di più a chi deve ricevere di più.
  * Con N persone i pagamenti sono al massimo N−1 (anche se i debiti di partenza erano di più); la somma da pagare per persona non cambia.
  * Esempio: Anna deve 10 a Luca e Luca deve 10 a Marco → Anna paga 10 direttamente a Marco, e Luca non deve più niente.
