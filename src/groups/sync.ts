@@ -160,7 +160,7 @@ export class GroupSync {
       this.version = version
       this.save()
       this.set({ status: this.dirty ? 'pending' : 'synced' })
-      if (this.state.db) updateGroup(this.id, { name: this.state.db.family.name, closed: !!this.state.db.group?.closed, startsAt: this.state.db.group?.startsAt, endsAt: this.state.db.group?.endsAt })
+      if (this.state.db) updateGroup(this.id, { name: this.state.db.family.name, closed: !!this.state.db.group?.closed, startsAt: this.state.db.group?.startsAt, endsAt: this.state.db.group?.endsAt, icon: this.state.db.group?.icon })
       // il creatore, con l'accesso persistente, affida il gruppo al ponte del Worker: gli ospiti entrano senza il Selettore di Google
       if (canShare && me && ownerEmail && ownerEmail.toLowerCase() === me.email.toLowerCase() && !isBridged(this.id)) void ensureRegistered(this.id, token, { owner: true })
       if (this.dirty) this.debounce = setTimeout(() => void this.syncNow(), 1000)

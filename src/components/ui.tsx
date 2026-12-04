@@ -6,6 +6,7 @@ import type { Member } from '../types'
 import { useApp } from '../store/AppProvider'
 import { MascotImg } from './Mascots'
 import { t } from '../i18n'
+import { isGroupIcon } from '../lib/groupIcon'
 
 /** Finestre aperte, dalla più vecchia alla più recente: Esc chiude solo l'ultima. */
 const sheetStack: symbol[] = []
@@ -114,6 +115,16 @@ export function Toggle({ checked, onChange, label, hint, testId }: { checked: bo
 export function MemberAvatar({ name, color, size = 32 }: { name: string; color: string; size?: number }) {
   return (
     <span className="flex shrink-0 items-center justify-center rounded-full font-bold text-white" style={{ width: size, height: size, background: color, fontSize: size * 0.42 }}>
+      {name.trim().charAt(0).toUpperCase() || '?'}
+    </span>
+  )
+}
+
+/** Icona rotonda di un gruppo: la foto scelta (ritagliata a cerchio) o, se manca, un cerchio con l'iniziale. */
+export function GroupAvatar({ name, icon, size = 40 }: { name: string; icon?: string; size?: number }) {
+  if (icon && isGroupIcon(icon)) return <img src={icon} alt="" data-testid="group-icon" className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
+  return (
+    <span className="flex shrink-0 items-center justify-center rounded-full bg-brand/15 font-bold text-brand" style={{ width: size, height: size, fontSize: size * 0.42 }}>
       {name.trim().charAt(0).toUpperCase() || '?'}
     </span>
   )

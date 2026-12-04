@@ -866,4 +866,8 @@ export const EN: Record<string, string> = {
   "{who} ha condiviso con te il conto «{name}»": "{who} shared the account “{name}” with you",
   "È il nome dopo paypal.me/ nel tuo link (lo crei dall'app PayPal → «Il mio link PayPal.Me»). Gli altri membri lo useranno per rimborsarti: sarà visibile a tutta la famiglia.": "It is the name after paypal.me/ in your link (you create it in the PayPal app → “My PayPal.Me link”). The other members will use it to repay you: it will be visible to the whole family.",
   "È {name} (membro senza account)": "That is {name} (member without an account)",
+  "Non riesco a usare questa foto: prova con un'altra.": "I cannot use this photo: try another one.",
+  "Cambia foto": "Change photo",
+  "Aggiungi una foto": "Add a photo",
+  "Togli la foto": "Remove photo",
 }

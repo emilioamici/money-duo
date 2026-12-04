@@ -7,10 +7,11 @@ import * as drive from '../../sync/drive'
 import { ensureRegistered } from '../../sync/bridge'
 import { inviteLink } from '../../sync/invite'
 import { forgetGroupSync, useGroup, type GroupStatus } from '../../groups/sync'
+import { shrinkToGroupIcon } from '../../lib/groupIcon'
 import { getGroups, markLeft, removeGroup, updateGroup } from '../../groups/registry'
 import { addPerson, buildSettlement, canDeleteGroup, dateRangeLabel, debtsOf, isClosed, memberByEmail, removePerson, totalSpent, totalsOf } from '../../groups/model'
 import { GroupExpenseForm } from './GroupExpenseForm'
-import { Accordion, Field, MemberAvatar, Segmented, Sheet, Toggle } from '../ui'
+import { Accordion, Field, GroupAvatar, MemberAvatar, Segmented, Sheet, Toggle } from '../ui'
 import { ask } from '../dialogs'
 import { locale, t } from '../../i18n'
 
@@ -45,8 +46,13 @@ export function GroupScreen({ id, onBack, embedded = false }: { id: string; onBa
         <button className={`flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[11px] font-semibold ${st.cls}`} onClick={syncNow}>{st.icon}{t(st.label)}</button>
       </div>
       <div className="px-4 pb-3 pt-2">
-        <h1 className="break-words text-2xl font-extrabold leading-tight tracking-tight" data-testid="group-title">{db?.family.name ?? '…'}</h1>
-        {db && dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale()) && <p className="text-sm text-muted" data-testid="group-dates">{dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale())}</p>}
+        <div className="flex items-center gap-3">
+          {db && <GroupAvatar name={db.family.name} icon={db.group?.icon} size={48} />}
+          <div className="min-w-0 flex-1">
+            <h1 className="break-words text-2xl font-extrabold leading-tight tracking-tight" data-testid="group-title">{db?.family.name ?? '…'}</h1>
+            {db && dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale()) && <p className="text-sm text-muted" data-testid="group-dates">{dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale())}</p>}
+          </div>
+        </div>
       </div>
       {/* Spese e Saldi: selettore a segmenti con la «lente» di vetro (Impostazioni si apre dall'ingranaggio) */}
       <div className="px-4">
@@ -304,7 +310,13 @@ function EditGroupSheet({ db, commit, onClose }: { db: Db; commit: (fn: (d: Db) 
   const [name, setName] = useState(db.family.name)
   const [start, setStart] = useState(db.group?.startsAt ?? '')
   const [end, setEnd] = useState(db.group?.endsAt ?? '')
+  const [icon, setIcon] = useState(db.group?.icon ?? '')
   const [error, setError] = useState('')
+  const pickIcon = async (f: File | undefined) => {
+    if (!f) return
+    const d = await shrinkToGroupIcon(f)
+    if (d) { setIcon(d); setError('') } else setError(t('Non riesco a usare questa foto: prova con un\'altra.'))
+  }
   const save = () => {
     if (!name.trim()) return setError(t('Dai un nome al gruppo.'))
     if (start && end && end < start) return setError(t('La data di fine non può essere prima di quella di inizio.'))
@@ -312,12 +324,22 @@ function EditGroupSheet({ db, commit, onClose }: { db: Db; commit: (fn: (d: Db) 
     commit((d) => ({
       ...d,
       family: { name: name.trim(), updatedAt: now },
-      group: { ...(d.group?.closed ? { closed: true } : {}), ...(start ? { startsAt: start } : {}), ...(end ? { endsAt: end } : {}) },
+      group: { ...(d.group?.closed ? { closed: true } : {}), ...(d.group?.simplify ? { simplify: true } : {}), ...(icon ? { icon } : {}), ...(start ? { startsAt: start } : {}), ...(end ? { endsAt: end } : {}) },
     }))
     onClose()
   }
   return (
     <Sheet open onClose={onClose} title={t('Modifica il gruppo')} footer={<button className="btn-primary w-full" data-testid="gx-edit-save" onClick={save}>{t('Salva')}</button>}>
+      <div className="mb-3 flex items-center gap-3">
+        <GroupAvatar name={name} icon={icon} size={64} />
+        <div className="flex flex-wrap gap-2">
+          <label className="btn-soft cursor-pointer text-sm">
+            {icon ? t('Cambia foto') : t('Aggiungi una foto')}
+            <input type="file" accept="image/*" className="sr-only" data-testid="gx-icon-input" onChange={(e) => { void pickIcon(e.target.files?.[0]); e.target.value = '' }} />
+          </label>
+          {icon && <button type="button" className="btn-soft text-sm" data-testid="gx-icon-remove" onClick={() => setIcon('')}>{t('Togli la foto')}</button>}
+        </div>
+      </div>
       <Field label={t('Nome del gruppo')}><input className="input" data-testid="gx-edit-name" value={name} onChange={(e) => { setName(e.target.value); setError('') }} /></Field>
       <div className="grid grid-cols-2 gap-3 [&>div]:min-w-0">
         <Field label={t('Dal')}><input type="date" className="input" data-testid="gx-edit-start" value={start} onChange={(e) => { setStart(e.target.value); setError('') }} /></Field>
