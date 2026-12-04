@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.10.0', date: '2026-12-14',
+    it: [
+      'Info App: i tasti LinkedIn, Instagram e GitHub ora stanno tutti sulla stessa riga, di uguale larghezza, con l\'icona sopra il nome.',
+    ],
+    en: [
+      'App info: the LinkedIn, Instagram and GitHub buttons now sit on one row, all the same width, with the icon above the name.',
+    ],
+  },
+  {
     version: '3.9.0', date: '2026-12-13',
     it: [
       'Info App: i tasti LinkedIn e Instagram ora hanno la loro icona e c\'è anche il collegamento a GitHub.',
