@@ -17,6 +17,21 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.2.0', date: '2026-12-07',
+    it: [
+      'I Gruppi sono ora una sezione dell\'app: li trovi nella barra in basso, insieme a Transazioni, Statistiche, Conti e Impostazioni (sul computer, nel menu a sinistra). Non c\'è più il pulsante «Gruppi» sopra le Transazioni.',
+      'Nella guida all\'uso c\'è un passo dedicato ai Gruppi.',
+      'Nuova icona di Money Duo: i due gattini su sfondo blu notte e oro. Su iPhone, per vederla nella schermata Home, togli l\'icona vecchia e aggiungi di nuovo l\'app.',
+      'In Impostazioni la scheda «Info App» è ora l\'ultima.',
+    ],
+    en: [
+      'Groups are now a section of the app: you find them in the bottom bar, together with Transactions, Statistics, Accounts and Settings (on a computer, in the left menu). The «Groups» button above Transactions is gone.',
+      'The user guide has a step dedicated to Groups.',
+      'New Money Duo icon: the two kittens on a midnight-blue and gold background. On iPhone, to see it on your Home Screen, remove the old icon and add the app again.',
+      'In Settings the «App Info» section is now the last one.',
+    ],
+  },
+  {
     version: '3.1.0', date: '2026-12-06',
     it: [
       'Effetto vetro più trasparente, come nelle linee guida Apple: barra delle schede, pulsanti, fogli e avvisi lasciano vedere e sfocare ciò che hanno dietro, con più luce sui bordi. Lo sfondo ha macchie di colore più vive da rifrangere. Il testo resta ben leggibile; con «Riduci trasparenza» il vetro diventa pieno come prima.',

@@ -15,11 +15,11 @@ export function isInstalled(): boolean {
   } catch { return false }
 }
 
-export type StepId = 'welcome' | 'install' | 'notifications' | 'home' | 'add' | 'accounts' | 'stats' | 'extras' | 'settings'
+export type StepId = 'welcome' | 'install' | 'notifications' | 'home' | 'add' | 'accounts' | 'stats' | 'extras' | 'groups' | 'settings'
 export interface TourStep {
   id: StepId
   /** scheda da aprire per questo passo */
-  tab?: 'home' | 'stats' | 'accounts' | 'settings'
+  tab?: 'home' | 'stats' | 'accounts' | 'groups' | 'settings'
   /** elemento da evidenziare (attributo data-tour) */
   target?: string
 }
@@ -33,6 +33,7 @@ export const TOUR_STEPS: TourStep[] = [
   { id: 'accounts', tab: 'accounts', target: 'tab-accounts' },
   { id: 'stats', tab: 'stats', target: 'tab-stats' },
   { id: 'extras', tab: 'home', target: 'pills' },
+  { id: 'groups', tab: 'groups', target: 'tab-groups' },
   { id: 'settings', tab: 'settings', target: 'tab-settings' },
 ]
 

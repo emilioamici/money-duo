@@ -27,7 +27,7 @@ const STATUS: Record<GroupStatus, { icon: ReactNode; label: string; cls: string 
 }
 
 /** Un gruppo: spese, saldi tra le persone e persone. */
-export function GroupScreen({ id, onBack }: { id: string; onBack: () => void }) {
+export function GroupScreen({ id, onBack, embedded = false }: { id: string; onBack: () => void; /** dentro l'app con la barra delle schede in basso: il pulsante «Aggiungi spesa» sta sopra la barra */ embedded?: boolean }) {
   const { state, commit, syncNow, me } = useGroup(id)
   const [tab, setTab] = useState<Tab>('spese')
   const [form, setForm] = useState<{ tx?: Transaction } | null>(null)
@@ -55,7 +55,7 @@ export function GroupScreen({ id, onBack }: { id: string; onBack: () => void }) 
         ))}
       </div>
 
-      <div className="flex-1 space-y-3 px-4 pb-32 pt-3">
+      <div className={`flex-1 space-y-3 px-4 pt-3 ${embedded ? 'pb-48' : 'pb-32'}`}>
         {state.status === 'auth' && (
           <div className="rounded-xl bg-warn/15 p-3 text-sm text-warn">
             <p>{state.error ?? t('Per sincronizzare accedi di nuovo con Google.')}</p>
@@ -72,7 +72,7 @@ export function GroupScreen({ id, onBack }: { id: string; onBack: () => void }) 
       </div>
 
       {db && me && tab !== 'impostazioni' && !closed && (
-        <div className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-lg px-4 pb-6">
+        <div className={`fixed inset-x-0 z-30 mx-auto max-w-lg px-4 ${embedded ? 'bottom-[calc(5.75rem+env(safe-area-inset-bottom))] md:bottom-6' : 'bottom-0 pb-6'}`}>
           <button className="btn-primary w-full !py-3.5" data-testid="gx-add" onClick={() => setForm({})}><Plus size={20} />{t('Aggiungi spesa')}</button>
         </div>
       )}

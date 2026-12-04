@@ -1,6 +1,5 @@
 import { useState, useSyncExternalStore } from 'react'
-import { createPortal } from 'react-dom'
-import { Keyboard, Loader2, LogOut, Plus, Users, X } from 'lucide-react'
+import { Keyboard, Loader2, LogOut, Plus, Users } from 'lucide-react'
 import { engine } from '../../sync/engine'
 import { parseFamilyCode } from '../../sync/invite'
 import { getGroups, subscribeGroups } from '../../groups/registry'
@@ -15,10 +14,10 @@ import { locale, t } from '../../i18n'
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 /**
- * Elenco dei gruppi: crea un gruppo, entra con un codice, apri un gruppo. Chi ha la famiglia lo apre da un pulsante sopra le Transazioni;
+ * Elenco dei gruppi: crea un gruppo, entra con un codice, apri un gruppo. Chi ha la famiglia lo trova come scheda della barra in basso (`embedded`);
  * un ospite (solo gruppi) lo vede come unica schermata dell'app.
  */
-export function GroupsHome({ guest = false, onClose, onFamily }: { guest?: boolean; onClose?: () => void; onFamily?: () => void }) {
+export function GroupsHome({ guest = false, embedded = false, onFamily }: { guest?: boolean; /** dentro l'app con la barra delle schede in basso */ embedded?: boolean; onFamily?: () => void }) {
   const groups = useSyncExternalStore(subscribeGroups, getGroups)
   const signedIn = useSyncExternalStore(engine.subscribe, () => !!engine.getSnapshot().signedIn)
   const email = useSyncExternalStore(engine.subscribe, () => engine.getSnapshot().email)
@@ -29,7 +28,7 @@ export function GroupsHome({ guest = false, onClose, onFamily }: { guest?: boole
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
 
-  if (openId && groups.some((g) => g.id === openId)) return <GroupScreen id={openId} onBack={() => setOpenId(null)} />
+  if (openId && groups.some((g) => g.id === openId)) return <GroupScreen id={openId} embedded={embedded} onBack={() => setOpenId(null)} />
   const active = groups.filter((g) => !g.archived)
   const old = groups.filter((g) => g.archived)
   const item = (g: (typeof groups)[number]) => (
@@ -50,10 +49,9 @@ export function GroupsHome({ guest = false, onClose, onFamily }: { guest?: boole
   })
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-lg flex-col px-4 pb-10 pt-safe">
+    <div className={`mx-auto flex max-w-lg flex-col px-4 pt-safe ${embedded ? 'pb-4' : 'min-h-dvh pb-10'}`}>
       <div className="flex items-center gap-2 pt-3">
         <h1 className="min-w-0 flex-1 text-3xl font-extrabold tracking-tight" data-testid="groups-title">{t('Gruppi')}</h1>
-        {onClose && <button className="tool-btn" aria-label={t('Chiudi')} data-testid="groups-close" onClick={onClose}><X size={22} /></button>}
       </div>
       <p className="mb-4 mt-1 text-sm text-muted">{t('Dividi le spese di un viaggio o di un evento con altre persone, anche senza che abbiano Money Duo: entrano con il loro account Google.')}</p>
 
@@ -109,9 +107,4 @@ export function GroupsHome({ guest = false, onClose, onFamily }: { guest?: boole
       {err && !mode && <p className="mt-3 text-sm font-medium text-exp">{err}</p>}
     </div>
   )
-}
-
-/** L'elenco dei gruppi a tutto schermo, sopra la barra di navigazione (si monta direttamente nella pagina, fuori dalle schede animate). */
-export function GroupsOverlay({ onClose }: { onClose: () => void }) {
-  return createPortal(<div className="fixed inset-0 z-40 overflow-y-auto bg-bg" data-testid="groups-overlay"><GroupsHome onClose={onClose} /></div>, document.body)
 }

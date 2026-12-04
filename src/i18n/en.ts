@@ -270,6 +270,8 @@ export const EN: Record<string, string> = {
   "Attiva le notifiche": "Turn on notifications",
   "Vuoi ricevere le notifiche?": "Do you want to receive notifications?",
   "Non ora": "Not now",
+  "Le carte fedeltà con il codice a barre sempre in tasca: il pulsante in alto nelle Transazioni le apre, e puoi aggiungerne una con la fotocamera.": "Your loyalty cards with their barcode always in your pocket: the button at the top of Transactions opens them, and you can add one with the camera.",
+  "Dividi le spese di un viaggio o di un evento con altre persone, come in Splitwise: gli ospiti entrano con il loro account Google e vedono solo il gruppo. Qui crei un gruppo, entri con un codice e vedi chi deve cosa.": "Split the expenses of a trip or an event with other people, as in Splitwise: guests join with their Google account and only see the group. Here you create a group, join with a code and see who owes what.",
   "Troppi tentativi: riprova tra {s} secondi.": "Too many attempts: try again in {s} seconds.",
   "Codice errato.": "Wrong code.",
   "Oppure inserisci il codice di sblocco a 6 cifre": "Or enter your 6-digit unlock code",
