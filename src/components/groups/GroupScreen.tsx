@@ -10,7 +10,7 @@ import { forgetGroupSync, useGroup, type GroupStatus } from '../../groups/sync'
 import { getGroups, markLeft, removeGroup, updateGroup } from '../../groups/registry'
 import { addPerson, buildSettlement, canDeleteGroup, dateRangeLabel, debtsOf, isClosed, memberByEmail, removePerson, totalSpent, totalsOf } from '../../groups/model'
 import { GroupExpenseForm } from './GroupExpenseForm'
-import { Accordion, Field, MemberAvatar, Segmented, Sheet } from '../ui'
+import { Accordion, Field, MemberAvatar, Segmented, Sheet, Toggle } from '../ui'
 import { ask } from '../dialogs'
 import { locale, t } from '../../i18n'
 
@@ -65,7 +65,7 @@ export function GroupScreen({ id, onBack, embedded = false }: { id: string; onBa
         {!db && state.status !== 'error' && state.status !== 'auth' && <div className="flex justify-center py-10 text-muted"><Loader2 className="animate-spin" /></div>}
 
         {db && tab === 'spese' && <Expenses db={db} me={me} onOpen={(tx) => setForm({ tx })} />}
-        {db && tab === 'saldi' && <Balances db={db} me={me} closed={closed} commit={commit} />}
+        {db && tab === 'saldi' && <Balances db={db} me={me} owner={state.canShare} closed={closed} commit={commit} />}
         {db && tab === 'impostazioni' && <Settings id={id} db={db} me={me} owner={state.canShare} commit={commit} onGone={onBack} />}
       </div>
 
@@ -127,7 +127,7 @@ function Expenses({ db, me, onOpen }: { db: Db; me: Member | null; onOpen: (tx: 
   )
 }
 
-function Balances({ db, me, closed, commit }: { db: Db; me: Member | null; closed: boolean; commit: (fn: (d: Db) => Db) => void }) {
+function Balances({ db, me, owner, closed, commit }: { db: Db; me: Member | null; /** solo il creatore del gruppo può cambiare «Semplifica debiti» */ owner: boolean; closed: boolean; commit: (fn: (d: Db) => Db) => void }) {
   const debts = debtsOf(db)
   const totals = totalsOf(db).filter((x) => db.members.find((m) => m.id === x.member)?.active || x.paid || x.share)
   const mine = me ? totals.find((x) => x.member === me.id) : undefined
@@ -141,6 +141,12 @@ function Balances({ db, me, closed, commit }: { db: Db; me: Member | null; close
       </div>
       <div className="card p-4">
         <h2 className="mb-2 text-sm font-bold">{t('Chi deve a chi')}</h2>
+        {owner ? (
+          <Toggle testId="gx-simplify" checked={!!db.group?.simplify} label={t('Semplifica debiti')} hint={t('Meno pagamenti: se Anna deve 10 a Luca e Luca deve 10 a Marco, Anna paga Marco e Luca è a posto.')}
+            onChange={(v) => commit((d) => ({ ...d, group: { ...d.group, simplify: v ? true : undefined } }))} />
+        ) : db.group?.simplify ? (
+          <p className="mb-3 rounded-xl bg-bg p-3 text-xs text-muted" data-testid="gx-simplify-note">{t('Debiti semplificati dal creatore del gruppo: i pagamenti sono ridotti al minimo.')}</p>
+        ) : null}
         {debts.length === 0 ? <p className="text-sm text-muted" data-testid="gx-nodebts">{t('Siete tutti in pari')}</p> : (
           <ul className="space-y-2" data-testid="gx-debts">
             {debts.map((d) => (
@@ -275,7 +281,7 @@ function Settings({ id, db, me, owner, commit, onGone }: { id: string; db: Db; m
               <button className="btn-soft w-full" data-testid="gx-close" onClick={toggleClosed}>{closed ? t('Riapri il gruppo') : t('Chiudi il gruppo')}</button>
               <p className="text-xs text-muted">{t('Chiuso, il gruppo resta leggibile ma non si aggiungono più spese: utile a fine viaggio, dopo aver saldato i conti.')}</p>
             </>
-          ) : null}
+          ) : <p className="rounded-xl bg-bg p-3 text-xs text-muted" data-testid="gx-owner-only">{t('Solo chi ha creato il gruppo può modificarne le impostazioni (nome e date, inviti, persone, chiusura, eliminazione). Tu puoi archiviarlo o uscirne.')}</p>}
           <button className="btn-soft w-full" data-testid="gx-archive" onClick={archive}><Archive size={16} />{archived ? t('Togli dall\'archivio') : t('Archivia il gruppo')}</button>
           <p className="text-xs text-muted">{archived ? t('Torna tra i gruppi di questo dispositivo.') : t('Lo sposta tra i gruppi archiviati (i gruppi vecchi) di questo dispositivo: non cambia nulla per gli altri e puoi riaprirlo quando vuoi.')}</p>
           {owner ? (

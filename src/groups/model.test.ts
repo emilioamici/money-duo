@@ -65,6 +65,20 @@ describe('gruppi: creazione e persone', () => {
   })
 })
 
+describe('gruppi: «Semplifica debiti»', () => {
+  it('catena Anna → Luca → Emilio: senza flag due debiti, con il flag un solo pagamento', () => {
+    const { db: d0, e, a, l } = trip()
+    // Anna paga 10 € per Luca; Luca paga 10 € per Emilio
+    const db = expense(expense(d0, a, 1000, [{ member: a, amount: 1000 }], [l]), l, 1000, [{ member: l, amount: 1000 }], [e])
+    expect(debtsOf(db).map((d) => [d.debtor, d.creditor, d.amount]).sort()).toEqual([[e, l, 1000], [l, a, 1000]].sort())
+    const on = { ...db, group: { ...db.group, simplify: true } }
+    expect(debtsOf(on).map((d) => [d.debtor, d.creditor, d.amount])).toEqual([[e, a, 1000]])
+    // dopo il pagamento diretto Emilio → Anna, con il flag non resta nulla
+    const paid = { ...on, transactions: [...on.transactions, buildSettlement(e, a, 1000, null)] }
+    expect(debtsOf(paid)).toEqual([])
+  })
+})
+
 describe('gruppi: spese, saldi e pagamenti', () => {
   it('una spesa pagata da uno e divisa in tre: gli altri due devono la loro quota', () => {
     const { db: d0, e, a, l } = trip()

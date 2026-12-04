@@ -1,6 +1,6 @@
 import type { Account, Db, Member, SplitMode, Transaction } from '../types'
 import { createDefaultDb, MEMBER_COLORS } from '../lib/defaults'
-import { expenseShares, familyBalances, txPayments, type Debt } from '../lib/calc'
+import { expenseShares, familyBalances, simplifyDebts, txPayments, type Debt } from '../lib/calc'
 import { nowIso, uid } from '../lib/ids'
 import { t } from '../i18n'
 
@@ -129,7 +129,8 @@ export function buildSettlement(from: string, to: string, amount: number, by: st
 export const isSettlement = (tx: Transaction): boolean => tx.type === 'transfer'
 
 /** Chi deve soldi a chi (saldi semplificati tra le persone), già al netto dei pagamenti registrati. */
-export const debtsOf = (db: Db): Debt[] => familyBalances(db, db.transactions)
+/** Chi deve a chi: debiti tra coppie, oppure ridotti al minimo se il creatore ha attivato «Semplifica debiti». */
+export const debtsOf = (db: Db): Debt[] => (db.group?.simplify ? simplifyDebts(familyBalances(db, db.transactions)) : familyBalances(db, db.transactions))
 
 export interface PersonTotals { member: string; paid: number; share: number; sent: number; received: number; net: number }
 

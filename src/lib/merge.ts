@@ -264,7 +264,7 @@ export function parseDb(input: unknown): Db {
     transactions,
     favorites,
     loyaltyCards,
-    ...(isObj(raw.group) ? { group: { ...(raw.group.closed === true ? { closed: true } : {}), ...(/^\d{4}-\d{2}-\d{2}$/.test(str(raw.group.startsAt)) ? { startsAt: str(raw.group.startsAt) } : {}), ...(/^\d{4}-\d{2}-\d{2}$/.test(str(raw.group.endsAt)) ? { endsAt: str(raw.group.endsAt) } : {}) } } : {}),
+    ...(isObj(raw.group) ? { group: { ...(raw.group.closed === true ? { closed: true } : {}), ...(raw.group.simplify === true ? { simplify: true } : {}), ...(/^\d{4}-\d{2}-\d{2}$/.test(str(raw.group.startsAt)) ? { startsAt: str(raw.group.startsAt) } : {}), ...(/^\d{4}-\d{2}-\d{2}$/.test(str(raw.group.endsAt)) ? { endsAt: str(raw.group.endsAt) } : {}) } } : {}),
     deleted,
   }
 }
