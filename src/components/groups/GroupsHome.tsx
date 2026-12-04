@@ -53,7 +53,7 @@ export function GroupsHome({ guest = false, onClose, onFamily }: { guest?: boole
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col px-4 pb-10 pt-safe">
       <div className="flex items-center gap-2 pt-3">
         <h1 className="min-w-0 flex-1 text-3xl font-extrabold tracking-tight" data-testid="groups-title">{t('Gruppi')}</h1>
-        {onClose && <button className="icon-btn" aria-label={t('Chiudi')} data-testid="groups-close" onClick={onClose}><X size={22} /></button>}
+        {onClose && <button className="tool-btn" aria-label={t('Chiudi')} data-testid="groups-close" onClick={onClose}><X size={22} /></button>}
       </div>
       <p className="mb-4 mt-1 text-sm text-muted">{t('Dividi le spese di un viaggio o di un evento con altre persone, anche senza che abbiano Money Duo: entrano con il loro account Google.')}</p>
 

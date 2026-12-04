@@ -82,12 +82,12 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 export function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: Array<{ value: T; label: string; color?: string }> }) {
   const group = `seg-${options.map((o) => o.value).join('-')}` // due selettori nella stessa pagina non si «rubano» l'indicatore
   return (
-    <div className="relative flex rounded-full border border-line bg-line/40 p-1">
+    <div className="trough relative flex rounded-full p-1">
       {options.map((o) => (
         <button key={o.value} type="button" data-testid={`seg-${o.value}`} onClick={() => onChange(o.value)}
-          className="relative flex-1 whitespace-nowrap rounded-full px-2 py-1.5 text-sm font-semibold transition active:scale-95">
+          className="relative flex-1 whitespace-nowrap rounded-full px-2 py-1.5 text-sm font-semibold transition-transform duration-300 [transition-timing-function:var(--spring)] active:scale-95">
           {value === o.value && (
-            <m.span layoutId={group} className="absolute inset-0 rounded-full bg-surface border border-line" transition={{ type: 'spring', stiffness: 500, damping: 35 }} />
+            <m.span layoutId={group} className="lens absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 500, damping: 35 }} />
           )}
           <span className={`relative ${value === o.value ? (o.color ?? 'text-brand') : 'text-muted'}`}>{o.label}</span>
         </button>
@@ -98,13 +98,14 @@ export function Segmented<T extends string>({ value, onChange, options }: { valu
 
 export function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
   return (
-    <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className="mb-3 flex w-full items-center justify-between gap-3 text-left">
+    <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className="group mb-3 flex w-full items-center justify-between gap-3 text-left">
       <span>
         <span className="block text-sm font-medium">{label}</span>
         {hint && <span className="block text-xs text-muted">{hint}</span>}
       </span>
-      <span className={`relative h-6 w-11 shrink-0 rounded-full transition ${checked ? 'bg-brand' : 'bg-line'}`}>
-        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-surface shadow transition-all ${checked ? 'left-[22px]' : 'left-0.5'}`} />
+      {/* il cursore è di vetro (lente) e si allarga mentre lo tocchi: il controllo «prende» il vetro quando è attivo */}
+      <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-300 ${checked ? 'bg-brand' : 'trough'}`}>
+        <span className={`lens absolute top-0.5 h-5 rounded-full transition-all duration-300 [transition-timing-function:var(--spring)] group-active:w-6 ${checked ? 'left-[22px] w-5 group-active:left-[18px]' : 'left-0.5 w-5'}`} />
       </span>
     </button>
   )

@@ -49,11 +49,11 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
           <div className="flex items-center gap-2">
             <SyncChip onClick={onOpenSync} />
             <NotificationBell />
-            <button className="icon-btn" aria-label={t('Filtri')} onClick={() => setFiltering(true)}>
+            <button className="tool-btn" aria-label={t('Filtri')} onClick={() => setFiltering(true)}>
               <SlidersHorizontal size={20} />
               {nFilters > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-onbrand">{nFilters}</span>}
             </button>
-            <button className="icon-btn" aria-label={t('Cerca')} onClick={() => { setSearch((s) => !s); if (search) { setText(''); setView({ q: '' }) } }}>{search ? <X size={20} /> : <Search size={20} />}</button>
+            <button className="tool-btn" aria-label={t('Cerca')} onClick={() => { setSearch((s) => !s); if (search) { setText(''); setView({ q: '' }) } }}>{search ? <X size={20} /> : <Search size={20} />}</button>
           </div>
         </div>
         {searching ? <p className="rounded-xl bg-brand/10 px-3 py-2 text-center text-sm font-semibold text-brand" data-testid="search-all">{t('Ricerca in tutte le transazioni, di ogni periodo')}</p> : <MonthNav />}
@@ -64,10 +64,10 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
       <div className="space-y-3 px-4">
         <MascotPeek kind="mochi" badge={
           <div className="flex gap-2" data-tour="pills">
-            <button className="flex items-center gap-1.5 rounded-full bg-brand px-3.5 py-2 text-xs font-bold text-onbrand transition active:scale-95" aria-label={t('Carte fedeltà')} data-testid="loyalty-btn" onClick={() => setLoyalty(true)}>
+            <button className="pill pill-on" aria-label={t('Carte fedeltà')} data-testid="loyalty-btn" onClick={() => setLoyalty(true)}>
               <ScanBarcode size={16} />{t('Carte fedeltà')}
             </button>
-            <button className="flex items-center gap-1.5 rounded-full border border-brand bg-surface px-3.5 py-2 text-xs font-bold text-brand transition active:scale-95" aria-label={t('Gruppi')} data-testid="groups-btn" onClick={() => setGroups(true)}>
+            <button className="pill" aria-label={t('Gruppi')} data-testid="groups-btn" onClick={() => setGroups(true)}>
               <Users size={16} />{t('Gruppi')}
             </button>
           </div>}>

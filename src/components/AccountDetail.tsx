@@ -25,10 +25,10 @@ export function AccountDetail({ account, onBack, onEdit }: { account: Account; o
     <div>
       <div className="space-y-3 px-4 pb-3 pt-safe">
         <div className="flex items-center gap-2 pt-3">
-          <button className="icon-btn" onClick={onBack} aria-label={t('Torna ai conti')}><ArrowLeft size={22} /></button>
+          <button className="tool-btn" onClick={onBack} aria-label={t('Torna ai conti')}><ArrowLeft size={22} /></button>
           <h1 className="min-w-0 flex-1 truncate text-2xl font-extrabold tracking-tight">{account.name}</h1>
           {account.group === 'credit' && <button className="btn-soft !px-3 !py-1.5 !text-xs" data-testid="card-settle" onClick={() => setSettle(true)}><HandCoins size={16} />{t('Pareggia')}</button>}
-          <button className="icon-btn" onClick={onEdit} aria-label={t('Modifica conto')}><Pencil size={20} /></button>
+          <button className="tool-btn" onClick={onEdit} aria-label={t('Modifica conto')}><Pencil size={20} /></button>
         </div>
         <MonthNav />
       </div>

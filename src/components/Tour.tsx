@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { ChevronRight, Compass, Download, EllipsisVertical, Share, SquarePlus, Check } from 'lucide-react'
 import { t, useLang } from '../i18n'
 import { Segmented, Sheet } from './ui'
+import { NotifyPanel, markNotifAsked } from './notifySetup'
 import { TOUR_STEPS, detectPlatform, isInstalled, markTourSeen, type Platform, type StepId } from '../lib/tour'
 
 type InstallEvent = Event & { prompt: () => Promise<unknown> }
@@ -75,6 +76,7 @@ export function InstallSheet({ onClose }: { onClose: () => void }) {
 const COPY: Record<StepId, { title: () => string; body: () => string }> = {
   welcome: { title: () => t('Benvenuto in Money Duo'), body: () => t('Un giro veloce (un minuto) per vedere dove sta tutto: le spese tue e di famiglia, i conti, i gruppi per dividere i costi. I dati restano nel tuo Google Drive.') },
   install: { title: () => t('Mettila nella schermata Home'), body: () => '' },
+  notifications: { title: () => t('Notifiche'), body: () => '' },
   home: { title: () => t('Transazioni'), body: () => t('Qui vedi le spese e le entrate del mese. Cambia mese in alto, filtra per persona e tocca una riga per modificarla; scorrendola la puoi eliminare.') },
   add: { title: () => t('Aggiungi'), body: () => t('Il tasto + crea una nuova transazione o uno split (una spesa da dividere), oppure apre i tuoi preferiti: le spese che ripeti spesso, pronte con un tocco.') },
   accounts: { title: () => t('Conti'), body: () => t('Conti correnti, carte e contanti con il loro saldo. Qui trovi anche i conti split: chi deve cosa a chi, con il pulsante per saldare.') },
@@ -132,30 +134,15 @@ export function Tour({ start, onClose, setTab }: { /** scheda da cui parte la gu
         <div className="glass-strong max-h-[80dvh] w-full max-w-md overflow-y-auto rounded-3xl p-5 shadow-xl">
           <p className="mb-1 text-xs font-semibold text-muted" data-testid="tour-count">{i + 1} / {TOUR_STEPS.length}</p>
           <h2 className="text-lg font-extrabold tracking-tight">{copy.title()}</h2>
-          {step.id === 'install' ? <div className="mt-3"><InstallGuide /></div> : <p className="mt-1.5 text-sm text-muted">{copy.body()}</p>}
+          {step.id === 'install' ? <div className="mt-3"><InstallGuide /></div> : step.id === 'notifications' ? <div className="mt-2"><NotifyPanel /></div> : <p className="mt-1.5 text-sm text-muted">{copy.body()}</p>}
           <div className="mt-4 flex items-center gap-2">
             {!last && <button className="px-2 py-2 text-sm font-semibold text-muted" data-testid="tour-skip" onClick={finish}>{t('Salta')}</button>}
             <span className="flex-1" />
             {i > 0 && <button className="btn-soft !px-4" data-testid="tour-back" onClick={() => setI(i - 1)}>{t('Indietro')}</button>}
-            <button className="btn-primary !px-5" data-testid="tour-next" onClick={() => (last ? finish() : setI(i + 1))}>{last ? t('Fine') : <>{t('Avanti')}<ChevronRight size={18} /></>}</button>
+            <button className="btn-primary !px-5" data-testid="tour-next" onClick={() => { if (step.id === 'notifications') markNotifAsked(); if (last) finish(); else setI(i + 1) }}>{last ? t('Fine') : <>{t('Avanti')}<ChevronRight size={18} /></>}</button>
           </div>
         </div>
       </div>
     </div>
-  )
-}
-
-/** Riga in Impostazioni che riapre la guida. */
-export function TourRow({ onTour, onInstall }: { onTour: () => void; onInstall: () => void }) {
-  useLang()
-  return (
-    <>
-      <button className="card flex w-full items-center gap-3 p-4 text-left" data-testid="tour-row" onClick={onTour}>
-        <Compass className="text-brand" /><span className="flex-1"><span className="block font-bold">{t('Guida all\'uso')}</span><span className="text-xs text-muted">{t('Un giro veloce dell\'app')}</span></span><ChevronRight className="text-muted" />
-      </button>
-      <button className="card flex w-full items-center gap-3 p-4 text-left" data-testid="install-row" onClick={onInstall}>
-        <SquarePlus className="text-brand" /><span className="flex-1"><span className="block font-bold">{t('Aggiungi alla schermata Home')}</span><span className="text-xs text-muted">{t('Come installare l\'app sul telefono')}</span></span><ChevronRight className="text-muted" />
-      </button>
-    </>
   )
 }

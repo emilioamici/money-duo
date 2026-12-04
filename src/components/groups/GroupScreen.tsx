@@ -38,7 +38,7 @@ export function GroupScreen({ id, onBack }: { id: string; onBack: () => void }) 
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
       <div className="flex items-center gap-2 px-4 pb-2 pt-safe">
-        <button className="icon-btn" aria-label={t('Torna ai gruppi')} data-testid="group-back" onClick={onBack}><ArrowLeft size={22} /></button>
+        <button className="tool-btn" aria-label={t('Torna ai gruppi')} data-testid="group-back" onClick={onBack}><ArrowLeft size={22} /></button>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-xl font-extrabold leading-tight tracking-tight" data-testid="group-title">{db?.family.name ?? '…'}</h1>
           {db && dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale()) && <p className="truncate text-xs text-muted" data-testid="group-dates">{dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale())}</p>}
@@ -49,7 +49,7 @@ export function GroupScreen({ id, onBack }: { id: string; onBack: () => void }) 
       <div role="tablist" className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-1">
         {([['spese', t('Spese'), Receipt], ['saldi', t('Saldi'), Scale], ['impostazioni', t('Impostazioni'), Settings2]] as const).map(([v, label, Icon]) => (
           <button key={v} role="tab" aria-selected={tab === v} data-testid={`seg-${v}`} onClick={() => setTab(v)}
-            className={`flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-bold transition active:scale-95 ${tab === v ? 'border-brand bg-brand text-onbrand' : 'border-brand bg-surface text-brand'}`}>
+            className={`pill !px-4 !text-sm ${tab === v ? 'pill-on' : ''}`}>
             <Icon size={16} />{label}
           </button>
         ))}
