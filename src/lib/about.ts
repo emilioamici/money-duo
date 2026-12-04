@@ -1,11 +1,11 @@
 /**
  * Riferimenti di chi ha creato l'app, mostrati in Impostazioni → Info App.
- * Un campo vuoto non compare: il repository non contiene dati personali, quindi chi pubblica l'app li imposta qui (https://…) se vuole mostrarli.
+ * Un campo vuoto non compare (i collegamenti devono iniziare con https://). Sono stati inseriti a richiesta del proprietario dell'app.
  */
 export const ABOUT = {
   author: '',
-  linkedin: '',
-  instagram: '',
+  linkedin: 'https://www.linkedin.com/in/emilioamici',
+  instagram: 'https://www.instagram.com/emilioamici',
 }
 
 export type AboutLinkId = 'linkedin' | 'instagram'

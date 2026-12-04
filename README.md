@@ -11,7 +11,7 @@ React + TypeScript + Vite + Tailwind CSS. Il database è un file JSON nel **Goog
 
 ## Funzioni
 - **Design Liquid Glass (3.0):** segue le linee guida di Apple (Human Interface Guidelines): il vetro è solo lo strato dei comandi che galleggia sopra il contenuto (barra delle schede, pulsanti in alto, tasto +, selettori, fogli, avvisi), mai su carte ed elenchi; niente vetro su vetro; la tinta solo sull'azione principale; pressione con molla; sfocatura ai bordi di scorrimento; superfici piene con «Riduci trasparenza» o «Aumenta contrasto» e nessun rimbalzo con «Riduci movimento». Il CSS sta in `src/index.css`.
-- **Info App:** in Impostazioni, versione, cronologia delle novità, guida all'uso da rifare e installazione; l'autore e i collegamenti si mostrano solo se impostati in `src/lib/about.ts` (vuoti di proposito: nessun dato personale nel repository).
+- **Info App:** in Impostazioni, versione, cronologia delle novità, guida all'uso da rifare e installazione; i collegamenti LinkedIn e Instagram dell'autore (e il nome, se impostato) stanno in `src/lib/about.ts` e si mostrano solo se compilati.
 - **Famiglia:** il capofamiglia crea il database scegliendo la **cartella di Drive** dove salvarlo, poi **invita i membri con la loro email Google** da Impostazioni → Famiglia. Nessun limite al numero di membri; i membri si possono rimuovere (l'accesso al file viene revocato e lo storico resta).
 - **Conti:** ogni conto è **personale** (un membro), **condiviso con più membri** (selezionabili) o di **tutta la famiglia**. Saldo per conto e totale liquidità (con esclusione di investimenti/fondi vincolati), **aggiungi / nascondi / mostra** senza perdere lo storico.
 - **Categorie** e sottocategorie con icona e colore, aggiungi / nascondi / mostra (cascata sui figli).

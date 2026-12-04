@@ -23,14 +23,14 @@ export const RELEASES: Release[] = [
       'Pulsanti a capsula con una risposta al tocco a molla; il colore è riservato all\'azione principale e alla scelta attiva. L\'interruttore ha un cursore di vetro, e il tasto + fa uscire le sue voci con un\'animazione fluida.',
       'La pagina sfuma sotto la barra in alto quando scorri e sotto la barra delle schede. Con «Riduci trasparenza» o «Aumenta contrasto» il vetro diventa pieno e ben visibile; con «Riduci movimento» niente rimbalzi, solo dissolvenze.',
       'La guida all\'uso ora chiede anche se vuoi ricevere le notifiche; chi non ha mai deciso se riceverle se lo sente chiedere una volta, al prossimo accesso.',
-      'Nuova sezione Impostazioni → «Info App»: versione, cronologia delle novità, guida all\'uso da rifare quando vuoi e come aggiungere l\'app alla schermata Home.',
+      'Nuova sezione Impostazioni → «Info App»: versione, cronologia delle novità, guida all\'uso da rifare quando vuoi, come aggiungere l\'app alla schermata Home e i link LinkedIn e Instagram di chi l\'ha creata.',
     ],
     en: [
       'New «Liquid Glass» design across the whole app, following Apple\'s guidelines: glass is only the layer floating above the content (tab bar, top buttons, the + button, pickers, sheets and alerts); cards and lists stay normal surfaces so they read well.',
       'Capsule buttons with a springy response to touch; colour is reserved for the main action and the active choice. The switch has a glass knob, and the + button brings its items out with a fluid animation.',
       'The page fades under the top bar as you scroll and under the tab bar. With «Reduce Transparency» or «Increase Contrast» the glass becomes solid and clearly outlined; with «Reduce Motion» there are no bounces, only fades.',
       'The user guide now also asks whether you want notifications; if you have never decided about them, you will be asked once, the next time you open the app.',
-      'New Settings section → «App Info»: version, the changelog, the user guide to redo whenever you like, and how to add the app to the Home Screen.',
+      'New Settings section → «App Info»: version, the changelog, the user guide to redo whenever you like, how to add the app to the Home Screen, and the LinkedIn and Instagram links of its creator.',
     ],
   },
   {
