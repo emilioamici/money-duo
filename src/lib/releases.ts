@@ -17,17 +17,24 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '2.3.0', date: '2026-12-06',
+    it: [
+      'Nuovo stile «Liquid Glass» più marcato: carte, pulsanti, campi, fogli e barre sono di vetro traslucido con luce sul bordo e ombre morbide, su uno sfondo con macchie di colore che si muovono piano (chiaro e scuro). Con «Riduci trasparenza» attivo sul telefono tornano superfici piene.',
+    ],
+    en: [
+      'A more pronounced «Liquid Glass» look: cards, buttons, fields, sheets and bars are translucent glass with a light edge and soft shadows, over a background of slowly moving colour blobs (light and dark). With «Reduce Transparency» on, solid surfaces come back.',
+    ],
+  },
+  {
     version: '2.2.0', date: '2026-12-05',
     it: [
       'Gruppi: sistemati i campi data e ora che su iPhone sbordavano dal modulo (modifica del gruppo e nuova spesa).',
       'Gruppi: la scheda «Persone» ora si chiama «Impostazioni» e le sue sezioni (Persone, Invita, Gruppo) si aprono e si chiudono toccandole. Le schede del gruppo (Spese, Saldi, Impostazioni) hanno ora lo stile a pillole, come i pulsanti Carte fedeltà e Gruppi.',
-      'Nuovo stile «Liquid Glass» più marcato: carte, pulsanti, campi, fogli e barre sono di vetro traslucido con luce sul bordo e ombre morbide, su uno sfondo con macchie di colore che si muovono piano (chiaro e scuro). Con «Riduci trasparenza» attivo sul telefono tornano superfici piene.',
       'Nuova guida all\'uso: la prima volta che apri l\'app ti accompagna per le schede principali, e include come aggiungere Money Duo alla schermata Home (iPhone, Android o computer). La rivedi quando vuoi da Impostazioni → «Guida all\'uso»; i soli passi dell\'installazione sono in «Aggiungi alla schermata Home».',
     ],
     en: [
       'Groups: fixed the date and time fields that overflowed the form on iPhone (edit group and new expense).',
       'Groups: the «People» tab is now called «Settings» and its sections (People, Invite, Group) open and close when tapped. The group tabs (Expenses, Balances, Settings) now have the pill style, like the Loyalty cards and Groups buttons.',
-      'A more pronounced «Liquid Glass» look: cards, buttons, fields, sheets and bars are translucent glass with a light edge and soft shadows, over a background of slowly moving colour blobs (light and dark). With «Reduce Transparency» on, solid surfaces come back.',
       'New user guide: the first time you open the app it walks you through the main tabs, and includes how to add Money Duo to your Home Screen (iPhone, Android or computer). You can see it again any time from Settings → «User guide»; just the installation steps are under «Add to Home Screen».',
     ],
   },
