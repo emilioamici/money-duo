@@ -15,7 +15,7 @@ export function isInstalled(): boolean {
   } catch { return false }
 }
 
-export type StepId = 'welcome' | 'install' | 'home' | 'add' | 'accounts' | 'stats' | 'extras' | 'settings'
+export type StepId = 'welcome' | 'install' | 'notifications' | 'home' | 'add' | 'accounts' | 'stats' | 'extras' | 'settings'
 export interface TourStep {
   id: StepId
   /** scheda da aprire per questo passo */
@@ -27,6 +27,7 @@ export interface TourStep {
 export const TOUR_STEPS: TourStep[] = [
   { id: 'welcome' },
   { id: 'install' },
+  { id: 'notifications' },
   { id: 'home', tab: 'home', target: 'tab-home' },
   { id: 'add', tab: 'home', target: 'add' },
   { id: 'accounts', tab: 'accounts', target: 'tab-accounts' },

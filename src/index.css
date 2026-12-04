@@ -30,6 +30,7 @@
   --blob-a: 255 160 80 / 0.38;
   --blob-b: 255 205 150 / 0.5;
   --blob-c: 240 130 110 / 0.28;
+  --spring: cubic-bezier(.3, 1.45, .5, 1);
   color-scheme: light dark;
 }
 :root[data-theme='light'] { color-scheme: light; }
@@ -105,42 +106,74 @@ input, textarea { -webkit-touch-callout: default; }
 button { @apply select-none; }
 
 @layer components {
-  /* Liquid Glass: superfici traslucide che sfocano e saturano lo sfondo colorato, con luce sul bordo alto (riflesso) e ombra morbida.
-     Il testo resta su un velo opaco al 70-90%: il contrasto 4,5:1 non cambia. */
-  .card { @apply rounded-2xl; background: linear-gradient(160deg, rgb(var(--glass-hi)), transparent 45%), rgb(var(--glass));
-    -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
-    border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), 0 8px 24px -14px rgb(var(--glass-shade)); }
-  .btn { @apply relative inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-150 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none; }
-  /* pulsante principale: pieno, con un riflesso in alto e un'ombra del suo colore */
-  .btn-primary { @apply btn text-onbrand; background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 55%), rgb(var(--brand));
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 8px 18px -8px rgb(var(--brand) / 0.65); }
-  .btn-soft, .btn-danger { background: linear-gradient(160deg, rgb(var(--glass-hi)), transparent 60%), rgb(var(--glass));
-    -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
-    border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), 0 4px 12px -8px rgb(var(--glass-shade)); }
-  .btn-soft { @apply btn text-brand; }
-  .btn-ghost { @apply btn bg-transparent text-ink hover:bg-line/50; }
+  /* ── Liquid Glass (Apple HIG) ────────────────────────────────────────────────────────────────────────────
+     Due livelli. Il CONTENUTO (carte, elenchi, campi) usa superfici normali, mai vetro. Il vetro è solo lo strato che galleggia sopra:
+     barra delle schede, pulsanti della barra in alto, pulsanti flottanti, selettori, fogli, avvisi. Tipo «Regular» (sfoca e regola
+     la luminosità dello sfondo). Niente vetro su vetro: dentro un foglio i controlli sono piatti (regola più sotto).
+     Il colore (tinta) solo sull'azione principale e sulla scelta attiva, sullo sfondo e non sul testo.
+     Ogni controllo ha uno stato di pressione. Con «Riduci trasparenza» / «Aumenta contrasto» il vetro diventa pieno; con «Riduci movimento»
+     niente rimbalzo né zoom, solo dissolvenza. */
+  .card { @apply rounded-2xl; background: rgb(var(--surface)); border: 1px solid rgb(var(--line) / 0.8); box-shadow: 0 1px 3px rgb(var(--glass-shade)); }
+
+  .glass, .glass-strong, .glass-bar, .btn-soft, .btn-danger, .chip, .tool-btn, .pill {
+    background-color: rgb(var(--glass));
+    background-image: linear-gradient(180deg, rgb(var(--glass-hi)) 0%, transparent 62%);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
+    border: 1px solid rgb(var(--glass-edge-soft));
+    /* luce sul bordo alto (riflesso), bordo basso più scuro e ombra morbida: il vetro sembra un oggetto che galleggia */
+    box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), inset 0 -1px 0 rgb(var(--glass-edge-soft)), 0 4px 12px -6px rgb(var(--glass-shade));
+  }
+  .glass-strong { background-color: rgb(var(--glass-strong)); -webkit-backdrop-filter: blur(32px) saturate(1.8); backdrop-filter: blur(32px) saturate(1.8); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), 0 18px 44px -18px rgb(var(--glass-shade)); }
+  .glass-bar { box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), inset 0 -1px 0 rgb(var(--glass-edge-soft)), 0 12px 32px -12px rgb(var(--glass-shade)); }
+  /* niente vetro su vetro: i controlli dentro un foglio, un avviso o la barra sono piatti */
+  .glass-strong :is(.btn-soft, .btn-danger, .chip, .tool-btn, .pill), .glass-bar :is(.btn-soft, .chip, .tool-btn, .pill) {
+    -webkit-backdrop-filter: none; backdrop-filter: none; background-image: none; background-color: rgb(var(--ink) / 0.07); box-shadow: none; border-color: transparent;
+  }
+
+  /* pulsanti: capsula, stato di pressione con molla (si rimpicciolisce e si illumina) */
+  .btn, .tool-btn, .pill, .chip, .icon-btn, .fab { transition: transform .42s var(--spring), filter .2s ease, background-color .2s ease; touch-action: manipulation; }
+  .btn:active, .tool-btn:active, .pill:active, .chip:active, .icon-btn:active, .fab:active { transform: scale(.94); filter: brightness(1.07); transition-duration: .1s; }
+  .btn { @apply relative inline-flex select-none items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold disabled:opacity-50 disabled:pointer-events-none; }
+  .btn-soft { @apply btn text-ink; }
   .btn-danger { @apply btn text-exp; }
-  .icon-btn { @apply relative inline-flex select-none items-center justify-center rounded-xl p-2.5 text-ink transition duration-150 hover:bg-line/50 active:scale-90; }
-  .input { @apply w-full rounded-xl px-3.5 py-2.5 text-[15px] outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/25;
-    background: rgb(var(--bg) / 0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-    border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 2px rgb(var(--glass-shade)), 0 1px 0 rgb(var(--glass-edge)); }
+  .btn-ghost { @apply btn bg-transparent text-ink hover:bg-line/50; }
+  /* azione principale: vetro con la tinta del tema (una o due per schermata) */
+  .btn-primary, .chip-on, .pill-on, .fab {
+    background-color: rgb(var(--brand) / 0.94); background-image: linear-gradient(180deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0) 58%);
+    border: 1px solid rgb(255 255 255 / 0.35); color: rgb(var(--onbrand));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -1px 0 rgb(0 0 0 / 0.12), 0 8px 20px -8px rgb(var(--brand) / 0.7);
+  }
+  .btn-primary { @apply btn; }
+  .chip-on, .pill-on { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass-strong .chip-on, .glass-strong .pill-on { background-color: rgb(var(--brand) / 0.94); background-image: linear-gradient(180deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0) 58%); border-color: rgb(255 255 255 / 0.35); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5); }
+  .fab { @apply inline-flex h-14 w-14 items-center justify-center rounded-full; }
+  .pill { @apply inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-bold text-ink; }
+  .chip { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium text-ink; }
+  /* pulsanti della barra in alto: cerchi di vetro; .icon-btn resta piatto (dentro i contenuti) */
+  .tool-btn { @apply relative inline-flex select-none items-center justify-center rounded-full p-2.5 text-ink; }
+  .icon-btn { @apply relative inline-flex select-none items-center justify-center rounded-full p-2.5 text-ink hover:bg-line/50; }
+
+  /* campi: contenuto, quindi piatti */
+  .input { @apply w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-[15px] outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/25; }
   /* date e ore su iPhone: il campo non ha una larghezza sua e sbordava dal modulo (o restava vuoto e stretto) */
   .input[type='date'], .input[type='datetime-local'], .input[type='time'] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 2.9rem; text-align: left; }
   .input[type='date']::-webkit-date-and-time-value, .input[type='datetime-local']::-webkit-date-and-time-value, .input[type='time']::-webkit-date-and-time-value { text-align: left; min-height: 1.2em; }
   .label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted; }
-  .chip { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium text-ink transition active:scale-95;
-    background: linear-gradient(160deg, rgb(var(--glass-hi)), transparent 60%), rgb(var(--glass)); -webkit-backdrop-filter: blur(12px) saturate(1.6); backdrop-filter: blur(12px) saturate(1.6);
-    border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)); }
-  /* barre, finestre e avvisi: vetro più denso (fogli e finestre) con la stessa luce sul bordo */
-  .glass, .glass-strong { background: linear-gradient(160deg, rgb(var(--glass-hi)), transparent 40%), rgb(var(--glass-strong));
-    -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8);
-    border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), 0 16px 40px -18px rgb(var(--glass-shade)); }
-  /* barra di navigazione: pillola flottante di vetro (traslucida, sfocata, con luce sul bordo alto) */
-  .glass-bar { background: linear-gradient(160deg, rgb(var(--glass-hi)), transparent 50%), rgb(var(--glass)); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
-    border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), 0 10px 30px -10px rgb(var(--glass-shade)); }
-  /* voce attiva della barra di navigazione */
-  .glass-active { background: rgb(var(--brand) / 0.16); box-shadow: inset 0 1px 0 rgb(var(--glass-edge-soft)); }
-  .chip-on { @apply border-brand bg-brand text-onbrand; }
+
+  /* voce attiva della barra delle schede e del selettore: una «lente» di vetro che si sposta da una voce all'altra */
+  .glass-active { background-color: rgb(var(--brand) / 0.14); background-image: linear-gradient(180deg, rgb(var(--glass-hi)), transparent 70%);
+    border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), 0 4px 14px -6px rgb(var(--brand) / 0.5); }
+  .lens { background-color: rgb(var(--surface)); border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), 0 2px 8px -2px rgb(var(--glass-shade)); }
+  .trough { background-color: rgb(var(--ink) / 0.07); box-shadow: inset 0 1px 2px rgb(var(--glass-shade)); }
+
+  /* effetto bordo di scorrimento: il contenuto si sfoca e sfuma sotto la barra in alto (quando la pagina è scorsa) e sotto la barra delle schede */
+  .edge-top, .edge-bottom { position: fixed; left: 0; right: 0; z-index: 15; pointer-events: none; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .edge-top { top: 0; height: calc(env(safe-area-inset-top) + 1.75rem); background: linear-gradient(to bottom, rgb(var(--bg) / 0.85), transparent);
+    -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent); mask-image: linear-gradient(to bottom, #000 35%, transparent); opacity: 0; transition: opacity .25s ease; }
+  :root[data-scrolled] .edge-top { opacity: 1; }
+  .edge-bottom { bottom: 0; height: calc(env(safe-area-inset-bottom) + 6.5rem); background: linear-gradient(to top, rgb(var(--bg) / 0.85), transparent);
+    -webkit-mask-image: linear-gradient(to top, #000 40%, transparent); mask-image: linear-gradient(to top, #000 40%, transparent); }
+  @media (min-width: 768px) { .edge-bottom { display: none; } }
 }
 
 @media (prefers-reduced-motion: reduce) { .animate-float1, .animate-float2, .animate-float3 { animation: none; } }
@@ -148,6 +181,14 @@ button { @apply select-none; }
 .pt-safe { padding-top: calc(max(env(safe-area-inset-top), 0px) + 1rem); }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
-/* Senza sfocatura o con «Riduci trasparenza» attivo sul dispositivo: superfici piene, stessa forma */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass-bar, .card, .glass, .glass-strong, .btn-soft, .btn-danger, .chip { background: rgb(var(--surface)); } }
-@media (prefers-reduced-transparency: reduce) { .glass-bar, .card, .glass, .glass-strong, .btn-soft, .btn-danger, .chip, .input { background: rgb(var(--surface)); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* «Riduci trasparenza» / «Aumenta contrasto» o niente sfocatura: il vetro diventa una superficie piena, con un bordo ben visibile */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass, .glass-strong, .glass-bar, .btn-soft, .btn-danger, .chip, .tool-btn, .pill { background-color: rgb(var(--surface)); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: rgb(var(--ink) / 0.35); }
+  .edge-top, .edge-bottom { display: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass, .glass-strong, .glass-bar, .btn-soft, .btn-danger, .chip, .tool-btn, .pill { background-color: rgb(var(--surface)); background-image: none; } }
+/* «Riduci movimento»: niente rimbalzo né zoom alla pressione, solo un leggero cambio di luminosità; le macchie dello sfondo stanno ferme */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .tool-btn, .pill, .chip, .icon-btn, .fab { transition: filter .15s ease, background-color .15s ease; }
+  .btn:active, .tool-btn:active, .pill:active, .chip:active, .icon-btn:active, .fab:active { transform: none; }
+}

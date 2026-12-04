@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
-import { ListChecks, PieChart, Plus, Receipt, Settings, Star, Users, Wallet, X } from 'lucide-react'
+import { ListChecks, PieChart, Plus, Receipt, Settings, Star, Users, Wallet } from 'lucide-react'
 import { AppProvider, useApp } from './store/AppProvider'
 import { DialogHost } from './components/dialogs'
 import { WhatsNewAuto } from './components/WhatsNew'
 import { Tour } from './components/Tour'
+import { NotifyAskSheet, canAskNotif, notifAsked } from './components/notifySetup'
 import { readSeenVersion, unseenReleases } from './lib/releases'
 import { tourSeen } from './lib/tour'
 import { AppLock } from './components/AppLock'
@@ -49,11 +50,24 @@ function Shell() {
     return () => { window.removeEventListener('moneyduo:whatsnew-closed', news); window.removeEventListener('moneyduo:tour', open) }
   }, [])
   useEffect(() => { if (firstRun && !newsPending && !tourSeen()) setTour(true) }, [firstRun, newsPending])
+  // chi non ha mai deciso sulle notifiche se lo sente chiedere una volta, al prossimo accesso (chi è alla prima apertura lo trova nella guida)
+  const [askNotif, setAskNotif] = useState(false)
+  useEffect(() => {
+    if (firstRun || newsPending || tour || askNotif || notifAsked() || !canAskNotif()) return
+    const id = window.setTimeout(() => setAskNotif(true), 900)
+    return () => clearTimeout(id)
+  }, [firstRun, newsPending, tour, askNotif])
   const goSync = () => { setTab('settings'); setSyncReq((n) => n + 1); setTimeout(() => syncRef.current?.scrollIntoView({ behavior: 'smooth' }), 80) }
 
   useEffect(() => { document.title = 'Money Duo' }, [])
   // cambiando scheda si riparte dall'alto (la pagina è una sola e manterrebbe la posizione di scorrimento di quella prima)
   useEffect(() => { window.scrollTo(0, 0) }, [tab])
+  // effetto bordo di scorrimento: la sfocatura sotto la barra in alto compare solo quando la pagina è scorsa
+  useEffect(() => {
+    const f = () => { if (window.scrollY > 6) document.documentElement.setAttribute('data-scrolled', ''); else document.documentElement.removeAttribute('data-scrolled') }
+    f(); window.addEventListener('scroll', f, { passive: true })
+    return () => { window.removeEventListener('scroll', f); document.documentElement.removeAttribute('data-scrolled') }
+  }, [])
 
   return (
     <div className="mx-auto flex min-h-full max-w-5xl">
@@ -67,6 +81,7 @@ function Shell() {
         <button className="btn-soft" onClick={() => setFavOpen(true)}><Star size={18} />{t('Preferiti')}</button>
       </aside>
 
+      <div aria-hidden className="edge-top" /><div aria-hidden className="edge-bottom" />
       <main className="min-w-0 flex-1 pb-40 md:pb-10">
         <AnimatePresence mode="wait" initial={false}>
           <m.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
@@ -78,24 +93,25 @@ function Shell() {
         </AnimatePresence>
       </main>
 
-      {fabOpen && <div className="fixed inset-0 z-20 animate-fade bg-ink/30 md:hidden" onClick={() => setFabOpen(false)} />}
+      {fabOpen && <div className="fixed inset-0 z-20 animate-fade bg-ink/25 md:hidden" onClick={() => setFabOpen(false)} />}
       <div className="fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] right-5 z-30 flex flex-col items-end gap-3 md:hidden">
-        {fabOpen && (
-          <>
-            <button onClick={() => { setFabOpen(false); setFavOpen(true) }} className="flex animate-sheet items-center gap-2 glass rounded-xl py-3 pl-4 pr-5 text-sm font-semibold">
-              <Star size={18} className="text-brand" />{t('Preferiti')}
-            </button>
-            <button onClick={() => { setFabOpen(false); openSplit() }} className="flex animate-sheet items-center gap-2 glass rounded-xl py-3 pl-4 pr-5 text-sm font-semibold">
-              <Users size={18} className="text-brand" />{t('Nuovo split')}
-            </button>
-            <button onClick={() => { setFabOpen(false); openTx() }} className="flex animate-sheet items-center gap-2 glass rounded-xl py-3 pl-4 pr-5 text-sm font-semibold">
-              <Receipt size={18} className="text-brand" />{t('Nuova transazione')}
-            </button>
-          </>
-        )}
-        <m.button whileTap={{ scale: 0.9 }} data-tour="add" onClick={() => setFabOpen((o) => !o)} aria-label={fabOpen ? t('Chiudi') : t('Aggiungi')} aria-expanded={fabOpen}
-          className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-onbrand">
-          {fabOpen ? <X size={26} /> : <Plus size={28} />}
+        <AnimatePresence>
+          {fabOpen && ([
+            [t('Preferiti'), <Star size={18} className="text-brand" />, () => setFavOpen(true)],
+            [t('Nuovo split'), <Users size={18} className="text-brand" />, () => openSplit()],
+            [t('Nuova transazione'), <Receipt size={18} className="text-brand" />, () => openTx()],
+          ] as const).map(([label, icon, run], i) => (
+            // le voci escono dal tasto «+» con una molla (si «staccano» dal vetro) e vi rientrano chiudendo
+            <m.button key={label} onClick={() => { setFabOpen(false); run() }} className="glass flex items-center gap-2 rounded-full py-3 pl-4 pr-5 text-sm font-semibold text-ink"
+              style={{ transformOrigin: 'bottom right' }} initial={{ opacity: 0, scale: 0.5, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.6, y: 16 }}
+              transition={{ type: 'spring', stiffness: 460, damping: 30, delay: (2 - i) * 0.035 }}>
+              {icon}{label}
+            </m.button>
+          ))}
+        </AnimatePresence>
+        <m.button whileTap={{ scale: 0.9 }} transition={{ type: 'spring', stiffness: 500, damping: 28 }} data-tour="add" onClick={() => setFabOpen((o) => !o)} aria-label={fabOpen ? t('Chiudi') : t('Aggiungi')} aria-expanded={fabOpen}
+          className="fab">
+          <m.span animate={{ rotate: fabOpen ? 135 : 0 }} transition={{ type: 'spring', stiffness: 420, damping: 24 }} className="flex"><Plus size={28} /></m.span>
         </m.button>
       </div>
 
@@ -112,6 +128,7 @@ function Shell() {
         ))}
       </nav>
 
+      {askNotif && <NotifyAskSheet onClose={() => setAskNotif(false)} />}
       {tour && <Tour start={tab} onClose={() => setTour(false)} setTab={setTab} />}
       {favOpen && <FavoritesSheet onClose={() => setFavOpen(false)} />}
       <IdentityGuard />

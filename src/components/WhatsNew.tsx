@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from 'react'
 import { Sparkles } from 'lucide-react'
-import { APP_VERSION, RELEASES, readSeenVersion, unseenReleases, writeSeenVersion, type Release } from '../lib/releases'
+import { APP_VERSION, readSeenVersion, unseenReleases, writeSeenVersion, type Release } from '../lib/releases'
 import { getLockState, subscribeLock } from '../lib/appLock'
 import { useApp } from '../store/AppProvider'
 import { lang, locale, t, useLang } from '../i18n'
@@ -35,17 +35,4 @@ export function WhatsNewAuto() {
   const [list, setList] = useState<Release[]>(() => unseenReleases(readSeenVersion()))
   if (list.length === 0 || lock.locked || sync.status === 'auth') return null
   return <WhatsNewSheet releases={list} onClose={() => { writeSeenVersion(); setList([]); window.dispatchEvent(new Event('moneyduo:whatsnew-closed')) }} />
-}
-
-/** Impostazioni → «Novità e versione»: riga che apre tutta la cronologia. */
-export function WhatsNewRow() {
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <button className="card flex w-full items-center gap-3 p-4 text-left" data-testid="whatsnew-row" onClick={() => setOpen(true)}>
-        <Sparkles className="text-brand" /><span className="flex-1"><span className="block font-bold">{t('Novità e versione')}</span><span className="text-xs text-muted">{t('Versione {v}', { v: APP_VERSION })}</span></span>
-      </button>
-      {open && <WhatsNewSheet releases={RELEASES} onClose={() => setOpen(false)} />}
-    </>
-  )
 }
