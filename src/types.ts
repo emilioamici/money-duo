@@ -203,7 +203,7 @@ export interface GroupInfo {
   /** date del viaggio o dell'evento (AAAA-MM-GG), facoltative */
   startsAt?: string
   endsAt?: string
-  /** «Semplifica debiti» (come Splitwise): i saldi si riducono al minor numero di pagamenti. Lo decide il creatore. */
+  /** «Semplifica debiti»: i saldi si riducono al minor numero di pagamenti. Lo decide il creatore. */
   simplify?: boolean
   /** foto-icona del gruppo (JPEG piccolo in data URL, vedi `src/lib/groupIcon.ts`); la UI la mostra rotonda */
   icon?: string
