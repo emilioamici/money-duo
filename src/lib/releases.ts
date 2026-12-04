@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '2.3.0', date: '2026-12-06',
+    it: [
+      'Nuovo stile «Liquid Glass» più marcato: carte, pulsanti, campi, fogli e barre sono di vetro traslucido con luce sul bordo e ombre morbide, su uno sfondo con macchie di colore che si muovono piano (chiaro e scuro). Con «Riduci trasparenza» attivo sul telefono tornano superfici piene.',
+    ],
+    en: [
+      'A more pronounced «Liquid Glass» look: cards, buttons, fields, sheets and bars are translucent glass with a light edge and soft shadows, over a background of slowly moving colour blobs (light and dark). With «Reduce Transparency» on, solid surfaces come back.',
+    ],
+  },
+  {
     version: '2.2.0', date: '2026-12-05',
     it: [
       'Gruppi: sistemati i campi data e ora che su iPhone sbordavano dal modulo (modifica del gruppo e nuova spesa).',

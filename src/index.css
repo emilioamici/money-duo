@@ -25,6 +25,7 @@
   --glass-edge: 255 255 255 / 0.75;
   --glass-edge-soft: 255 255 255 / 0.35;
   --glass-shade: 67 50 42 / 0.16;
+  --glass-hi: 255 255 255 / 0.55;
   /* macchie di colore dietro a tutto: il vetro le sfoca e le rifrange (stessa palette) */
   --blob-a: 255 160 80 / 0.38;
   --blob-b: 255 205 150 / 0.5;
@@ -51,6 +52,7 @@
     --glass-edge: 255 255 255 / 0.22;
     --glass-edge-soft: 255 255 255 / 0.08;
     --glass-shade: 0 0 0 / 0.5;
+    --glass-hi: 255 255 255 / 0.09;
     --blob-a: 230 187 120 / 0.2;
     --blob-b: 124 140 190 / 0.22;
     --blob-c: 90 110 160 / 0.2;
@@ -75,6 +77,7 @@
   --glass-edge: 255 255 255 / 0.22;
   --glass-edge-soft: 255 255 255 / 0.08;
   --glass-shade: 0 0 0 / 0.5;
+  --glass-hi: 255 255 255 / 0.09;
   --blob-a: 230 187 120 / 0.2;
   --blob-b: 124 140 190 / 0.22;
   --blob-c: 90 110 160 / 0.2;
@@ -102,25 +105,38 @@ input, textarea { -webkit-touch-callout: default; }
 button { @apply select-none; }
 
 @layer components {
-  /* Stile minimal: superfici piatte con un filo sottile, niente ombre, sfocature o riflessi */
-  .card { @apply rounded-2xl bg-surface border border-line; }
+  /* Liquid Glass: superfici traslucide che sfocano e saturano lo sfondo colorato, con luce sul bordo alto (riflesso) e ombra morbida.
+     Il testo resta su un velo opaco al 70-90%: il contrasto 4,5:1 non cambia. */
+  .card { @apply rounded-2xl; background: linear-gradient(160deg, rgb(var(--glass-hi)), transparent 45%), rgb(var(--glass));
+    -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
+    border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), 0 8px 24px -14px rgb(var(--glass-shade)); }
   .btn { @apply relative inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-150 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none; }
-  .btn-primary { @apply btn text-onbrand; background: rgb(var(--brand)); }
-  .btn-soft, .btn-danger { @apply bg-surface border border-line; }
+  /* pulsante principale: pieno, con un riflesso in alto e un'ombra del suo colore */
+  .btn-primary { @apply btn text-onbrand; background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 55%), rgb(var(--brand));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 8px 18px -8px rgb(var(--brand) / 0.65); }
+  .btn-soft, .btn-danger { background: linear-gradient(160deg, rgb(var(--glass-hi)), transparent 60%), rgb(var(--glass));
+    -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
+    border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), 0 4px 12px -8px rgb(var(--glass-shade)); }
   .btn-soft { @apply btn text-brand; }
   .btn-ghost { @apply btn bg-transparent text-ink hover:bg-line/50; }
   .btn-danger { @apply btn text-exp; }
   .icon-btn { @apply relative inline-flex select-none items-center justify-center rounded-xl p-2.5 text-ink transition duration-150 hover:bg-line/50 active:scale-90; }
-  .input { @apply w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-[15px] outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/25; }
+  .input { @apply w-full rounded-xl px-3.5 py-2.5 text-[15px] outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/25;
+    background: rgb(var(--bg) / 0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 2px rgb(var(--glass-shade)), 0 1px 0 rgb(var(--glass-edge)); }
   /* date e ore su iPhone: il campo non ha una larghezza sua e sbordava dal modulo (o restava vuoto e stretto) */
   .input[type='date'], .input[type='datetime-local'], .input[type='time'] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 2.9rem; text-align: left; }
   .input[type='date']::-webkit-date-and-time-value, .input[type='datetime-local']::-webkit-date-and-time-value, .input[type='time']::-webkit-date-and-time-value { text-align: left; min-height: 1.2em; }
   .label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted; }
-  .chip { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium text-ink transition active:scale-95; }
-  /* Barre, finestre e avvisi: stessa superficie piena delle schede, con il filo sottile (nome «glass» mantenuto per le classi esistenti) */
-  .glass, .glass-strong { background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); }
+  .chip { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium text-ink transition active:scale-95;
+    background: linear-gradient(160deg, rgb(var(--glass-hi)), transparent 60%), rgb(var(--glass)); -webkit-backdrop-filter: blur(12px) saturate(1.6); backdrop-filter: blur(12px) saturate(1.6);
+    border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)); }
+  /* barre, finestre e avvisi: vetro più denso (fogli e finestre) con la stessa luce sul bordo */
+  .glass, .glass-strong { background: linear-gradient(160deg, rgb(var(--glass-hi)), transparent 40%), rgb(var(--glass-strong));
+    -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8);
+    border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), 0 16px 40px -18px rgb(var(--glass-shade)); }
   /* barra di navigazione: pillola flottante di vetro (traslucida, sfocata, con luce sul bordo alto) */
-  .glass-bar { background: rgb(var(--glass)); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+  .glass-bar { background: linear-gradient(160deg, rgb(var(--glass-hi)), transparent 50%), rgb(var(--glass)); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
     border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), 0 10px 30px -10px rgb(var(--glass-shade)); }
   /* voce attiva della barra di navigazione */
   .glass-active { background: rgb(var(--brand) / 0.16); box-shadow: inset 0 1px 0 rgb(var(--glass-edge-soft)); }
@@ -132,6 +148,6 @@ button { @apply select-none; }
 .pt-safe { padding-top: calc(max(env(safe-area-inset-top), 0px) + 1rem); }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
-/* Senza sfocatura o con «Riduci trasparenza» attivo sul dispositivo: barra piena, stessa forma */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass-bar { background: rgb(var(--surface)); } }
-@media (prefers-reduced-transparency: reduce) { .glass-bar { background: rgb(var(--surface)); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* Senza sfocatura o con «Riduci trasparenza» attivo sul dispositivo: superfici piene, stessa forma */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass-bar, .card, .glass, .glass-strong, .btn-soft, .btn-danger, .chip { background: rgb(var(--surface)); } }
+@media (prefers-reduced-transparency: reduce) { .glass-bar, .card, .glass, .glass-strong, .btn-soft, .btn-danger, .chip, .input { background: rgb(var(--surface)); -webkit-backdrop-filter: none; backdrop-filter: none; } }
