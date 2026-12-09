@@ -5,6 +5,7 @@ import { AppProvider, useApp } from './store/AppProvider'
 import { DialogHost } from './components/dialogs'
 import { WhatsNewAuto } from './components/WhatsNew'
 import { Tour } from './components/Tour'
+import { UpdateBanner } from './components/UpdateBanner'
 import { NotifyAskSheet, canAskNotif, notifAsked } from './components/notifySetup'
 import { readSeenVersion, unseenReleases } from './lib/releases'
 import { tourSeen } from './lib/tour'
@@ -168,5 +169,5 @@ function Root() {
 }
 
 export default function App() {
-  return <AppProvider><Root /></AppProvider>
+  return <AppProvider><Root /><UpdateBanner /></AppProvider>
 }

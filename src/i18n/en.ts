@@ -915,4 +915,5 @@ export const EN: Record<string, string> = {
   "Elimina spesa": "Delete expense",
   "Eliminare il pagamento?": "Delete the payment?",
   "Fissato in alto": "Pinned to top",
+  "È disponibile una nuova versione": "A new version is available",
 }
