@@ -1,10 +1,19 @@
 // Service worker minimale: guscio dell'app disponibile offline.
 // Le chiamate cross-origin (Google Drive / Identity) non vengono MAI intercettate né messe in cache.
-const CACHE = 'moneyduo-shell-v12'
+// BUILD è sostituito a ogni build (vedi vite.config.ts): così ogni nuova versione pubblicata cambia questo file, il browser
+// se ne accorge e l'app mostra il tasto «Aggiorna».
+const BUILD = '__BUILD__'
+const CACHE = 'moneyduo-shell-' + BUILD
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './manifest.webmanifest', './icon-192.png'])))
-  self.skipWaiting()
+  // prima installazione: si attiva subito. Con una versione già attiva la nuova resta in attesa finché l'utente tocca «Aggiorna»
+  // (così la pagina aperta non cambia sotto le mani: un modulo a metà non si perde).
+  if (!self.registration.active) self.skipWaiting()
+})
+
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'skip-waiting') self.skipWaiting()
 })
 
 self.addEventListener('activate', (e) => {

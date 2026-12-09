@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.11.0', date: '2026-12-15',
+    it: [
+      'Aggiornamenti: quando esce una versione nuova, in cima all\'app compare «È disponibile una nuova versione» con il tasto «Aggiorna». Lo tocchi quando vuoi (così non perdi ciò che stai scrivendo) e l\'app si ricarica con la versione nuova.',
+      'L\'app controlla da sola se c\'è un aggiornamento quando la riapri o torni su di essa, e ogni mezz\'ora mentre resta aperta.',
+    ],
+    en: [
+      'Updates: when a new version is released, «A new version is available» appears at the top of the app with an «Refresh» button. Tap it whenever you like (so you do not lose what you are typing) and the app reloads with the new version.',
+      'The app checks for updates by itself when you reopen it or come back to it, and every half hour while it stays open.',
+    ],
+  },
+  {
     version: '3.10.0', date: '2026-12-14',
     it: [
       'Info App: i tasti LinkedIn, Instagram e GitHub ora stanno tutti sulla stessa riga, di uguale larghezza, con l\'icona sopra il nome.',
