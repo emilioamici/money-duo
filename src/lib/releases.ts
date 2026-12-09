@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.12.0', date: '2026-12-16',
+    it: [
+      'Impostazioni: la sezione «Info App» diventa «Info sull\'app», fatta come in Trainer Team e Marziali Trainer: logo, nome e versione, la riga «Novità» con il tasto «Apri», e la scheda «Creata da» con il tuo nome e i pulsanti LinkedIn, Instagram e GitHub.',
+    ],
+    en: [
+      'Settings: the «App Info» section becomes «App info», built like in Trainer Team and Marziali Trainer: logo, name and version, the «What\'s new» row with an «Open» button, and the «Created by» card with your name and the LinkedIn, Instagram and GitHub buttons.',
+    ],
+  },
+  {
     version: '3.11.0', date: '2026-12-15',
     it: [
       'Aggiornamenti: quando esce una versione nuova, in cima all\'app compare «È disponibile una nuova versione» con il tasto «Aggiorna». Lo tocchi quando vuoi (così non perdi ciò che stai scrivendo) e l\'app si ricarica con la versione nuova.',

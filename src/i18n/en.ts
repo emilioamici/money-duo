@@ -257,6 +257,8 @@ export const EN: Record<string, string> = {
   "Un giro veloce dell'app": "A quick tour of the app",
   "Come installare l'app sul telefono": "How to install the app on your phone",
   "Info App": "App Info",
+  "Info sull’app": "App info",
+  "Novità": "What's new",
   "Spese personali e di famiglia, nel tuo Google Drive.": "Personal and family expenses, in your Google Drive.",
   "Cosa è cambiato negli ultimi aggiornamenti": "What changed in the latest updates",
   "Apri": "Open",
