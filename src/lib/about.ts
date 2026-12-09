@@ -1,9 +1,9 @@
 /**
- * Riferimenti di chi ha creato l'app, mostrati in Impostazioni → Info App.
- * Un campo vuoto non compare (i collegamenti devono iniziare con https://). Sono stati inseriti a richiesta del proprietario dell'app.
+ * Riferimenti di chi ha creato l'app, mostrati in Impostazioni → Info sull'app (come in Trainer Team e Marziali Trainer).
+ * Un campo vuoto non compare (i collegamenti devono iniziare con https://). Nome e collegamenti sono stati inseriti a richiesta del proprietario dell'app.
  */
 export const ABOUT = {
-  author: '',
+  author: 'Emilio Amici',
   linkedin: 'https://www.linkedin.com/in/emilioamici',
   instagram: 'https://www.instagram.com/emilioamici',
   github: 'https://github.com/emilioamici',
