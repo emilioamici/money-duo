@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Archive, ArchiveRestore, Keyboard, Loader2, LogOut, Pin, PinOff, Plus } from 'lucide-react'
 import { engine } from '../../sync/engine'
 import { parseFamilyCode } from '../../sync/invite'
@@ -19,7 +19,7 @@ const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
  * Elenco dei gruppi: crea un gruppo, entra con un codice, apri un gruppo. Chi ha la famiglia lo trova come scheda della barra in basso (`embedded`);
  * un ospite (solo gruppi) lo vede come unica schermata dell'app.
  */
-export function GroupsHome({ guest = false, embedded = false, onFamily }: { guest?: boolean; /** dentro l'app con la barra delle schede in basso */ embedded?: boolean; onFamily?: () => void }) {
+export function GroupsHome({ guest = false, embedded = false, onFamily, top }: { guest?: boolean; /** dentro l'app con la barra delle schede in basso */ embedded?: boolean; onFamily?: () => void; /** una sezione in cima, prima dei gruppi (in famiglia: i saldi tra i membri) */ top?: ReactNode }) {
   const groups = useSyncExternalStore(subscribeGroups, getGroups)
   const signedIn = useSyncExternalStore(engine.subscribe, () => !!engine.getSnapshot().signedIn)
   const email = useSyncExternalStore(engine.subscribe, () => engine.getSnapshot().email)
@@ -65,6 +65,8 @@ export function GroupsHome({ guest = false, embedded = false, onFamily }: { gues
       <div className="flex items-center gap-2 pt-3">
         <h1 className="min-w-0 flex-1 text-3xl font-extrabold tracking-tight" data-testid="groups-title">{t('Gruppi')}</h1>
       </div>
+      {top && <div className="mt-3" data-testid="groups-top">{top}</div>}
+      {top && <h2 className="mt-6 text-xl font-extrabold tracking-tight" data-testid="groups-section">{t('I tuoi gruppi')}</h2>}
       <p className="mb-4 mt-1 text-sm text-muted">{t('Dividi le spese di un viaggio o di un evento con altre persone, anche senza che abbiano Money Duo: entrano con il loro account Google.')}</p>
 
       {!signedIn && (

@@ -754,6 +754,7 @@ export const EN: Record<string, string> = {
   "Risparmi": "Savings",
   "Ristoranti": "Restaurants",
   "Saldi tra i membri": "Balances between members",
+  "I tuoi gruppi": "Your groups",
   "Saldo": "Balance",
   "Salute": "Health",
   "Salva": "Save",

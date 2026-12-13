@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.13.0', date: '2026-12-17',
+    it: [
+      'I «Saldi tra i membri» si spostano dalle Statistiche alla scheda Gruppi: in cima trovi chi deve cosa a chi (con Rimborsa, Pareggia Split e PayPal), e sotto, in «I tuoi gruppi», l\'elenco dei gruppi.',
+    ],
+    en: [
+      'The «Balances between members» move from Statistics to the Groups tab: at the top you see who owes what to whom (with Repay, Settle Split and PayPal), and below, under «Your groups», the list of groups.',
+    ],
+  },
+  {
     version: '3.12.0', date: '2026-12-16',
     it: [
       'Impostazioni: la sezione «Info App» diventa «Info sull\'app», fatta come in Trainer Team e Marziali Trainer: logo, nome e versione, la riga «Novità» con il tasto «Apri», e la scheda «Creata da» con il tuo nome e i pulsanti LinkedIn, Instagram e GitHub.',

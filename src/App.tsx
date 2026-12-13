@@ -20,6 +20,7 @@ import { AccountsPage } from './pages/AccountsPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { Gate } from './components/Gate'
 import { GroupsHome } from './components/groups/GroupsHome'
+import { MemberBalances } from './components/MemberBalances'
 import { getGroups, subscribeGroups } from './groups/registry'
 import { useInviteToGroup } from './groups/invite'
 import { IdentityGuard } from './components/IdentityGuard'
@@ -90,7 +91,7 @@ function Shell() {
             {tab === 'home' && <HomePage onOpenSync={goSync} />}
             {tab === 'stats' && <StatsPage />}
             {tab === 'accounts' && <AccountsPage />}
-            {tab === 'groups' && <GroupsHome embedded />}
+            {tab === 'groups' && <GroupsHome embedded top={<MemberBalances />} />}
             {tab === 'settings' && <SettingsPage syncRef={syncRef} openSync={syncReq} />}
           </m.div>
         </AnimatePresence>
