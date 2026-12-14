@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.15.0', date: '2026-12-17',
+    it: [
+      'Apple Wallet, esercenti associati: la spesa che arriva prende i dati della transazione scelta ma resta sulla carta con cui hai pagato davvero (il suo conto), non su quella della transazione scelta. Se quella carta non è ancora associata a un conto, la spesa arriva «da completare» e va al conto giusto appena associ la carta.',
+    ],
+    en: [
+      'Apple Wallet, linked merchants: the incoming expense takes the details of the chosen transaction but stays on the card you actually paid with (its account), not the chosen transaction\'s one. If that card is not linked to an account yet, the expense arrives «to complete» and moves to the right account as soon as you link the card.',
+    ],
+  },
+  {
     version: '3.14.0', date: '2026-12-17',
     it: [
       'Apple Wallet, «I tuoi esercenti»: ora associ un esercente a qualsiasi transazione, non solo ai preferiti. Tocca «Da associare» e si apre l\'elenco delle transazioni come in Transazioni, con ricerca e filtri: scegline una e le spese di quell\'esercente arriveranno compilate come quella (con l\'importo pagato) e già approvate. Gli esercenti già legati a un preferito restano come sono.',

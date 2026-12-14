@@ -109,7 +109,8 @@ const fav = (over: Partial<Favorite> = {}): Favorite => ({
   id: 'f1', by: 'a', type: 'expense', amount: 3000, accountId: 'casa', toAccountId: null, categoryId: 'cat-spesa', title: 'Spesa settimanale', note: 'dal preferito',
   paidBy: null, participants: ['a', 'b'], splitMode: 'equal', splitValues: null, payments: null, tags: ['casa'], createdAt: NOW, updatedAt: NOW, ...over,
 })
-const withFav = (f = fav()): Db => ({ ...base(), favorites: [f] })
+// la carta con cui si paga è già associata al conto «visa»
+const withFav = (f = fav()): Db => setCardAccount({ ...base(), favorites: [f] }, 'a', 'Visa Emilio', 'visa', NOW)
 
 describe('Apple Wallet: esercenti legati a un preferito', () => {
   it('ogni esercente nuovo entra nell\'elenco, una sola volta', () => {
@@ -120,7 +121,7 @@ describe('Apple Wallet: esercenti legati a un preferito', () => {
     const db = setMerchantFavorite(withFav(), 'a', 'Esselunga', 'f1', NOW)
     const out = importWallet(db, emilio, [item({ amount: 4250 })], undefined, NOW)
     expect(out.transactions[0]).toMatchObject({
-      id: 'w-x1', type: 'expense', amount: 4250, date: NOW, accountId: 'casa', categoryId: 'cat-spesa', title: 'Spesa settimanale', note: 'dal preferito',
+      id: 'w-x1', type: 'expense', amount: 4250, date: NOW, accountId: 'visa', paidBy: 'a', categoryId: 'cat-spesa', title: 'Spesa settimanale', note: 'dal preferito',
       participants: ['a', 'b'], tags: ['casa'], pending: null, walletCard: 'Visa Emilio', by: 'a',
     })
     expect(isWalletTx(out.transactions[0])).toBe(true) // il simbolo di Wallet resta
@@ -131,7 +132,7 @@ describe('Apple Wallet: esercenti legati a un preferito', () => {
     expect(pendingCount(db, 'a')).toBe(2)
     db = setMerchantFavorite(db, 'a', 'esselunga', 'f1', NOW)
     const x = db.transactions.find((t) => t.id === 'w-p1')!
-    expect(x).toMatchObject({ amount: 999, accountId: 'casa', title: 'Spesa settimanale', pending: null })
+    expect(x).toMatchObject({ amount: 999, accountId: 'visa', title: 'Spesa settimanale', pending: null })
     expect(db.transactions.find((t) => t.id === 'w-p2')!.pending).toBeTruthy() // l'altro esercente non cambia
   })
   it('un preferito cancellato, con importi per persona o con conti non più usabili si ignora (spesa da approvare)', () => {
@@ -161,14 +162,14 @@ const pizza = (over: Partial<Transaction> = {}): Transaction => ({
   id: 't-pizza', type: 'expense', amount: 4000, date: NOW, accountId: 'casa', toAccountId: null, categoryId: 'cat-ristoranti', title: 'Pizza', note: 'sabato',
   paidBy: null, participants: ['a', 'b'], splitMode: 'equal', splitValues: null, payments: null, tags: ['cena'], by: 'a', createdAt: NOW, updatedAt: NOW, ...over,
 })
-const withTx = (x = pizza()): Db => ({ ...base(), transactions: [x] })
+const withTx = (x = pizza()): Db => setCardAccount({ ...base(), transactions: [x] }, 'a', 'Visa Emilio', 'visa', NOW)
 
 describe('Apple Wallet: esercenti associati a una transazione', () => {
   it('la spesa che arriva è come la transazione scelta, con l\'importo di Wallet, e già approvata', () => {
     const db = setMerchantTx(withTx(), 'a', 'Pizzeria Mancini', pizza(), NOW)
     expect(merchantsOf(db, 'a')[0]).toMatchObject({ name: 'Pizzeria Mancini', favoriteId: null, template: { title: 'Pizza', categoryId: 'cat-ristoranti', txId: 't-pizza' } })
     const out = importWallet(db, emilio, [item({ merchant: 'PIZZERIA MANCINI', amount: 3150 })], undefined, NOW)
-    expect(out.transactions[1]).toMatchObject({ id: 'w-x1', amount: 3150, accountId: 'casa', categoryId: 'cat-ristoranti', title: 'Pizza', note: 'sabato', participants: ['a', 'b'], tags: ['cena'], pending: null })
+    expect(out.transactions[1]).toMatchObject({ id: 'w-x1', amount: 3150, accountId: 'visa', paidBy: 'a', walletCard: 'Visa Emilio', categoryId: 'cat-ristoranti', title: 'Pizza', note: 'sabato', participants: ['a', 'b'], tags: ['cena'], pending: null })
   })
   it('vale anche se la transazione scelta viene poi eliminata', () => {
     let db = setMerchantTx(withTx(), 'a', 'Pizzeria Mancini', pizza(), NOW)
@@ -180,10 +181,23 @@ describe('Apple Wallet: esercenti associati a una transazione', () => {
     db = setMerchantTx(db, 'a', 'Pizzeria Mancini', pizza(), NOW)
     expect(db.transactions.find((t) => t.id === 'w-p1')).toMatchObject({ amount: 999, title: 'Pizza', pending: null })
   })
-  it('quote in euro diventano percentuali; un pagamento solo prende l\'importo della spesa', () => {
-    const x = pizza({ splitMode: 'amount', splitValues: { a: 3000, b: 1000 }, payments: [{ member: 'a', accountId: 'visa', amount: 4000 }] })
+  it('quote in euro diventano percentuali; il pagamento è sulla carta usata, con l\'importo della spesa', () => {
+    const x = pizza({ splitMode: 'amount', splitValues: { a: 3000, b: 1000 }, payments: [{ member: 'a', accountId: 'casa', amount: 4000 }] })
     const db = importWallet(setMerchantTx(withTx(x), 'a', 'Bar', x, NOW), emilio, [item({ merchant: 'Bar', amount: 1000 })], undefined, NOW)
-    expect(db.transactions[1]).toMatchObject({ splitMode: 'percent', splitValues: { a: 7500, b: 2500 }, payments: [{ member: 'a', accountId: 'visa', amount: 1000 }] })
+    expect(db.transactions[1]).toMatchObject({ splitMode: 'percent', splitValues: { a: 7500, b: 2500 }, accountId: 'visa', paidBy: 'a', payments: null, amount: 1000 })
+  })
+  it('il conto è quello della carta con cui si è pagato, non quello della transazione scelta', () => {
+    let db = setCardAccount(withTx(), 'a', 'Amex', 'casa', NOW)
+    db = setMerchantTx(db, 'a', 'Pizzeria Mancini', pizza({ accountId: 'visa', paidBy: 'a' }), NOW)
+    const out = importWallet(db, emilio, [item({ merchant: 'Pizzeria Mancini', card: 'Amex' })], undefined, NOW)
+    expect(out.transactions[1]).toMatchObject({ accountId: 'casa', walletCard: 'Amex', paidBy: 'a', title: 'Pizza', pending: null })
+  })
+  it('carta non ancora associata: compilata come la transazione ma «da completare»; associando la carta passa al suo conto', () => {
+    let db = setMerchantTx({ ...base(), transactions: [pizza()] }, 'a', 'Pizzeria Mancini', pizza(), NOW)
+    db = importWallet(db, emilio, [item({ merchant: 'Pizzeria Mancini', card: 'Revolut' })], 'visa', NOW)
+    expect(db.transactions[1]).toMatchObject({ accountId: 'visa', title: 'Pizza', categoryId: 'cat-ristoranti', walletCard: 'Revolut', pending: 'complete' })
+    db = setCardAccount(db, 'a', 'Revolut', 'casa', NOW)
+    expect(db.transactions[1]).toMatchObject({ accountId: 'casa', pending: 'approve', note: 'sabato' })
   })
   it('non si associano transazioni da approvare, pagate da più conti o su conti di altri', () => {
     const db = base()

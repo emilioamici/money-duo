@@ -111,14 +111,24 @@ export function templateForMerchant(db: Db, memberId: string, merchant: string):
 /** Nome per legami di prima (preferito): ora si chiama templateForMerchant. */
 export const favoriteForMerchant = templateForMerchant
 
-/** Dal modello alla spesa di Wallet: stessi dati del modello con importo e data della spesa. */
-const fromTemplate = (tpl: Template, base: Pick<Transaction, 'id' | 'amount' | 'date' | 'createdAt' | 'updatedAt'>, merchant: string, card: string | undefined, me: string): Transaction => ({
-  type: tpl.type, accountId: tpl.accountId, toAccountId: tpl.toAccountId, categoryId: tpl.categoryId, note: tpl.note, paidBy: tpl.paidBy,
-  participants: [...tpl.participants], splitMode: tpl.splitMode ?? 'equal', splitValues: tpl.splitValues ? { ...tpl.splitValues } : null,
-  // un solo pagamento: prende l'importo della spesa
-  payments: tpl.payments ? tpl.payments.map((p) => ({ ...p, amount: base.amount })) : null, tags: [...(tpl.tags ?? [])],
-  ...base, title: tpl.title || merchant, pending: null, ...(card ? { walletCard: card } : {}), by: me,
-})
+/**
+ * Dal modello alla spesa di Wallet: stessi dati del modello, ma importo, data e carta sono quelli della spesa.
+ * Il conto è quello associato alla carta con cui si è pagato (`cardAcc`); se la carta non è ancora associata la spesa va sul conto
+ * predefinito (`fallback`) «da completare», e passa al conto giusto appena si associa la carta.
+ */
+const fromTemplate = (tpl: Template, base: Pick<Transaction, 'id' | 'amount' | 'date' | 'createdAt' | 'updatedAt'>, merchant: string, card: string | undefined, me: string, cardAcc: Account | null, fallback?: Account): Transaction => {
+  const acc = cardAcc ?? (card ? fallback : undefined)
+  const payer = tpl.payments?.[0]?.member ?? tpl.paidBy
+  return {
+    type: tpl.type, accountId: acc?.id ?? tpl.accountId, toAccountId: tpl.toAccountId, categoryId: tpl.categoryId,
+    note: tpl.note,
+    paidBy: acc ? (acc.members.length === 1 ? acc.members[0] : payer) : tpl.paidBy,
+    participants: [...tpl.participants], splitMode: tpl.splitMode ?? 'equal', splitValues: tpl.splitValues ? { ...tpl.splitValues } : null,
+    // un solo pagamento: prende l'importo della spesa (e, se c'è, il conto della carta)
+    payments: acc ? null : tpl.payments ? tpl.payments.map((p) => ({ ...p, amount: base.amount })) : null, tags: [...(tpl.tags ?? [])],
+    ...base, title: tpl.title || merchant, pending: card && !cardAcc && acc ? 'complete' : null, ...(card ? { walletCard: card } : {}), by: me,
+  }
+}
 
 /**
  * Aggiunge al database le spese di Wallet non ancora importate (un id per spesa: importarla due volte, o dopo averla eliminata, non la duplica).
@@ -142,7 +152,7 @@ export function importWallet(db: Db, me: Member, items: WalletItem[], fallbackAc
     if (!fav && !acc) continue
     if (i.card && !cards.some((c) => cardKey(c.name) === cardKey(i.card))) cards.push({ name: i.card, accountId: null })
     if (i.merchant && !merchants.some((m) => nameKey(m.name) === nameKey(i.merchant))) merchants.push({ name: i.merchant, favoriteId: null })
-    if (fav) { added.push(fromTemplate(fav, base, i.merchant, i.card || undefined, me.id)); continue }
+    if (fav) { added.push(fromTemplate(fav, base, i.merchant, i.card || undefined, me.id, linked, fallback)); continue }
     added.push({
       ...base, type: 'expense', accountId: acc!.id, toAccountId: null, categoryId: null,
       title: i.merchant, note: i.card && !linked ? noteFor(i.card) : '',
@@ -175,7 +185,7 @@ export function setMerchantLink(db: Db, memberId: string, merchant: string, link
   return {
     ...next,
     transactions: next.transactions.map((x) => (x.pending && x.by === memberId && isWalletTx(x) && nameKey(x.title) === key
-      ? fromTemplate(tpl, { id: x.id, amount: x.amount, date: x.date, createdAt: x.createdAt, updatedAt: nowIso }, x.title, x.walletCard, memberId)
+      ? fromTemplate(tpl, { id: x.id, amount: x.amount, date: x.date, createdAt: x.createdAt, updatedAt: nowIso }, x.title, x.walletCard, memberId, x.walletCard ? cardAccount(next, memberId, x.walletCard) : null, x.walletCard ? next.accounts.find((a) => a.id === x.accountId) : undefined)
       : x)),
   }
 }
