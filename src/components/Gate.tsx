@@ -238,7 +238,8 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
           <button className="btn-ghost w-full !text-xs" disabled={busy} onClick={() => void login(true)}>{t('Usa un altro account Google')}</button>
         )}
       </div>
-      <p className="mt-6 text-center text-xs text-muted">{t('I dati restano nel Drive del capofamiglia e in questo browser. Il server, se c\'è, fa solo da tramite e non conserva i dati.')}</p>
+      <p className="mt-6 text-center text-xs text-muted">{t('I dati restano nel Drive del capofamiglia e in questo browser. Niente pubblicità, statistiche o cookie di profilazione.')}</p>
+      <p className="mt-2 text-center text-xs"><a className="font-semibold text-brand" href="./privacy.html" target="_blank" rel="noopener" data-testid="gate-privacy-link">{t('Informativa sulla privacy e sui cookie')}</a></p>
       {picking && <FolderPicker onClose={() => setPicking(false)} onPick={(f) => { setFolder(f); setPicking(false) }} />}
     </div>
   )

@@ -3,46 +3,149 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Money Duo · Informativa sulla privacy</title>
+<title>Money Duo · Informativa sulla privacy e sui cookie</title>
 <style>
   body { font: 16px/1.6 system-ui, sans-serif; max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; color: #43322a; background: #fff7ee; }
   h1 { font-size: 1.6rem } h2 { font-size: 1.15rem; margin-top: 2rem }
   a { color: #b0520f }
-  @media (prefers-color-scheme: dark) { body { color: #eceef2; background: #16181d } a { color: #e6bb78 } }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem }
+  th, td { text-align: left; vertical-align: top; padding: .4rem .5rem; border-bottom: 1px solid #e8d8c6 }
+  .lang { font-size: .9rem } hr { margin: 3rem 0; border: 0; border-top: 1px solid #e8d8c6 }
+  @media (prefers-color-scheme: dark) { body { color: #eceef2; background: #16181d } a { color: #e6bb78 } th, td, hr { border-color: #33363d } }
 </style>
 </head>
 <body>
-<h1>Money Duo · Informativa sulla privacy</h1>
-<p>Money Duo è un'applicazione web personale per gestire spese individuali e familiari. Questa pagina spiega quali dati usa e dove restano.</p>
+<p class="lang"><a href="#en" lang="en">English version below</a></p>
+<h1>Money Duo · Informativa sulla privacy e sui cookie</h1>
+<p><em>Ultimo aggiornamento: 14 dicembre 2026</em></p>
+<p>Money Duo è un'applicazione web personale, gratuita e senza pubblicità, per gestire spese individuali, conti di famiglia e spese divise in gruppo. Questa informativa (art. 13 e 14 del Regolamento UE 2016/679, «GDPR») spiega quali dati usa, perché, dove restano e quali diritti hai.</p>
+
+<h2>Chi è il titolare</h2>
+<p>Il titolare del trattamento per il funzionamento dell'app e del server di supporto è <strong>Emilio Amici</strong>, che ha creato e pubblica Money Duo come progetto personale non commerciale. Per qualsiasi domanda o richiesta sui tuoi dati scrivimi su <a href="https://www.linkedin.com/in/emilioamici">LinkedIn</a> o su <a href="https://www.instagram.com/emilioamici">Instagram</a>; per segnalazioni tecniche puoi aprire una <a href="https://github.com/emilioamici/money-duo/issues">issue su GitHub</a> (è pubblica: non scriverci dati personali).</p>
+<p>Il contenuto del file di famiglia o di gruppo (spese, conti, nomi) lo decidi tu e lo custodisci nel tuo Google Drive: se usi l'app solo per te e la tua famiglia, quell'uso è un'attività personale o domestica.</p>
+
+<h2>Quali dati, perché e su che base</h2>
+<table>
+<tr><th>Dati</th><th>Perché</th><th>Base giuridica</th></tr>
+<tr><td>Nome ed email del tuo account Google</td><td>Accedere, riconoscerti nella famiglia o nel gruppo, invitare e condividere il file su Drive</td><td>Servizio che chiedi (art. 6.1.b)</td></tr>
+<tr><td>Spese, conti, categorie, tag, carte fedeltà, foto degli scontrini e icone, commenti</td><td>Far funzionare l'app: li inserisci tu</td><td>Servizio che chiedi (art. 6.1.b)</td></tr>
+<tr><td>Iscrizione alle notifiche del dispositivo e testo delle notifiche</td><td>Avvisarti quando un altro membro aggiunge una spesa che ti riguarda (facoltativo)</td><td>Consenso (art. 6.1.a), che dai attivandole e revochi disattivandole</td></tr>
+<tr><td>Token di rinnovo di Google, cifrato, e un identificativo di sessione casuale</td><td>Accesso persistente senza riconnetterti ogni ora (facoltativo)</td><td>Consenso (art. 6.1.a)</td></tr>
+<tr><td>Importo, esercente e carta dei pagamenti di Apple Wallet, e un registro degli ultimi arrivi</td><td>Importare i pagamenti dal Comando Rapido (facoltativo)</td><td>Consenso (art. 6.1.a)</td></tr>
+<tr><td>Indirizzo IP e dati tecnici della richiesta</td><td>Consegnare le pagine e proteggere i servizi (li vedono GitHub, Google, Cloudflare)</td><td>Legittimo interesse alla sicurezza e al funzionamento (art. 6.1.f)</td></tr>
+</table>
+<p>Non trattiamo categorie particolari di dati (salute, opinioni…) e ti chiediamo di non inserirle nelle note. Non ci sono decisioni automatizzate né profilazione. L'app non è pensata per minori di 14 anni.</p>
 
 <h2>Dove sono i tuoi dati</h2>
-<p>Le spese, i conti, le categorie e le carte fedeltà sono salvati in un file JSON nel <strong>tuo Google Drive</strong> (o in quello del capofamiglia, condiviso con i membri invitati). Una copia di lavoro resta nel browser del tuo dispositivo. L'applicazione non ha un database proprio e il codice pubblico non contiene dati personali.</p>
+<p>Spese, conti, categorie e carte fedeltà sono in un file JSON nel <strong>Google Drive del capofamiglia</strong>, condiviso con i membri invitati; i gruppi sono in un file nel Drive di chi li crea. Una copia di lavoro resta nel browser del tuo dispositivo. L'app non ha un database proprio e il codice pubblico non contiene dati personali.</p>
+<p>Il file di famiglia è uno solo: l'app mostra a ciascuno solo i conti suoi o condivisi, ma chi ha accesso al file da Drive può leggerlo tutto. Invita solo persone di cui ti fidi.</p>
 
 <h2>Accesso a Google</h2>
-<p>L'accesso avviene con il tuo account Google. L'applicazione chiede l'accesso a Google Drive per leggere e scrivere il file dei dati e per condividerlo con i membri della famiglia. Legge il tuo indirizzo email e il tuo nome solo per riconoscerti nella famiglia.</p>
+<p>L'accesso avviene con il tuo account Google. L'app chiede l'accesso a Google Drive per leggere e scrivere il file dei dati e per condividerlo con i membri della famiglia o del gruppo, e legge email e nome solo per riconoscerti. L'uso delle informazioni ricevute dalle API di Google rispetta la <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, inclusi i requisiti di uso limitato.</p>
 
 <h2>Server di supporto (facoltativo)</h2>
-<p>Se attivi le notifiche push o l'accesso persistente, un piccolo servizio su Cloudflare Workers gestito da chi ha installato l'applicazione conserva: l'iscrizione alle notifiche del tuo dispositivo e, per l'accesso persistente, un token di rinnovo di Google <strong>cifrato</strong>. Il servizio non legge il contenuto dei tuoi dati e non li memorizza.</p>
-<p>Se il capofamiglia ha attivato l'accesso persistente, lo stesso servizio può inoltrare il file dei dati da e verso Google Drive agli account con cui il file è condiviso su Drive (così gli invitati entrano senza il selettore di Google): il contenuto passa dal servizio al volo, senza essere letto, salvato né registrato, e l'accesso resta limitato agli account con cui il file è condiviso. Se colleghi Apple Wallet, il servizio conserva, <strong>cifrati</strong> e per al massimo 30 giorni, importo, esercente e carta dei pagamenti ricevuti fino a quando l'app li importa.</p>
+<p>Se attivi le notifiche, l'accesso persistente o Apple Wallet, un piccolo servizio su Cloudflare Workers gestito dal titolare conserva:</p>
+<ul>
+<li>l'<strong>iscrizione alle notifiche</strong> del tuo dispositivo, legata a email e famiglia: fino a quando le disattivi, al massimo 90 giorni dall'ultimo rinnovo. Il testo della notifica (nome, importo, titolo) passa dal server e dal servizio di push del tuo browser (Apple, Google o Mozilla), cifrato fino al dispositivo;</li>
+<li>per l'accesso persistente, un <strong>token di rinnovo di Google cifrato</strong>: fino a quando esci o revochi l'accesso, al massimo 180 giorni senza uso. Se il capofamiglia lo attiva, il server può inoltrare il file di famiglia da e verso Drive agli account con cui è condiviso: il contenuto passa al volo, senza essere letto, salvato né registrato;</li>
+<li>per Apple Wallet, <strong>cifrati</strong>, importo, esercente e carta dei pagamenti ricevuti fino a quando l'app li importa (al massimo 30 giorni), e un registro degli ultimi 8 arrivi (al massimo 7 giorni). Scollegando Wallet si cancellano subito.</li>
+</ul>
 
-<h2>Condivisione e uso dei dati</h2>
-<p>I dati non sono venduti, ceduti a terzi né usati per pubblicità o profilazione. Sono visibili solo a te e ai membri della famiglia che inviti. L'uso delle informazioni ricevute dalle API di Google rispetta la <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, inclusi i requisiti di uso limitato.</p>
+<h2>A chi arrivano i dati</h2>
+<p>I dati non sono venduti, ceduti né usati per pubblicità o profilazione. Sono visibili solo a te e alle persone che inviti. Per funzionare, l'app usa questi fornitori, ciascuno con la propria informativa:</p>
+<ul>
+<li><strong>Google</strong> (accesso, Drive, Selettore di Google) – <a href="https://policies.google.com/privacy">informativa</a>;</li>
+<li><strong>GitHub</strong> (pubblicazione del sito su GitHub Pages: registra l'indirizzo IP di chi visita) – <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">informativa</a>;</li>
+<li><strong>Cloudflare</strong> (server di supporto, solo se attivato) – <a href="https://www.cloudflare.com/privacypolicy/">informativa</a>;</li>
+<li><strong>Apple, Google o Mozilla</strong> come servizio di push del tuo browser (solo con le notifiche attive);</li>
+<li><strong>Wikimedia Foundation</strong> (solo quando cerchi il logo di una carta fedeltà: il tuo dispositivo invia a <a href="https://www.wikidata.org">Wikidata</a> e <a href="https://commons.wikimedia.org">Wikimedia Commons</a> il solo nome della carta, e come ogni sito vedono l'indirizzo IP; né il codice della carta né le spese) – <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">informativa</a>;</li>
+<li><strong>PayPal</strong>, solo se tocchi un link PayPal.Me per saldare un debito: si apre il sito di PayPal.</li>
+</ul>
+<p>Alcuni di questi fornitori hanno sede negli Stati Uniti. Il trasferimento avviene sulla base della decisione di adeguatezza della Commissione europea sul <em>EU-U.S. Data Privacy Framework</em> o delle clausole contrattuali standard adottate dai fornitori.</p>
 
-<h2>Gruppi (facoltativo)</h2>
-<p>Se crei un gruppo per dividere le spese con altre persone, le spese del gruppo stanno in un file nel <strong>Google Drive di chi lo crea</strong>, condiviso solo con le persone invitate. Chi entra nel gruppo vede il nome del gruppo, le spese e i nomi e le email delle altre persone del gruppo; gli ospiti accedono con il proprio account Google e non hanno bisogno di una famiglia in Money Duo. Chi ha la famiglia può collegare una spesa del gruppo a una propria spesa: la parte del gruppo è visibile a tutti, i tuoi conti restano privati. Chi crea il gruppo può eliminarlo (il file va nel cestino di Drive) e ogni persona può uscirne.</p>
+<h2>Cookie e archiviazione nel browser</h2>
+<p>Money Duo <strong>non usa cookie di profilazione, di analisi o pubblicitari</strong>, e non c'è nessuno strumento di statistica. Per questo non serve un banner per il consenso.</p>
+<p>L'app salva nel tuo browser (<code>localStorage</code>, <code>sessionStorage</code> e IndexedDB, con nomi che iniziano con <code>moneyduo</code>) solo ciò che le serve per funzionare: la copia di lavoro dei dati, il token di accesso a Google (fino a chiusura della scheda), le preferenze (tema, lingua, guida già vista, novità già lette), il blocco con PIN, gli identificativi di sessione delle funzioni facoltative. Sono strumenti tecnici necessari, che non richiedono consenso. Al momento dell'accesso, Google può impostare i suoi cookie tecnici sul proprio dominio (accounts.google.com).</p>
+<p>Puoi cancellarli in qualsiasi momento svuotando i dati del sito dalle impostazioni del browser.</p>
 
-<h2>Logo delle carte fedeltà (facoltativo)</h2>
-<p>Quando aggiungi una carta fedeltà, l'app può cercare il suo logo online: in quel caso il <strong>solo nome della carta</strong> che hai digitato viene inviato a <a href="https://www.wikidata.org">Wikidata</a> e a <a href="https://commons.wikimedia.org">Wikimedia Commons</a> (servizi pubblici della Wikimedia Foundation, soggetti alla loro informativa), per trovare l'immagine. Nessun altro dato (né il codice della carta né le tue spese) viene inviato. Il logo trovato lo accetti tu: se lo accetti viene salvato, ridotto a un'immagine piccola, nella carta, nel file della famiglia.</p>
+<h2>Sicurezza</h2>
+<p>Le comunicazioni sono cifrate (HTTPS). Il server cifra i token e i pagamenti di Wallet (AES-GCM) e accetta richieste solo con un accesso Google valido che abbia accesso al file della famiglia o, per Apple Wallet, con il codice segreto del tuo Comando Rapido. Puoi proteggere l'app sul dispositivo con un PIN.</p>
 
-<h2>Esportazioni dal dispositivo</h2>
-<p>Il file JSON dell'esportazione (Impostazioni → Backup e dati) si crea <strong>sul tuo dispositivo</strong>: non passa da nessun server né da Google. Dove lo salvi o a chi lo mandi lo decidi tu.</p>
+<h2>I tuoi diritti</h2>
+<p>Puoi chiedere in qualsiasi momento accesso, rettifica, cancellazione, limitazione, portabilità dei tuoi dati e opporti al trattamento basato sul legittimo interesse (art. 15-21 GDPR), e revocare il consenso senza effetto su quanto fatto prima. Molto lo puoi fare da solo: esporta i dati (Impostazioni → Backup e dati), disattiva notifiche, accesso persistente e Wallet dalle Impostazioni, cancella il file da Drive, svuota i dati del sito e revoca l'accesso da <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. Per il resto scrivi al titolare (vedi sopra): rispondo entro un mese.</p>
+<p>Hai anche il diritto di proporre reclamo al <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a> o all'autorità del Paese in cui vivi.</p>
 
-<h2>Cancellazione</h2>
-<p>Puoi eliminare i dati cancellando il file da Google Drive e svuotando i dati del sito dal browser. Puoi revocare l'accesso in qualsiasi momento da <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
-
-<h2>Contatti</h2>
-<p>Money Duo è un progetto personale open source creato da Emilio Amici. Per domande o richieste sui tuoi dati puoi scrivermi su <a href="https://www.linkedin.com/in/emilioamici">LinkedIn</a> o su <a href="https://www.instagram.com/emilioamici">Instagram</a>, oppure aprire una segnalazione su <a href="https://github.com/emilioamici/money-duo/issues">GitHub</a>.</p>
+<h2>Modifiche</h2>
+<p>Se l'app cambia il modo in cui usa i dati, aggiorno questa pagina e la data in alto, e lo segnalo tra le novità dell'app.</p>
 
 <p><a href="./">Torna all'app</a></p>
+
+<hr>
+
+<div lang="en" id="en">
+<h1>Money Duo · Privacy and cookie notice</h1>
+<p><em>Last updated: 14 December 2026</em></p>
+<p>Money Duo is a personal, free, ad-free web app to track personal expenses, family accounts and expenses split in groups. This notice (Articles 13 and 14 of Regulation (EU) 2016/679, "GDPR") explains what data it uses, why, where it stays and what your rights are.</p>
+
+<h2>Who is the controller</h2>
+<p>The controller for running the app and the support server is <strong>Emilio Amici</strong>, who created and publishes Money Duo as a personal, non-commercial project. For any question or request about your data, message me on <a href="https://www.linkedin.com/in/emilioamici">LinkedIn</a> or <a href="https://www.instagram.com/emilioamici">Instagram</a>; for technical reports you can open a <a href="https://github.com/emilioamici/money-duo/issues">GitHub issue</a> (it is public: do not write personal data there).</p>
+<p>The content of the family or group file (expenses, accounts, names) is decided by you and kept in your Google Drive: if you only use the app for yourself and your family, that use is a personal or household activity.</p>
+
+<h2>What data, why and on what basis</h2>
+<table>
+<tr><th>Data</th><th>Why</th><th>Legal basis</th></tr>
+<tr><td>Name and email of your Google account</td><td>Signing in, recognising you in the family or group, inviting people and sharing the file on Drive</td><td>Service you ask for (Art. 6(1)(b))</td></tr>
+<tr><td>Expenses, accounts, categories, tags, loyalty cards, receipt photos and icons, comments</td><td>Making the app work: you enter them</td><td>Service you ask for (Art. 6(1)(b))</td></tr>
+<tr><td>Your device's notification subscription and notification text</td><td>Telling you when another member adds an expense that concerns you (optional)</td><td>Consent (Art. 6(1)(a)), given by turning them on and withdrawn by turning them off</td></tr>
+<tr><td>Encrypted Google refresh token and a random session id</td><td>Persistent sign-in without reconnecting every hour (optional)</td><td>Consent (Art. 6(1)(a))</td></tr>
+<tr><td>Amount, merchant and card of Apple Wallet payments, and a log of the latest arrivals</td><td>Importing payments from the Shortcut (optional)</td><td>Consent (Art. 6(1)(a))</td></tr>
+<tr><td>IP address and technical request data</td><td>Serving the pages and protecting the services (seen by GitHub, Google, Cloudflare)</td><td>Legitimate interest in security and operation (Art. 6(1)(f))</td></tr>
+</table>
+<p>We do not process special categories of data (health, opinions…) and ask you not to put them in notes. There is no automated decision-making or profiling. The app is not meant for children under 14.</p>
+
+<h2>Where your data is</h2>
+<p>Expenses, accounts, categories and loyalty cards are in a JSON file in the <strong>head of the family's Google Drive</strong>, shared with invited members; groups are in a file in their creator's Drive. A working copy stays in your device's browser. The app has no database of its own and the public code contains no personal data.</p>
+<p>There is a single family file: the app shows each person only their own or shared accounts, but anyone with access to the file on Drive can read all of it. Only invite people you trust.</p>
+
+<h2>Google sign-in</h2>
+<p>You sign in with your Google account. The app asks for Google Drive access to read and write the data file and to share it with family or group members, and reads your email and name only to recognise you. Use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+
+<h2>Support server (optional)</h2>
+<p>If you turn on notifications, persistent sign-in or Apple Wallet, a small Cloudflare Workers service run by the controller keeps:</p>
+<ul>
+<li>your device's <strong>notification subscription</strong>, linked to your email and family: until you turn them off, at most 90 days after the last renewal. The notification text (name, amount, title) passes through the server and your browser's push service (Apple, Google or Mozilla), encrypted up to the device;</li>
+<li>for persistent sign-in, an <strong>encrypted Google refresh token</strong>: until you sign out or revoke access, at most 180 days without use. If the head of the family turns it on, the server can relay the family file to and from Drive for the accounts it is shared with: the content passes through on the fly, without being read, stored or logged;</li>
+<li>for Apple Wallet, <strong>encrypted</strong>, the amount, merchant and card of received payments until the app imports them (at most 30 days), and a log of the last 8 arrivals (at most 7 days). Disconnecting Wallet deletes them at once.</li>
+</ul>
+
+<h2>Who receives the data</h2>
+<p>Data is not sold, transferred or used for advertising or profiling. Only you and the people you invite can see it. To work, the app uses these providers, each with its own privacy policy:</p>
+<ul>
+<li><strong>Google</strong> (sign-in, Drive, Google Picker) – <a href="https://policies.google.com/privacy">policy</a>;</li>
+<li><strong>GitHub</strong> (hosting on GitHub Pages: it logs visitors' IP addresses) – <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">policy</a>;</li>
+<li><strong>Cloudflare</strong> (support server, only if turned on) – <a href="https://www.cloudflare.com/privacypolicy/">policy</a>;</li>
+<li><strong>Apple, Google or Mozilla</strong> as your browser's push service (only with notifications on);</li>
+<li><strong>Wikimedia Foundation</strong> (only when you look up a loyalty card logo: your device sends <a href="https://www.wikidata.org">Wikidata</a> and <a href="https://commons.wikimedia.org">Wikimedia Commons</a> only the card name, and like any website they see your IP address; never the card code or your expenses) – <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">policy</a>;</li>
+<li><strong>PayPal</strong>, only if you tap a PayPal.Me link to settle a debt: PayPal's website opens.</li>
+</ul>
+<p>Some of these providers are based in the United States. Transfers rely on the European Commission's adequacy decision on the <em>EU-U.S. Data Privacy Framework</em> or on the standard contractual clauses adopted by the providers.</p>
+
+<h2>Cookies and browser storage</h2>
+<p>Money Duo <strong>does not use profiling, analytics or advertising cookies</strong>, and there is no statistics tool. That is why no consent banner is needed.</p>
+<p>The app stores in your browser (<code>localStorage</code>, <code>sessionStorage</code> and IndexedDB, with names starting with <code>moneyduo</code>) only what it needs to work: the working copy of the data, the Google access token (until the tab is closed), preferences (theme, language, tour seen, release notes read), the PIN lock, and session ids for optional features. These are strictly necessary technical tools that need no consent. When you sign in, Google may set its own technical cookies on its domain (accounts.google.com).</p>
+<p>You can delete them at any time by clearing the site data in your browser settings.</p>
+
+<h2>Security</h2>
+<p>Connections are encrypted (HTTPS). The server encrypts tokens and Wallet payments (AES-GCM) and only accepts requests with a valid Google sign-in that has access to the family file or, for Apple Wallet, with your Shortcut's secret code. You can protect the app on your device with a PIN.</p>
+
+<h2>Your rights</h2>
+<p>You can ask at any time for access, rectification, erasure, restriction and portability of your data, and object to processing based on legitimate interest (Articles 15-21 GDPR), and withdraw consent without affecting what was done before. You can do much of it yourself: export the data (Settings → Backup and data), turn off notifications, persistent sign-in and Wallet in Settings, delete the file from Drive, clear the site data and revoke access at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. For anything else, write to the controller (see above): I reply within one month.</p>
+<p>You also have the right to lodge a complaint with the Italian <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a> or with the authority of the country where you live.</p>
+
+<h2>Changes</h2>
+<p>If the app changes how it uses data, I update this page and the date at the top, and mention it in the app's release notes.</p>
+
+<p><a href="./">Back to the app</a></p>
+</div>
 </body>
 </html>
