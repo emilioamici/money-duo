@@ -7,7 +7,14 @@ import { dayKey, dayParts, formatMoney } from '../lib/format'
 import { TransactionRow } from './TransactionRow'
 
 /** Transazioni raggruppate per giorno, con il totale di ogni giorno. */
-export function TxGroups({ txs, countSplit }: { txs: Transaction[]; /** true nel dettaglio di un conto: lì i totali del giorno contano tutto */ countSplit?: boolean }) {
+export function TxGroups({ txs, countSplit, onPick, canPick }: {
+  txs: Transaction[]
+  /** true nel dettaglio di un conto: lì i totali del giorno contano tutto */
+  countSplit?: boolean
+  /** righe da scegliere invece che da aprire (vedi TransactionRow) */
+  onPick?: (tx: Transaction) => void
+  canPick?: (tx: Transaction) => boolean
+}) {
   const { db, view, me } = useApp()
   const viewer = totalsViewer(view.scope, me?.id ?? null)
   const groups = useMemo(() => {
@@ -38,7 +45,7 @@ export function TxGroups({ txs, countSplit }: { txs: Transaction[]; /** true nel
               <AnimatePresence initial={false}>
                 {list.map((t) => (
                   <m.div key={t.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 90, scale: 0.92 }} transition={{ type: 'spring', stiffness: 400, damping: 34 }}>
-                    <TransactionRow tx={t} />
+                    <TransactionRow tx={t} onPick={onPick} pickDisabled={!!onPick && !!canPick && !canPick(t)} />
                   </m.div>
                 ))}
               </AnimatePresence>

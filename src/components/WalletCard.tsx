@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { CreditCard, Copy, Download, Inbox, KeyRound, RefreshCw, Star, Store, Trash2, Wallet, XCircle } from 'lucide-react'
+import { ChevronRight, CreditCard, Copy, Download, Inbox, KeyRound, Link2, RefreshCw, Store, Trash2, Wallet, XCircle } from 'lucide-react'
+import type { WalletMerchant } from '../types'
 import { useApp } from '../store/AppProvider'
 import { engine } from '../sync/engine'
 import { createToken, ingestUrl, pullWallet, revokeWallet, savedToken, saveToken, setWalletOn, walletAvailable, walletOn, type WalletLogEntry } from '../sync/wallet'
@@ -7,7 +8,8 @@ import { ask } from './dialogs'
 import { SubSection } from './SubSection'
 import { accountMemberIds, sortedAccounts } from '../lib/calc'
 import { nowIso } from '../lib/ids'
-import { cardsOf, favoritesForMerchants, merchantsOf, removeCard, removeMerchant, setCardAccount, setMerchantFavorite } from '../lib/wallet'
+import { cardsOf, merchantsOf, removeCard, removeMerchant, setCardAccount, setMerchantTx, templateForMerchant, txLinkable } from '../lib/wallet'
+import { TxPickerSheet } from './TxPickerSheet'
 import { dateTimeLabel } from '../lib/format'
 import { t } from '../i18n'
 
@@ -144,44 +146,59 @@ function CardList() {
   )
 }
 
-/** Gli esercenti da cui sono arrivate spese: ognuno si lega a un preferito, e le sue spese arrivano già compilate e approvate. */
+/**
+ * Gli esercenti da cui sono arrivate spese: ognuno si associa a una transazione (scelta tra tutte, con ricerca e filtri),
+ * e le sue spese arrivano già compilate come quella e approvate. I legami fatti prima con un preferito restano validi.
+ */
 function MerchantList() {
   const { db, commit, me } = useApp()
+  const [picking, setPicking] = useState<string | null>(null)
   if (!me) return null
   const list = [...merchantsOf(db, me.id)].reverse() // i più recenti in alto
-  const favs = favoritesForMerchants(db, me.id)
   const cats = new Map(db.categories.map((c) => [c.id, c.name]))
-  // nel menu solo il nome del preferito (l'importo lo decide Wallet); se due si chiamano uguale si aggiunge la categoria o il conto per distinguerli
-  const baseLabel = (f: (typeof favs)[number]) => f.title || (f.categoryId && cats.get(f.categoryId)) || t('Preferito')
   const accNames = new Map(db.accounts.map((a) => [a.id, a.name]))
-  const label = (f: (typeof favs)[number]) => (favs.filter((x) => baseLabel(x) === baseLabel(f)).length > 1 ? `${baseLabel(f)} · ${(f.categoryId && cats.get(f.categoryId)) || accNames.get(f.accountId) || ''}` : baseLabel(f))
-  const linked = list.filter((m) => m.favoriteId && favs.some((f) => f.id === m.favoriteId)).length
+  const describe = (m: WalletMerchant): string | null => {
+    const tpl = templateForMerchant(db, me.id, m.name)
+    if (!tpl) return null
+    const cat = tpl.categoryId ? cats.get(tpl.categoryId) : undefined
+    return [tpl.title || cat || m.name, tpl.title ? cat : undefined, accNames.get(tpl.accountId)].filter(Boolean).join(' · ')
+  }
+  const linked = list.filter((m) => describe(m) !== null).length
+  const current = picking ? list.find((m) => m.name === picking) : undefined
   return (
     <SubSection storageKey="moneyduo:walletSections" id="merchants" testId="wallet-merchants" icon={<Store size={16} />} title={t('I tuoi esercenti')}
       summary={list.length === 0 ? t('Nessun esercente ancora') : list.length === 1 ? t('1 esercente') : t('{n} esercenti', { n: list.length })}
-      badge={linked > 0 ? <span className="rounded-full bg-trf/15 px-2 py-0.5 text-[11px] font-bold text-trf">{t('{n} con preferito', { n: linked })}</span> : undefined}>
-      <p className="mb-2 text-xs text-muted">{t('Lega un esercente a un preferito: quando arriva una sua spesa è già compilata come il preferito (con l\'importo pagato) e approvata.')}</p>
+      badge={linked > 0 ? <span className="rounded-full bg-trf/15 px-2 py-0.5 text-[11px] font-bold text-trf">{linked === 1 ? t('1 associato') : t('{n} associati', { n: linked })}</span> : undefined}>
+      <p className="mb-2 text-xs text-muted">{t('Associa un esercente a una transazione: quando arriva una sua spesa è già compilata come quella (con l\'importo pagato) e approvata.')}</p>
       {list.length === 0 ? (
         <p className="text-muted">{t('Nessun esercente ancora: compare qui al primo pagamento con Apple Pay.')}</p>
       ) : (
         <ul className="max-h-72 space-y-2 overflow-y-auto">
           {list.map((m) => {
-            const ok = !!m.favoriteId && favs.some((f) => f.id === m.favoriteId)
+            const desc = describe(m)
             return (
               <li key={m.name} data-testid="wallet-merchant" className="flex items-center gap-2">
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1 truncate font-semibold">{ok && <Star size={12} className="shrink-0 text-warn" />}{m.name}</p>
-                  <select aria-label={t('Preferito per {name}', { name: m.name })} value={ok ? m.favoriteId! : ''} className="input mt-1 !py-1.5 text-sm"
-                    onChange={(e) => commit((d) => setMerchantFavorite(d, me.id, m.name, e.target.value || null, nowIso()))}>
-                    <option value="">{t('Nessun preferito')}</option>
-                    {favs.map((f) => <option key={f.id} value={f.id}>{label(f)}</option>)}
-                  </select>
+                  <p className="flex items-center gap-1 truncate font-semibold">{desc && <Link2 size={12} className="shrink-0 text-trf" />}{m.name}</p>
+                  <button type="button" className={`input mt-1 flex items-center justify-between gap-2 !py-1.5 text-left text-sm ${desc ? '' : 'text-muted'}`}
+                    aria-label={t('Transazione per {name}', { name: m.name })} onClick={() => setPicking(m.name)}>
+                    <span className="truncate">{desc ?? t('Da associare')}</span>
+                    <ChevronRight size={16} className="shrink-0 text-muted" />
+                  </button>
                 </div>
                 <button className="icon-btn text-muted" aria-label={t('Rimuovi l\'esercente {name}', { name: m.name })} onClick={() => commit((d) => removeMerchant(d, me.id, m.name, nowIso()))}><Trash2 size={16} /></button>
               </li>
             )
           })}
         </ul>
+      )}
+      {current && (
+        <TxPickerSheet title={t('Associa {name}', { name: current.name })}
+          intro={t('Scegli la transazione da usare come modello: le spese di {name} arriveranno compilate così (con l\'importo pagato) e già approvate. Quelle in grigio non si possono usare (da approvare, pagate da più conti o su conti non tuoi).', { name: current.name })}
+          canPick={(tx) => txLinkable(db, me.id, tx)}
+          onPick={(tx) => { commit((d) => setMerchantTx(d, me.id, current.name, tx, nowIso())); setPicking(null) }}
+          onClear={current.template || current.favoriteId ? () => { commit((d) => setMerchantTx(d, me.id, current.name, null, nowIso())); setPicking(null) } : undefined}
+          onClose={() => setPicking(null)} />
       )}
     </SubSection>
   )

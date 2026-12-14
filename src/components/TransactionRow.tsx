@@ -13,8 +13,11 @@ import { useTxActions } from './txActions'
 import { SwipeRow } from './SwipeRow'
 import { WalletMark } from './WalletBadge'
 
-/** Riga della lista: scorrendola verso sinistra compaiono «Modifica», «Copia» ed «Elimina». */
-export function TransactionRow({ tx }: { tx: Transaction }) {
+/**
+ * Riga della lista: scorrendola verso sinistra compaiono «Modifica», «Copia» ed «Elimina».
+ * Con `onPick` è una riga da scegliere (per esempio per associarla a un esercente): un tocco la sceglie e non ha azioni.
+ */
+export function TransactionRow({ tx, onPick, pickDisabled }: { tx: Transaction; onPick?: (tx: Transaction) => void; pickDisabled?: boolean }) {
   const { db, nameOf, openTx, me, commit } = useApp()
   const { copy } = useTxActions()
   const remove = async () => {
@@ -39,14 +42,8 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
     : tx.type !== 'transfer' && tx.paidBy && !(from?.members.length === 1 && from.members[0] === tx.paidBy) ? t('Pagato da {name}', { name: nameOf(tx.paidBy) }) : ''
   const color = tx.type === 'income' ? 'text-inc' : tx.type === 'expense' ? 'text-exp' : 'text-trf'
 
-  return (
-    <SwipeRow testId="tx-row" onTap={() => openTx({ tx })} buttonClass={`flex w-full items-center gap-3 px-4 py-2 text-left transition hover:bg-line/30 active:bg-line/50 ${tx.pending ? 'bg-warn/10' : ''}`}
-      actions={[
-        ...(tx.pending ? [{ label: 'Approva', icon: <Check size={18} />, className: 'bg-inc', onClick: () => commit((d) => approveTransaction(d, tx.id, nowIso())) }] : []),
-        { label: 'Modifica', icon: <Pencil size={18} />, className: 'bg-brand', onClick: () => openTx({ tx }) },
-        { label: 'Copia', icon: <Copy size={18} />, className: 'bg-trf', onClick: () => copy(tx) },
-        { label: 'Elimina', icon: <Trash2 size={18} />, className: 'bg-exp', onClick: () => void remove() },
-      ]}>
+  const content = (
+    <>
       {/* colonna sinistra: categoria principale e sottocategoria su due righe, come nei registri dei conti */}
       <span className="w-[5.5rem] shrink-0 text-[13px] leading-tight text-muted" data-testid="tx-cat">
         {tx.type === 'transfer'
@@ -76,6 +73,25 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
         </span>
         <span className={`text-[15px] font-semibold tabular-nums ${color}`}>{tx.type === 'expense' ? '−' : tx.type === 'income' ? '+' : ''}{formatMoney(tx.amount)}</span>
       </span>
+    </>
+  )
+  if (onPick) {
+    return (
+      <button type="button" data-testid="pick-row" disabled={pickDisabled} onClick={() => onPick(tx)}
+        className={`flex w-full items-center gap-3 px-4 py-2 text-left transition hover:bg-line/30 active:bg-line/50 disabled:opacity-40 ${tx.pending ? 'bg-warn/10' : ''}`}>
+        {content}
+      </button>
+    )
+  }
+  return (
+    <SwipeRow testId="tx-row" onTap={() => openTx({ tx })} buttonClass={`flex w-full items-center gap-3 px-4 py-2 text-left transition hover:bg-line/30 active:bg-line/50 ${tx.pending ? 'bg-warn/10' : ''}`}
+      actions={[
+        ...(tx.pending ? [{ label: 'Approva', icon: <Check size={18} />, className: 'bg-inc', onClick: () => commit((d) => approveTransaction(d, tx.id, nowIso())) }] : []),
+        { label: 'Modifica', icon: <Pencil size={18} />, className: 'bg-brand', onClick: () => openTx({ tx }) },
+        { label: 'Copia', icon: <Copy size={18} />, className: 'bg-trf', onClick: () => copy(tx) },
+        { label: 'Elimina', icon: <Trash2 size={18} />, className: 'bg-exp', onClick: () => void remove() },
+      ]}>
+      {content}
     </SwipeRow>
   )
 }

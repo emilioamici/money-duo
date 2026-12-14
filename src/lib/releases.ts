@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.14.0', date: '2026-12-17',
+    it: [
+      'Apple Wallet, «I tuoi esercenti»: ora associ un esercente a qualsiasi transazione, non solo ai preferiti. Tocca «Da associare» e si apre l\'elenco delle transazioni come in Transazioni, con ricerca e filtri: scegline una e le spese di quell\'esercente arriveranno compilate come quella (con l\'importo pagato) e già approvate. Gli esercenti già legati a un preferito restano come sono.',
+    ],
+    en: [
+      'Apple Wallet, «Your merchants»: you can now link a merchant to any transaction, not just favourites. Tap «To link» and the list of transactions opens like in Transactions, with search and filters: pick one and that merchant\'s expenses will arrive filled in like it (with the amount paid) and already approved. Merchants already linked to a favourite stay as they are.',
+    ],
+  },
+  {
     version: '3.13.0', date: '2026-12-17',
     it: [
       'I «Saldi tra i membri» si spostano dalle Statistiche alla scheda Gruppi: in cima trovi chi deve cosa a chi (con Rimborsa, Pareggia Split e PayPal), e sotto, in «I tuoi gruppi», l\'elenco dei gruppi.',

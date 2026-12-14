@@ -1,4 +1,4 @@
-import type { Account, Category, Db, Favorite, GroupInfo, LoyaltyCard, LoyaltyFormat, Member, Payment, Transaction } from '../types'
+import type { Account, Category, Db, Favorite, GroupInfo, LoyaltyCard, LoyaltyFormat, Member, MerchantTemplate, Payment, Transaction } from '../types'
 import { SCHEMA_VERSION } from '../types'
 import { nowIso, uid } from './ids'
 import { MEMBER_COLORS } from './defaults'
@@ -119,6 +119,25 @@ const pick = <T extends string>(v: unknown, allowed: readonly T[], d: T): T => (
 
 type Obj = Record<string, unknown>
 
+/** Il modello di un esercente di Wallet: gli stessi campi di un preferito, senza importo. */
+function parseTemplate(x: Obj): MerchantTemplate {
+  return {
+    type: pick(x.type, ['expense', 'income', 'transfer'] as const, 'expense'),
+    accountId: str(x.accountId),
+    toAccountId: typeof x.toAccountId === 'string' ? x.toAccountId : null,
+    categoryId: typeof x.categoryId === 'string' ? x.categoryId : null,
+    title: str(x.title),
+    note: str(x.note),
+    paidBy: typeof x.paidBy === 'string' ? x.paidBy : null,
+    participants: strArr(x.participants),
+    splitMode: pick(x.splitMode, ['equal', 'amount', 'percent'] as const, 'equal'),
+    splitValues: numMap(x.splitValues),
+    payments: parsePayments(x.payments),
+    tags: strArr(x.tags),
+    ...(typeof x.txId === 'string' ? { txId: x.txId } : {}),
+  }
+}
+
 /** Il gruppo: solo i campi che conosciamo, ognuno controllato (il file può averlo scritto chiunque abbia accesso). */
 function parseGroup(g: Obj): GroupInfo {
   const date = (v: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(str(v)) ? str(v) : null)
@@ -185,7 +204,7 @@ export function parseDb(input: unknown): Db {
     joinedAt: typeof x.joinedAt === 'string' ? x.joinedAt : null,
     ...(x.guest === true ? { guest: true } : {}),
     paypal: typeof x.paypal === 'string' && x.paypal ? x.paypal : null,
-    ...(Array.isArray(x.walletMerchants) ? { walletMerchants: x.walletMerchants.filter((c): c is Obj => isObj(c) && typeof c.name === 'string' && !!c.name).map((c) => ({ name: c.name as string, favoriteId: typeof c.favoriteId === 'string' ? c.favoriteId : null })) } : {}),
+    ...(Array.isArray(x.walletMerchants) ? { walletMerchants: x.walletMerchants.filter((c): c is Obj => isObj(c) && typeof c.name === 'string' && !!c.name).map((c) => ({ name: c.name as string, favoriteId: typeof c.favoriteId === 'string' ? c.favoriteId : null, ...(isObj(c.template) && typeof c.template.accountId === 'string' ? { template: parseTemplate(c.template) } : {}) })) } : {}),
     ...(Array.isArray(x.walletCards) ? { walletCards: x.walletCards.filter((c): c is Obj => isObj(c) && typeof c.name === 'string' && !!c.name).map((c) => ({ name: c.name as string, accountId: typeof c.accountId === 'string' ? c.accountId : null })) } : {}),
     updatedAt: str(x.updatedAt, EPOCH),
   }))

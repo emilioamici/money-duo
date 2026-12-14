@@ -1,5 +1,4 @@
-import type { Account, Db, Favorite, Member, Transaction, WalletCard, WalletMerchant } from '../types'
-import { templateOf } from './mutations'
+import type { Account, Db, Favorite, Member, MerchantTemplate, Transaction, WalletCard, WalletMerchant } from '../types'
 import { accountMemberIds, sortedAccounts } from './calc'
 import { t } from '../i18n'
 import { formatMoney } from './format'
@@ -36,37 +35,90 @@ export function cardAccount(db: Db, memberId: string, card: string): Account | n
 const withCards = (db: Db, memberId: string, cards: WalletCard[], nowIso: string): Db =>
   ({ ...db, members: db.members.map((m) => (m.id === memberId ? { ...m, walletCards: cards, updatedAt: nowIso } : m)) })
 
-// ---------- esercenti legati a un preferito ----------
+// ---------- esercenti legati a una transazione (o, come prima, a un preferito) ----------
 
 export const merchantsOf = (db: Db, memberId: string): WalletMerchant[] => db.members.find((m) => m.id === memberId)?.walletMerchants ?? []
 
 const withMerchants = (db: Db, memberId: string, list: WalletMerchant[], nowIso: string): Db =>
   ({ ...db, members: db.members.map((m) => (m.id === memberId ? { ...m, walletMerchants: list, updatedAt: nowIso } : m)) })
 
-/** Un preferito si può applicare a una spesa di Wallet se non ha importi per persona né pagamenti di più persone (l'importo lo decide Wallet). */
-export const favoriteUsable = (f: Favorite): boolean => (f.splitMode ?? 'equal') !== 'amount' && (f.payments?.length ?? 0) <= 1
+/** Un modello si può applicare a una spesa di Wallet se non ha pagamenti di più persone (l'importo lo decide Wallet). */
+const templateUsable = (f: Pick<Favorite, 'splitMode' | 'payments'>): boolean => (f.splitMode ?? 'equal') !== 'amount' && (f.payments?.length ?? 0) <= 1
+
+/** Un preferito si può applicare a una spesa di Wallet se non ha importi per persona né pagamenti di più persone. */
+export const favoriteUsable = (f: Favorite): boolean => templateUsable(f)
 
 /** I preferiti che il membro può legare a un esercente (suoi o di tutti, compatibili). */
 export const favoritesForMerchants = (db: Db, memberId: string): Favorite[] =>
   db.favorites.filter((f) => (f.by === memberId || f.by === null) && favoriteUsable(f)).sort((a, b) => (a.title || '').localeCompare(b.title || '', 'it'))
 
-/** Il preferito legato all'esercente, se esiste ancora, è applicabile e i suoi conti sono ancora utilizzabili dal membro. */
-export function favoriteForMerchant(db: Db, memberId: string, merchant: string): Favorite | null {
+/** Una transazione si può usare come modello se è completa (non «da approvare») e non è pagata da più conti. */
+export const txUsableForMerchant = (tx: Transaction): boolean => !tx.pending && (tx.payments?.length ?? 0) <= 1
+
+/** La transazione si può associare a un esercente da questo membro: completa, un solo pagamento e conti che lui può usare. */
+export function txLinkable(db: Db, memberId: string, tx: Transaction): boolean {
+  if (!txUsableForMerchant(tx)) return false
+  const ok = new Set(usable(db, memberId).map((a) => a.id))
+  return [tx.accountId, tx.toAccountId, ...(tx.payments ?? []).map((p) => p.accountId)].every((id) => !id || ok.has(id))
+}
+
+/**
+ * Il modello copiato da una transazione. Le quote in euro diventano percentuali (così valgono con qualsiasi importo).
+ * null se la transazione non si può usare.
+ */
+export function templateFromTx(tx: Transaction): MerchantTemplate | null {
+  if (!txUsableForMerchant(tx)) return null
+  let splitMode = tx.splitMode ?? 'equal'
+  let splitValues = tx.splitValues ? { ...tx.splitValues } : null
+  if (splitMode === 'amount') {
+    const vals = tx.participants.map((p) => Math.max(0, splitValues?.[p] ?? 0))
+    const total = vals.reduce((a, b) => a + b, 0)
+    if (total > 0) {
+      const pct = vals.map((v) => Math.round((v / total) * 10000))
+      pct[pct.length - 1] += 10000 - pct.reduce((a, b) => a + b, 0)
+      splitMode = 'percent'; splitValues = Object.fromEntries(tx.participants.map((p, i) => [p, pct[i]]))
+    } else { splitMode = 'equal'; splitValues = null }
+  }
+  return {
+    type: tx.type, accountId: tx.accountId, toAccountId: tx.toAccountId, categoryId: tx.categoryId, title: tx.title, note: tx.note,
+    paidBy: tx.paidBy, participants: [...tx.participants], splitMode, splitValues, payments: tx.payments ? tx.payments.map((p) => ({ ...p })) : null,
+    tags: [...(tx.tags ?? [])], txId: tx.id,
+  }
+}
+
+type Template = MerchantTemplate | Favorite
+
+/**
+ * Il modello legato all'esercente: la transazione scelta oppure (legami di prima) il preferito, se esiste ancora.
+ * Vale solo se è applicabile e i suoi conti sono ancora utilizzabili dal membro.
+ */
+export function templateForMerchant(db: Db, memberId: string, merchant: string): Template | null {
   const key = nameKey(merchant)
   if (!key) return null
   const link = merchantsOf(db, memberId).find((m) => nameKey(m.name) === key)
-  const fav = link?.favoriteId ? db.favorites.find((f) => f.id === link.favoriteId) : undefined
-  if (!fav || !(fav.by === memberId || fav.by === null) || !favoriteUsable(fav)) return null
+  let tpl: Template | undefined
+  if (link?.template) tpl = link.template
+  else if (link?.favoriteId) {
+    const fav = db.favorites.find((f) => f.id === link.favoriteId)
+    if (fav && (fav.by === memberId || fav.by === null)) tpl = fav
+  }
+  if (!tpl || !templateUsable(tpl)) return null
   const ok = new Set(usable(db, memberId).map((a) => a.id))
-  const used = [fav.accountId, fav.toAccountId, ...(fav.payments ?? []).map((p) => p.accountId)].filter((x): x is string => !!x)
-  return used.every((id) => ok.has(id)) ? fav : null
+  const used = [tpl.accountId, tpl.toAccountId, ...(tpl.payments ?? []).map((p) => p.accountId)].filter((x): x is string => !!x)
+  return used.every((id) => ok.has(id)) ? tpl : null
 }
 
-/** Dal preferito alla spesa di Wallet: stessi dati del preferito con importo e data della spesa. */
-const fromFavorite = (fav: Favorite, base: Pick<Transaction, 'id' | 'amount' | 'date' | 'createdAt' | 'updatedAt'>, merchant: string, card: string | undefined, me: string): Transaction => ({
-  ...(templateOf(fav) as Omit<Transaction, 'id' | 'amount' | 'date' | 'by' | 'createdAt' | 'updatedAt'>),
-  ...base, title: fav.title || merchant, pending: null, ...(card ? { walletCard: card } : {}), by: me,
-} as Transaction)
+/** Nome per legami di prima (preferito): ora si chiama templateForMerchant. */
+export const favoriteForMerchant = templateForMerchant
+
+/** Dal modello alla spesa di Wallet: stessi dati del modello con importo e data della spesa. */
+const fromTemplate = (tpl: Template, base: Pick<Transaction, 'id' | 'amount' | 'date' | 'createdAt' | 'updatedAt'>, merchant: string, card: string | undefined, me: string): Transaction => ({
+  type: tpl.type, accountId: tpl.accountId, toAccountId: tpl.toAccountId, categoryId: tpl.categoryId, note: tpl.note, paidBy: tpl.paidBy,
+  participants: [...tpl.participants], splitMode: tpl.splitMode ?? 'equal', splitValues: tpl.splitValues ? { ...tpl.splitValues } : null,
+  // un solo pagamento: prende l'importo della spesa
+  payments: tpl.payments ? tpl.payments.map((p) => ({ ...p, amount: base.amount })) : null, tags: [...(tpl.tags ?? [])],
+  ...base, title: tpl.title || merchant, pending: null, ...(card ? { walletCard: card } : {}), by: me,
+})
 
 /**
  * Aggiunge al database le spese di Wallet non ancora importate (un id per spesa: importarla due volte, o dopo averla eliminata, non la duplica).
@@ -84,13 +136,13 @@ export function importWallet(db: Db, me: Member, items: WalletItem[], fallbackAc
   for (const i of fresh) {
     const base = { id: walletTxId(i), amount: i.amount, date: i.at, createdAt: nowIso, updatedAt: nowIso }
     // esercente legato a un preferito: la spesa è già compilata e approvata, come se si fosse usato il preferito con questo importo
-    const fav = favoriteForMerchant(db, me.id, i.merchant)
+    const fav = templateForMerchant(db, me.id, i.merchant)
     const linked = cardAccount(db, me.id, i.card)
     const acc = linked ?? fallback
     if (!fav && !acc) continue
     if (i.card && !cards.some((c) => cardKey(c.name) === cardKey(i.card))) cards.push({ name: i.card, accountId: null })
     if (i.merchant && !merchants.some((m) => nameKey(m.name) === nameKey(i.merchant))) merchants.push({ name: i.merchant, favoriteId: null })
-    if (fav) { added.push(fromFavorite(fav, base, i.merchant, i.card || undefined, me.id)); continue }
+    if (fav) { added.push(fromTemplate(fav, base, i.merchant, i.card || undefined, me.id)); continue }
     added.push({
       ...base, type: 'expense', accountId: acc!.id, toAccountId: null, categoryId: null,
       title: i.merchant, note: i.card && !linked ? noteFor(i.card) : '',
@@ -110,21 +162,33 @@ export function importWallet(db: Db, me: Member, items: WalletItem[], fallbackAc
 }
 
 /**
- * Lega un esercente a un preferito (null = nessuno). Le sue spese ancora «da approvare» o «da completare»
- * diventano come il preferito (con il loro importo e la loro data) e già approvate.
+ * Lega un esercente a un modello: una transazione scelta (`template`) oppure un preferito (`favoriteId`); entrambi null = nessuno.
+ * Le sue spese ancora «da approvare» o «da completare» diventano come il modello (con il loro importo e la loro data) e già approvate.
  */
-export function setMerchantFavorite(db: Db, memberId: string, merchant: string, favoriteId: string | null, nowIso: string): Db {
+export function setMerchantLink(db: Db, memberId: string, merchant: string, link: { favoriteId: string | null; template: MerchantTemplate | null }, nowIso: string): Db {
   const key = nameKey(merchant)
   const list = merchantsOf(db, memberId)
-  const next = withMerchants(db, memberId, list.some((m) => nameKey(m.name) === key) ? list.map((m) => (nameKey(m.name) === key ? { ...m, favoriteId } : m)) : [...list, { name: merchant, favoriteId }], nowIso)
-  const fav = favoriteForMerchant(next, memberId, merchant)
-  if (!fav) return next
+  const entry = (name: string): WalletMerchant => ({ name, favoriteId: link.template ? null : link.favoriteId, ...(link.template ? { template: link.template } : {}) })
+  const next = withMerchants(db, memberId, list.some((m) => nameKey(m.name) === key) ? list.map((m) => (nameKey(m.name) === key ? entry(m.name) : m)) : [...list, entry(merchant)], nowIso)
+  const tpl = templateForMerchant(next, memberId, merchant)
+  if (!tpl) return next
   return {
     ...next,
     transactions: next.transactions.map((x) => (x.pending && x.by === memberId && isWalletTx(x) && nameKey(x.title) === key
-      ? { ...fromFavorite(fav, { id: x.id, amount: x.amount, date: x.date, createdAt: x.createdAt, updatedAt: nowIso }, x.title, x.walletCard, memberId) }
+      ? fromTemplate(tpl, { id: x.id, amount: x.amount, date: x.date, createdAt: x.createdAt, updatedAt: nowIso }, x.title, x.walletCard, memberId)
       : x)),
   }
+}
+
+/** Lega un esercente a un preferito (null = nessuno). */
+export const setMerchantFavorite = (db: Db, memberId: string, merchant: string, favoriteId: string | null, nowIso: string): Db =>
+  setMerchantLink(db, memberId, merchant, { favoriteId, template: null }, nowIso)
+
+/** Lega un esercente a una transazione, che fa da modello (null = nessuna). */
+export function setMerchantTx(db: Db, memberId: string, merchant: string, tx: Transaction | null, nowIso: string): Db {
+  const template = tx ? templateFromTx(tx) : null
+  if (tx && !template) return db
+  return setMerchantLink(db, memberId, merchant, { favoriteId: null, template }, nowIso)
 }
 
 export const removeMerchant = (db: Db, memberId: string, merchant: string, nowIso: string): Db =>
