@@ -38,6 +38,15 @@ npm run build                # type-check + build in dist/
 ```
 Il Client ID si può anche incollare dall'app (Impostazioni → Google Drive); resta solo nel browser.
 
+### Prove nel browser (e2e)
+Gli script in `e2e/` aprono l'app vera in Chromium con Playwright, senza account Google: la famiglia risulta «collegata» ma il browser è offline e ogni richiesta fuori dal sito è bloccata, quindi nessun dato va su Drive. Girano a ogni pull request (workflow CI, job «Prove nel browser») e si possono lanciare anche in locale:
+```bash
+npm install --no-save playwright@1.63.0 && npx playwright install chromium
+npm run build && npx vite preview --port 4173 &
+node e2e/transaction.cjs     # oppure: for f in e2e/[!_]*.cjs; do node "$f"; done
+```
+Ogni riga stampa `OK` o `FAIL`; un `FAIL` fa fallire il controllo della pull request. Per una nuova prova basta aggiungere un file `e2e/<nome>.cjs` (il CI li esegue tutti, tranne quelli che iniziano con `_`).
+
 ## Configurazione Google Cloud Console
 1. Crea un progetto su <https://console.cloud.google.com/> e abilita **Google Drive API** (*API e servizi → Libreria*).
 2. *Schermata consenso OAuth*: tipo **Esterno**, lascia lo stato **Testing** e aggiungi come **utenti di prova** i due account Google (il tuo e quello dell'altra persona).

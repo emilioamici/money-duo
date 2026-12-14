@@ -1,6 +1,6 @@
 name: CI
 
-# Controlli su ogni pull request, prima del merge (anche su quelle di Dependabot): tipi, test e build.
+# Controlli su ogni pull request, prima del merge (anche su quelle di Dependabot): tipi, test, build e prove nel browser (e2e).
 # Così un aggiornamento che rompe qualcosa si vede subito, non dopo il deploy.
 on:
   pull_request:
@@ -27,3 +27,32 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm test
       - run: npm run build
+
+  e2e:
+    name: Prove nel browser (e2e)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Playwright serve solo agli script in e2e/: non è una dipendenza dell'app.
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Avvia il sito
+        run: |
+          npx vite preview --port 4173 > preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://localhost:4173/ > /dev/null && exit 0; sleep 1; done
+          cat preview.log; exit 1
+      - name: Esegui gli e2e
+        run: |
+          fail=0
+          for f in e2e/[!_]*.cjs; do
+            echo "::group::$f"
+            if ! node "$f"; then echo "::error::$f è fallito"; fail=1; fi
+            echo "::endgroup::"
+          done
+          exit $fail
