@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { createDefaultDb } from './defaults'
-import { favoriteForMerchant, merchantsOf, removeMerchant, setMerchantFavorite, approveTransaction, isWalletTx, walletNotifications, cardAccount, cardsOf, importWallet, pendingCount, removeCard, setCardAccount, walletTxId, type WalletItem } from './wallet'
+import { favoriteForMerchant, merchantsOf, setMerchantTx, templateForMerchant, txLinkable, removeMerchant, setMerchantFavorite, approveTransaction, isWalletTx, walletNotifications, cardAccount, cardsOf, importWallet, pendingCount, removeCard, setCardAccount, walletTxId, type WalletItem } from './wallet'
 import { deleteTransaction, saveAccount } from './mutations'
 import { parseDb } from './merge'
-import type { Account, Db, Favorite, Member } from '../types'
+import type { Account, Db, Favorite, Member, Transaction } from '../types'
 
 const NOW = '2026-05-01T10:00:00.000Z'
 const emilio: Member = { id: 'a', name: 'Emilio', email: 'e@x.it', color: '#000', active: true, joinedAt: NOW, updatedAt: NOW }
@@ -154,5 +154,55 @@ describe('Apple Wallet: esercenti legati a un preferito', () => {
   it('il legame sopravvive a salvataggio e rilettura del file', () => {
     const db = setMerchantFavorite(withFav(), 'a', 'Esselunga', 'f1', NOW)
     expect(merchantsOf(parseDb(JSON.parse(JSON.stringify(db))), 'a')).toEqual([{ name: 'Esselunga', favoriteId: 'f1' }])
+  })
+})
+
+const pizza = (over: Partial<Transaction> = {}): Transaction => ({
+  id: 't-pizza', type: 'expense', amount: 4000, date: NOW, accountId: 'casa', toAccountId: null, categoryId: 'cat-ristoranti', title: 'Pizza', note: 'sabato',
+  paidBy: null, participants: ['a', 'b'], splitMode: 'equal', splitValues: null, payments: null, tags: ['cena'], by: 'a', createdAt: NOW, updatedAt: NOW, ...over,
+})
+const withTx = (x = pizza()): Db => ({ ...base(), transactions: [x] })
+
+describe('Apple Wallet: esercenti associati a una transazione', () => {
+  it('la spesa che arriva è come la transazione scelta, con l\'importo di Wallet, e già approvata', () => {
+    const db = setMerchantTx(withTx(), 'a', 'Pizzeria Mancini', pizza(), NOW)
+    expect(merchantsOf(db, 'a')[0]).toMatchObject({ name: 'Pizzeria Mancini', favoriteId: null, template: { title: 'Pizza', categoryId: 'cat-ristoranti', txId: 't-pizza' } })
+    const out = importWallet(db, emilio, [item({ merchant: 'PIZZERIA MANCINI', amount: 3150 })], undefined, NOW)
+    expect(out.transactions[1]).toMatchObject({ id: 'w-x1', amount: 3150, accountId: 'casa', categoryId: 'cat-ristoranti', title: 'Pizza', note: 'sabato', participants: ['a', 'b'], tags: ['cena'], pending: null })
+  })
+  it('vale anche se la transazione scelta viene poi eliminata', () => {
+    let db = setMerchantTx(withTx(), 'a', 'Pizzeria Mancini', pizza(), NOW)
+    db = deleteTransaction(db, 't-pizza')
+    expect(templateForMerchant(db, 'a', 'Pizzeria Mancini')?.title).toBe('Pizza')
+  })
+  it('le spese già arrivate e da approvare passano alla transazione scelta', () => {
+    let db = importWallet(withTx(), emilio, [item({ merchant: 'Pizzeria Mancini', id: 'p1', amount: 999 })], undefined, NOW)
+    db = setMerchantTx(db, 'a', 'Pizzeria Mancini', pizza(), NOW)
+    expect(db.transactions.find((t) => t.id === 'w-p1')).toMatchObject({ amount: 999, title: 'Pizza', pending: null })
+  })
+  it('quote in euro diventano percentuali; un pagamento solo prende l\'importo della spesa', () => {
+    const x = pizza({ splitMode: 'amount', splitValues: { a: 3000, b: 1000 }, payments: [{ member: 'a', accountId: 'visa', amount: 4000 }] })
+    const db = importWallet(setMerchantTx(withTx(x), 'a', 'Bar', x, NOW), emilio, [item({ merchant: 'Bar', amount: 1000 })], undefined, NOW)
+    expect(db.transactions[1]).toMatchObject({ splitMode: 'percent', splitValues: { a: 7500, b: 2500 }, payments: [{ member: 'a', accountId: 'visa', amount: 1000 }] })
+  })
+  it('non si associano transazioni da approvare, pagate da più conti o su conti di altri', () => {
+    const db = base()
+    expect(txLinkable(db, 'a', pizza())).toBe(true)
+    expect(txLinkable(db, 'a', pizza({ pending: 'approve' }))).toBe(false)
+    expect(txLinkable(db, 'a', pizza({ payments: [{ member: 'a', accountId: 'visa', amount: 2000 }, { member: 'b', accountId: 'sara', amount: 2000 }] }))).toBe(false)
+    expect(txLinkable(db, 'a', pizza({ accountId: 'sara' }))).toBe(false)
+  })
+  it('associare una transazione sostituisce il preferito; togliere l\'associazione riporta le spese da approvare', () => {
+    let db: Db = { ...withTx(), favorites: [fav()] }
+    db = setMerchantFavorite(db, 'a', 'Esselunga', 'f1', NOW)
+    db = setMerchantTx(db, 'a', 'Esselunga', pizza(), NOW)
+    expect(templateForMerchant(db, 'a', 'Esselunga')?.title).toBe('Pizza')
+    db = setMerchantTx(db, 'a', 'Esselunga', null, NOW)
+    expect(merchantsOf(db, 'a')).toEqual([{ name: 'Esselunga', favoriteId: null }])
+    expect(importWallet(db, emilio, [item()], undefined, NOW).transactions[1].pending).toBeTruthy()
+  })
+  it('il legame sopravvive a salvataggio e rilettura del file', () => {
+    const db = setMerchantTx(withTx(), 'a', 'Pizzeria Mancini', pizza(), NOW)
+    expect(merchantsOf(parseDb(JSON.parse(JSON.stringify(db))), 'a')).toEqual(merchantsOf(db, 'a'))
   })
 })

@@ -41,6 +41,14 @@ export interface WalletMerchant {
   /** nome dell'esercente come lo comunica Wallet */
   name: string
   favoriteId: string | null
+  /** in alternativa al preferito: il modello copiato da una transazione scelta (le sue spese arrivano compilate così) */
+  template?: MerchantTemplate | null
+}
+
+/** Dati di una transazione usati come modello per le spese di un esercente (l'importo e la data li decide Wallet). */
+export type MerchantTemplate = Omit<Favorite, 'id' | 'by' | 'amount' | 'createdAt' | 'updatedAt'> & {
+  /** la transazione da cui è stato copiato, solo per mostrarla */
+  txId?: string
 }
 
 export interface WalletCard {

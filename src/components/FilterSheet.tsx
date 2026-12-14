@@ -24,15 +24,20 @@ function Group({ title, count, children, open: init = false }: { title: string; 
   )
 }
 
-/** Filtri della lista transazioni: tipo, conti, importo, categorie, tag. Si applicano subito. */
-export function FilterSheet({ onClose }: { onClose: () => void }) {
+/**
+ * Filtri della lista transazioni: tipo, conti, importo, categorie, tag. Si applicano subito.
+ * Senza `filters` agiscono sulla schermata Transazioni; con `filters`, `onChange` e `count` su un altro elenco (per esempio la scelta di una transazione).
+ */
+export function FilterSheet({ onClose, filters, onChange, count }: { onClose: () => void; filters?: TxFilters; onChange?: (f: TxFilters) => void; count?: number }) {
   const { db, view, setView, me } = useApp()
-  const f = view.filters
-  const set = (patch: Partial<TxFilters>) => setView({ filters: { ...f, ...patch } })
+  const f = filters ?? view.filters
+  const apply = (next: TxFilters) => (onChange ? onChange(next) : setView({ filters: next }))
+  const set = (patch: Partial<TxFilters>) => apply({ ...f, ...patch })
   const accounts = useMemo(() => sortedAccounts(db).filter((a) => (!a.hidden && visibleTo(db, a, me?.id ?? null)) || f.accountIds.includes(a.id)), [db, me, f.accountIds])
   const tags = useMemo(() => allTags(db), [db])
   const { from, to } = view.q.trim() ? ALL_TIME : periodRange(view.month, view.period)
-  const n = useMemo(() => filterTransactions(db, { from, to, scope: view.scope, accountId: view.accountId, q: view.q, me: me?.id ?? null, adv: f, hideSettlements: true }).length, [db, from, to, view.scope, view.accountId, view.q, me, f])
+  const own = useMemo(() => (count !== undefined ? -1 : filterTransactions(db, { from, to, scope: view.scope, accountId: view.accountId, q: view.q, me: me?.id ?? null, adv: f, hideSettlements: true }).length), [db, from, to, view.scope, view.accountId, view.q, me, f, count])
+  const n = count ?? own
 
   // importi: si digitano come testo e si convertono quando sono validi
   const [min, setMin] = useState(f.min !== null ? centsToInput(f.min) : '')
@@ -47,7 +52,7 @@ export function FilterSheet({ onClose }: { onClose: () => void }) {
     <Sheet open onClose={onClose} title={t('Filtri')}
       footer={
         <div className="flex gap-2">
-          <button className="btn-soft" disabled={!countFilters(f)} onClick={() => { setView({ filters: emptyFilters() }); setMin(''); setMax('') }}>{t('Azzera')}</button>
+          <button className="btn-soft" disabled={!countFilters(f)} onClick={() => { apply(emptyFilters()); setMin(''); setMax('') }}>{t('Azzera')}</button>
           <button className="btn-primary flex-1" onClick={onClose}>{n === 1 ? t('Mostra 1 transazione') : t('Mostra {n} transazioni', { n })}</button>
         </div>
       }>
