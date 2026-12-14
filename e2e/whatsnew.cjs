@@ -1,0 +1,27 @@
+// E2E: dopo un aggiornamento le novità compaiono una volta sola, con la versione dell'app; poi si rivedono da Impostazioni.
+// Uso: npm run build && npx vite preview --port 4173 &  poi  node e2e/whatsnew.cjs
+const { ok, VERSION, offlineContext, openPage, run } = require('./_app.cjs')
+
+run(async (b) => {
+  const ctx = await offlineContext(b, { seen: '3.0.0' })
+  const { p, errs } = await openPage(ctx)
+  const news = p.getByRole('dialog')
+  await news.first().waitFor({ timeout: 10000 }).catch(() => {})
+  ok(await news.getByText(VERSION).count() >= 1, `chi aggiorna vede le novità della ${VERSION}`)
+  await p.keyboard.press('Escape')
+  await news.first().waitFor({ state: 'detached', timeout: 5000 }).catch(() => {})
+  ok(await p.getByRole('dialog').count() === 0, 'le novità si chiudono')
+  await p.reload()
+  await p.getByRole('navigation').waitFor({ timeout: 10000 })
+  await p.waitForTimeout(1500)
+  ok(await p.getByRole('dialog').count() === 0, 'ricaricando le novità non ricompaiono')
+  await p.getByRole('navigation').getByRole('button', { name: 'Impostazioni', exact: true }).click()
+  const info = p.getByText('Info sull’app', { exact: true })
+  await info.waitFor({ timeout: 5000 }).catch(() => {})
+  ok(await p.getByText(`Versione ${VERSION}`).count() >= 1, `in Impostazioni si legge «Versione ${VERSION}»`)
+  await info.click()
+  await p.getByTestId('whatsnew-row').click()
+  await news.first().waitFor({ timeout: 5000 }).catch(() => {})
+  ok(await news.getByText(VERSION).count() >= 1, 'da Impostazioni → Info sull’app → Novità si rivedono le novità')
+  ok(errs.length === 0, 'nessun errore JavaScript ' + errs.join(' | '))
+})
