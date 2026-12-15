@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.16.0', date: '2026-12-17',
+    it: [
+      'Informativa sulla privacy rinnovata, in italiano e in inglese: chi è il titolare, quali dati usa l\'app e perché, per quanto tempo li tiene il server, a quali servizi arrivano (Google, GitHub, Cloudflare, Wikimedia), i tuoi diritti e la sezione sui cookie (l\'app non usa cookie di profilazione né statistiche, quindi niente banner).',
+      'La schermata di accesso ha il collegamento all\'informativa, così la puoi leggere prima di entrare.',
+    ],
+    en: [
+      'Renewed privacy notice, in Italian and English: who the controller is, what data the app uses and why, how long the server keeps it, which services receive it (Google, GitHub, Cloudflare, Wikimedia), your rights and the cookie section (the app uses no profiling cookies or analytics, so no banner).',
+      'The sign-in screen links to the notice, so you can read it before you sign in.',
+    ],
+  },
+  {
     version: '3.15.0', date: '2026-12-17',
     it: [
       'Apple Wallet, esercenti associati: la spesa che arriva prende i dati della transazione scelta ma resta sulla carta con cui hai pagato davvero (il suo conto), non su quella della transazione scelta. Se quella carta non è ancora associata a un conto, la spesa arriva «da completare» e va al conto giusto appena associ la carta.',
