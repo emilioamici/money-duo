@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.17.0', date: '2026-12-15',
+    it: [
+      'Quando scrivi l\'importo di una transazione o di una spesa da dividere, al posto del tastierino del telefono compare una calcolatrice: cifre, virgola e le quattro operazioni (+ − × ÷). Sotto l\'importo vedi subito il risultato; con «=», con «OK» o passando a un altro campo il conto diventa l\'importo.',
+    ],
+    en: [
+      'When you enter the amount of a transaction or of an expense to split, a calculator replaces the phone keypad: digits, decimal point and the four operations (+ − × ÷). The result shows right under the amount; with «=», «OK» or by moving to another field the calculation becomes the amount.',
+    ],
+  },
+  {
     version: '3.16.0', date: '2026-12-17',
     it: [
       'Informativa sulla privacy rinnovata, in italiano e in inglese: chi è il titolare, quali dati usa l\'app e perché, per quanto tempo li tiene il server, a quali servizi arrivano (Google, GitHub, Cloudflare, Wikimedia), i tuoi diritti e la sezione sui cookie (l\'app non usa cookie di profilazione né statistiche, quindi niente banner).',

@@ -3,7 +3,7 @@ import { Camera, Link2, MessageCircle, Send, Trash2, X } from 'lucide-react'
 import type { Db, GroupComment, Member, Transaction } from '../../types'
 import { useApp } from '../../store/AppProvider'
 import { payableAccounts, sortedAccounts, visibleTo } from '../../lib/calc'
-import { centsToInput, formatMoney, fromLocalInput, parseAmount, toLocalInput } from '../../lib/format'
+import { centsToInput, formatMoney, fromLocalInput, toLocalInput } from '../../lib/format'
 import { dateTimeLabel } from '../../lib/format'
 import { nowIso, uid } from '../../lib/ids'
 import { saveTransaction } from '../../lib/mutations'
@@ -15,6 +15,8 @@ import { Field, Sheet } from '../ui'
 import { SelectField, accountLabel } from '../formParts'
 import { ask } from '../dialogs'
 import { t } from '../../i18n'
+import { AmountField } from '../AmountField'
+import { evalAmount } from '../../lib/calcExpr'
 
 /**
  * Nuova spesa (o modifica) in un gruppo. Chi ha anche una famiglia in Money Duo può registrarla sul proprio conto
@@ -61,7 +63,7 @@ export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDel
   const [accountId, setAccountId] = useState(myAccounts[0]?.id ?? '')
   const [linked, setLinked] = useState<Transaction | null>(null)
   const [picking, setPicking] = useState(false)
-  const cents = parseAmount(amount)
+  const cents = evalAmount(amount)
   const canLink = hasFamily && !tx && payer === me.id
 
   const recent = useMemo(() => family.db.transactions
@@ -107,8 +109,7 @@ export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDel
         <button className="btn-primary flex-1" data-testid="gx-save" onClick={save}>{t('Salva')}</button>
       </div>}>
       <div className="relative my-3 rounded-2xl bg-bg p-4 text-center">
-        <input inputMode="decimal" autoFocus={!tx} placeholder={t('0,00')} value={amount} data-testid="gx-amount" onChange={(e) => { setAmount(e.target.value); setError('') }} className="w-full bg-transparent text-center text-4xl font-bold text-exp outline-none placeholder:text-line" />
-        <span className="text-xs text-muted">{t('Importo in euro')}</span>
+        <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo in euro')} testId="gx-amount" className="text-exp" />
       </div>
       <Field label={t('Titolo')}><input className="input" data-testid="gx-title" placeholder={t('Es. Cena al ristorante')} value={title} onChange={(e) => { setTitle(e.target.value); setError('') }} /></Field>
       <Field label={t('Data')}><input type="datetime-local" className="input" value={date} onChange={(e) => setDate(e.target.value)} /></Field>

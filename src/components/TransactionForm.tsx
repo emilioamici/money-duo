@@ -3,7 +3,7 @@ import { AlertTriangle, Trash2, Users } from 'lucide-react'
 import type { Transaction, TxType } from '../types'
 import { useApp, type TxFormState } from '../store/AppProvider'
 import { accountById, payableAccounts, sortedAccounts, visibleTo } from '../lib/calc'
-import { centsToInput, fromLocalInput, parseAmount, toLocalInput } from '../lib/format'
+import { centsToInput, fromLocalInput, toLocalInput } from '../lib/format'
 import { nowIso, uid } from '../lib/ids'
 import { deleteTransaction, saveTransaction } from '../lib/mutations'
 import { Segmented, Sheet } from './ui'
@@ -12,6 +12,8 @@ import { WalletTag } from './WalletBadge'
 import { TxFooterActions } from './txActions'
 import { CategoryRow, Row, SelectField, TagsRow, TitleRow, accountLabel, plain } from './formParts'
 import { t } from '../i18n'
+import { AmountField } from './AmountField'
+import { evalAmount } from '../lib/calcExpr'
 
 /** Nuova transazione "normale": uscita, entrata o trasferimento. Le spese condivise hanno un form dedicato (Nuovo split). */
 export function TransactionForm({ state, onClose }: { state: TxFormState; onClose: () => void }) {
@@ -52,7 +54,7 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
   const [paidTouched] = useState(keepPayer)
   const [error, setError] = useState('')
 
-  const cents = parseAmount(amount)
+  const cents = evalAmount(amount)
 
   const pickAccount = (id: string) => {
     setAccountId(id)
@@ -122,9 +124,8 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
 
       <div className="relative my-4 rounded-2xl bg-bg p-4 text-center">
         <WalletTag tx={tx} />
-        <input inputMode="decimal" autoFocus={!tx} placeholder={t('0,00')} value={amount} onChange={(e) => { setAmount(e.target.value); setError('') }}
-          className={`w-full bg-transparent text-center text-4xl font-bold outline-none placeholder:text-line ${type === 'expense' ? 'text-exp' : type === 'income' ? 'text-inc' : 'text-trf'}`} />
-        <span className="text-xs text-muted">{t('Importo in euro')}</span>
+        <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo in euro')}
+          className={type === 'expense' ? 'text-exp' : type === 'income' ? 'text-inc' : 'text-trf'} />
       </div>
 
       <div className="-mx-1">
