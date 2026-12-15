@@ -14,6 +14,8 @@ import { CategoryRow, Row, SelectField, TagsRow, TitleRow, accountLabel, plain }
 import { SplitEditor, resolveSplit, type SplitState } from './SplitEditor'
 import { t } from '../i18n'
 import { tb } from '../i18n/rich'
+import { AmountField } from './AmountField'
+import { evalAmount } from '../lib/calcExpr'
 
 interface PayerRow { key: string; member: string; accountId: string; amount: string }
 let rowKey = 0
@@ -67,7 +69,7 @@ export function SplitForm({ state, onClose }: { state: TxFormState; onClose: () 
   })
   const [error, setError] = useState('')
 
-  const cents = parseAmount(amount)
+  const cents = evalAmount(amount)
   const multi = rows.length > 1
   const splitMembers = useMemo(() => {
     const extra = db.members.filter((m) => !m.active && (split.participants.includes(m.id) || m.id in split.vals))
@@ -155,9 +157,7 @@ export function SplitForm({ state, onClose }: { state: TxFormState; onClose: () 
       }>
       <div className="relative mb-4 rounded-2xl bg-bg p-4 text-center">
         <WalletTag tx={tx} />
-        <input inputMode="decimal" autoFocus={!tx} placeholder={t('0,00')} value={amount} onChange={(e) => { setAmount(e.target.value); setError('') }}
-          className="w-full bg-transparent text-center text-4xl font-bold text-exp outline-none placeholder:text-line" />
-        <span className="text-xs text-muted">{t('Importo totale della spesa, in euro')}</span>
+        <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo totale della spesa, in euro')} className="text-exp" />
       </div>
 
       <div className="-mx-1">
