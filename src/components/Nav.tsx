@@ -23,7 +23,7 @@ export function MonthNav() {
 }
 
 /** Selettore come in Money Manager: griglia dei mesi dell'anno; toccando l'anno si seleziona l'anno intero. */
-function PeriodPicker({ onClose }: { onClose: () => void }) {
+export function PeriodPicker({ onClose }: { onClose: () => void }) {
   const { view, setView } = useApp()
   const [y, setY] = useState(view.month.getFullYear())
   const ref = useRef<HTMLDivElement>(null)

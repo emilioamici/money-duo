@@ -17,12 +17,25 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
-    version: '3.21.0', date: '2026-12-16',
+    version: '3.23.0', date: '2026-12-16',
     it: [
       'I gruppi condivisi con te tornano da soli nell\'elenco quando apri la sezione Gruppi, anche dopo essere uscito da Google, su un telefono nuovo o se il browser ha cancellato i dati. In fondo all\'elenco c\'è anche «Cerca i gruppi condivisi con me» per cercarli subito.',
     ],
     en: [
       'Groups shared with you come back to the list on their own when you open the Groups section, even after signing out of Google, on a new phone or if the browser cleared its data. At the bottom of the list there is also «Find groups shared with me» to look for them right away.',
+    ],
+  },
+  {
+    version: '3.22.0', date: '2026-12-16',
+    it: [
+      'Nuovo design della parte alta della pagina iniziale, nello stile Liquid Glass di Apple: in alto i pulsanti raggruppati (Cerca e Filtri, Carte fedeltà e Notifiche), il mese come titolo grande da toccare per scegliere il periodo, con le frecce accanto, e Tutti / Condivisi / persone come selettore a segmenti.',
+      'Il bilancio del mese ora è in grande, con entrate e uscite sotto e il confronto delle uscite con il mese prima (fino allo stesso giorno, se guardi il mese in corso).',
+      'Sotto il bilancio vedi subito cosa c\'è da fare: le spese arrivate da Apple Wallet da sistemare (toccando si apre la prima) e quanto devi o ti devono gli altri membri.',
+    ],
+    en: [
+      'New design for the top of the home page, in Apple\'s Liquid Glass style: grouped buttons at the top (Search and Filters, Loyalty cards and Notifications), the month as a large title you tap to choose the period, with arrows next to it, and All / Shared / people as a segmented control.',
+      'The month balance is now large, with income and expenses below it and a comparison of expenses with the previous month (up to the same day, if you are looking at the current month).',
+      'Below the balance you see right away what needs doing: Apple Wallet expenses to review (tap to open the first one) and how much you owe or are owed by the other members.',
     ],
   },
   {

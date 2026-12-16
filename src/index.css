@@ -160,6 +160,18 @@ button { @apply select-none; }
   .tool-btn { @apply relative inline-flex select-none items-center justify-center rounded-full p-2.5 text-ink; }
   .icon-btn { @apply relative inline-flex select-none items-center justify-center rounded-full p-2.5 text-ink hover:bg-line/50; }
 
+  /* gruppo di pulsanti della barra in alto (HIG «Item groupings»): una sola capsula di vetro, dentro i pulsanti sono solo simboli, senza vetro proprio */
+  .glass-group { @apply glass inline-flex items-center rounded-full p-0.5; }
+  .glass-group .tool-btn { -webkit-backdrop-filter: none; backdrop-filter: none; background: transparent; box-shadow: none; border-color: transparent; }
+  /* controllo segmentato (contenuto): binario pieno e leggero, segmento scelto come superficie in rilievo */
+  .seg { @apply flex rounded-full p-1; background-color: rgb(var(--ink) / 0.07); }
+  .seg > button { @apply min-w-0 flex-1 truncate rounded-full px-2 py-1.5 text-[13px] font-semibold text-muted transition; }
+  .seg > button[aria-selected='true'] { @apply text-ink; background: rgb(var(--surface)); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 3px 10px -4px rgb(var(--glass-shade)); }
+  /* sezione raggruppata (stile elenchi iOS): angoli più ampi, nessun bordo, righe alte con separatore rientrato */
+  .section { @apply overflow-hidden rounded-[26px]; background: rgb(var(--surface)); box-shadow: 0 1px 2px rgb(var(--glass-shade)); }
+  .section-row { @apply relative flex w-full items-center gap-3 px-4 py-3 text-left; }
+  .section-row + .section-row::before { content: ''; position: absolute; top: 0; right: 0; left: 3.75rem; border-top: 1px solid rgb(var(--line)); }
+
   /* campi: contenuto, quindi piatti */
   .input { @apply w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-[15px] outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/25; }
   /* date e ore su iPhone: il campo non ha una larghezza sua e sbordava dal modulo (o restava vuoto e stretto) */
