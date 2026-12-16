@@ -941,4 +941,7 @@ export const EN: Record<string, string> = {
   "Uguale": "Equals",
   "Chiudi la calcolatrice": "Close the calculator",
   "OK": "OK",
+  "Gruppi ritrovati: {n}.": "Groups found: {n}.",
+  "Nessun altro gruppo condiviso con te. Se manca un gruppo, chiedi il link d'invito a chi l'ha creato.": "No other groups are shared with you. If a group is missing, ask its creator for the invite link.",
+  "Cerca i gruppi condivisi con me": "Find groups shared with me",
 }

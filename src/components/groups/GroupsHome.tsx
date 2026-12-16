@@ -1,10 +1,11 @@
-import { useState, useSyncExternalStore, type ReactNode } from 'react'
-import { Archive, ArchiveRestore, Keyboard, Loader2, LogOut, Pin, PinOff, Plus } from 'lucide-react'
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { Archive, ArchiveRestore, Keyboard, Loader2, LogOut, Pin, PinOff, Plus, RefreshCw } from 'lucide-react'
 import { engine } from '../../sync/engine'
 import { parseFamilyCode } from '../../sync/invite'
 import { getGroups, subscribeGroups, updateGroup } from '../../groups/registry'
 import { createGroup } from '../../groups/sync'
 import { joinGroup } from '../../groups/join'
+import { discoverGroups } from '../../groups/discover'
 import { GroupScreen } from './GroupScreen'
 import { SwipeRow } from '../SwipeRow'
 import { MascotImg } from '../Mascots'
@@ -29,6 +30,17 @@ export function GroupsHome({ guest = false, embedded = false, onFamily, top }: {
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [searching, setSearching] = useState(false)
+  const [found, setFound] = useState<string | null>(null)
+  // i gruppi condivisi con me che mancano da questo dispositivo (telefono nuovo, uscita da Google, dati del sito cancellati) ricompaiono da soli
+  const token = useSyncExternalStore(engine.subscribe, () => engine.currentToken())
+  useEffect(() => { if (signedIn && token) void discoverGroups() }, [signedIn, !!token]) // eslint-disable-line react-hooks/exhaustive-deps
+  const searchNow = async () => {
+    setSearching(true); setFound(null)
+    const n = await discoverGroups(true)
+    setSearching(false)
+    setFound(n ? t('Gruppi ritrovati: {n}.', { n }) : t('Nessun altro gruppo condiviso con te. Se manca un gruppo, chiedi il link d\'invito a chi l\'ha creato.'))
+  }
 
   if (openId && groups.some((g) => g.id === openId)) return <GroupScreen id={openId} embedded={embedded} onBack={() => setOpenId(null)} />
   // in cima i gruppi fissati, poi quelli con l'attività più recente (chi non l'ha ancora è in fondo, nell'ordine di creazione)
@@ -89,6 +101,12 @@ export function GroupsHome({ guest = false, embedded = false, onFamily, top }: {
         </div>
       ) : (
         <ul className="space-y-2" data-testid="groups-list">{active.map(item)}</ul>
+      )}
+      {signedIn && (
+        <div className="mt-4 text-center">
+          <button className="btn-ghost !text-xs" data-testid="groups-discover" disabled={searching} onClick={() => void searchNow()}>{searching ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}{t('Cerca i gruppi condivisi con me')}</button>
+          {found && <p className="mt-1 text-xs text-muted" data-testid="groups-discover-msg">{found}</p>}
+        </div>
       )}
       {old.length > 0 && (
         <details className="mt-6" data-testid="groups-archived">
