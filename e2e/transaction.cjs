@@ -26,7 +26,7 @@ run(async (b) => {
     ok(await main.getByText('Supermercato di prova').count() === 1, `${when}: la spesa è nell’elenco`)
     const text = (await main.innerText()).replace(/\s+/g, ' ')
     ok(/USCITE 12,50 €/i.test(text), `${when}: le uscite del mese sono 12,50 €`)
-    ok(/BILANCIO -12,50 €/i.test(text), `${when}: il bilancio del mese è -12,50 €`)
+    ok(/BILANCIO DI [A-Z]+ -12,50 €/i.test(text), `${when}: il bilancio del mese è -12,50 €`)
   }
   await check('subito')
   await p.waitForTimeout(1000) // la copia locale si salva poco dopo la modifica
