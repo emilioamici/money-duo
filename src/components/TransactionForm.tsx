@@ -18,18 +18,20 @@ import { evalAmount } from '../lib/calcExpr'
 /** Nuova transazione "normale": uscita, entrata o trasferimento. Le spese condivise hanno un form dedicato (Nuovo split). */
 export function TransactionForm({ state, onClose }: { state: TxFormState; onClose: () => void }) {
   const { db, commit, prefs, setPrefs, me, nameOf, openSplit } = useApp()
-  const { tx, initial } = state
+  const { tx, initial, payeeAccountId } = state
   const accs = useMemo(() => accountById(db), [db])
   const accounts = useMemo(
-    () => sortedAccounts(db).filter((a) => a.id === tx?.accountId || a.id === tx?.toAccountId || (!a.hidden && visibleTo(db, a, me?.id ?? null))),
-    [db, tx, me],
+    () => sortedAccounts(db).filter((a) => a.id === tx?.accountId || a.id === tx?.toAccountId || a.id === payeeAccountId || (!a.hidden && visibleTo(db, a, me?.id ?? null))),
+    [db, tx, me, payeeAccountId],
   )
+  /** i conti da cui si può partire: il conto di chi riceve il pareggio va solo in «A» */
+  const fromAccounts = useMemo(() => accounts.filter((a) => a.id !== payeeAccountId), [accounts, payeeAccountId])
   const seed = { ...initial, ...tx }
 
   // nelle nuove uscite si propongono solo i conti «disponibili per i pagamenti» (se ce ne sono)
-  const spendable = payableAccounts(accounts)
+  const spendable = payableAccounts(fromAccounts)
   const startsAsExpense = (seed.type ?? 'expense') === 'expense'
-  const defaultList = startsAsExpense ? spendable : accounts
+  const defaultList = startsAsExpense ? spendable : fromAccounts
   const defaultAcc = defaultList.find((a) => a.id === prefs.lastAccountId)?.id ?? defaultList[0]?.id ?? ''
   /** conto personale -> quel membro; conto condiviso -> nessun pagatore in particolare */
   const payerFor = (accountId: string) => {
@@ -101,7 +103,7 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
     } })
   }
 
-  const options = (skip?: string) => (type === 'expense' ? payableAccounts(accounts, accountId) : accounts).filter((a) => a.id !== skip).map((a) => ({ value: a.id, label: accountLabel(a, nameOf) }))
+  const options = (skip?: string, list = fromAccounts) => (type === 'expense' ? payableAccounts(list, accountId) : list).filter((a) => a.id !== skip).map((a) => ({ value: a.id, label: accountLabel(a, nameOf) }))
 
   return (
     <Sheet open onClose={onClose} title={tx ? t('Modifica transazione') : t('Nuova transazione')}
@@ -136,7 +138,7 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
         ) : type === 'transfer' ? (
           <>
             <Row label={t('Da')}><SelectField value={accountId} onChange={pickAccount} options={options()} /></Row>
-            <Row label="A"><SelectField value={toAccountId} onChange={setToAccountId} options={options(accountId)} /></Row>
+            <Row label="A"><SelectField value={toAccountId} onChange={setToAccountId} options={options(accountId, accounts)} /></Row>
           </>
         ) : (
           <Row label={t('Conto')}><SelectField value={accountId} onChange={pickAccount} options={options()} /></Row>

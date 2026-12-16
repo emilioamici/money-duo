@@ -17,6 +17,24 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.20.0', date: '2026-12-16',
+    it: [
+      'I pareggi verso un Conto Split ora compaiono tra le transazioni sia di chi paga sia di chi riceve, così chi riceve può aprirli e mettere il conto su cui sono arrivati davvero i soldi. Restano fuori dai totali del mese e dalle statistiche.',
+    ],
+    en: [
+      'Settlements to a Split account now show up in the transactions of both the payer and the receiver, so the receiver can open them and set the account the money actually arrived on. They stay out of the monthly totals and the statistics.',
+    ],
+  },
+  {
+    version: '3.19.0', date: '2026-12-16',
+    it: [
+      'Pareggiare i «Saldi tra i membri» con «Rimborsa» (o PayPal) ora prepara un trasferimento dal tuo conto, che puoi scegliere, verso il Conto Split di chi riceve i soldi. Chi riceve poi lo modifica e mette il conto su cui li ha davvero ricevuti. Se non ha ancora un Conto Split, si propone il suo conto personale.',
+    ],
+    en: [
+      'Settling «Balances between members» with «Repay» (or PayPal) now prepares a transfer from your account, which you can choose, to the receiver\'s Split account. The receiver then edits it and picks the account the money actually arrived on. If they don\'t have a Split account yet, their personal account is suggested.',
+    ],
+  },
+  {
     version: '3.18.0', date: '2026-12-16',
     it: [
       'Più sicurezza per famiglie e gruppi: il codice e il link d\'invito ora contengono una chiave segreta. Quando togli qualcuno, la chiave cambia da sola e chi è stato tolto non può rientrare con il vecchio codice. Il capofamiglia può anche cambiarla a mano da Impostazioni → Famiglia → «Cambia codice». I vecchi codici fatti solo dall\'ID del file non bastano più per entrare: condividi quello nuovo.',

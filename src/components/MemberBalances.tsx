@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { CircleCheck, Handshake, Wallet } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
-import { debtTone, headlineDebt, familyBalances, sortedAccounts, type Debt } from '../lib/calc'
+import { debtTone, headlineDebt, familyBalances, sortedAccounts, splitAccountOf, type Debt } from '../lib/calc'
 import { formatMoney } from '../lib/format'
 import { paypalUrl } from '../lib/paypal'
 import { Panel } from './Panel'
@@ -19,10 +19,16 @@ export function MemberBalances() {
   const totalDebts = useMemo(() => familyBalances(db, db.transactions), [db])
   const head = headlineDebt(totalDebts, me?.id)
 
+  /**
+   * Il pareggio è un trasferimento dal conto che sceglie chi paga (proposto il suo primo conto personale) verso il Conto Split
+   * di chi riceve: chi paga non sa su quale conto arrivano i soldi, sarà chi riceve a cambiarlo con quello effettivo.
+   * Se chi riceve non ha un Conto Split si propone il suo primo conto personale.
+   */
   const settle = (d: Debt) => {
-    const accs = sortedAccounts(db).filter((a) => !a.hidden)
+    const accs = sortedAccounts(db).filter((a) => !a.hidden && !a.splitAccount)
     const personal = (id: string) => accs.find((a) => a.members.length === 1 && a.members[0] === id) ?? accs.find((a) => a.members.includes(id))
-    openTx({ initial: { type: 'transfer', amount: d.amount, title: t('Rimborso spese'), accountId: personal(d.debtor)?.id, toAccountId: personal(d.creditor)?.id ?? null } })
+    const to = splitAccountOf(db, d.creditor) ?? personal(d.creditor)
+    openTx({ initial: { type: 'transfer', amount: d.amount, title: t('Rimborso spese'), accountId: personal(d.debtor)?.id, toAccountId: to?.id ?? null }, payeeAccountId: to?.id })
   }
 
   const payTo = (id: string) => db.members.find((m) => m.id === id)?.paypal ?? null
