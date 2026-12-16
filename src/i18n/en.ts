@@ -955,4 +955,6 @@ export const EN: Record<string, string> = {
   "Vedi": "View",
   "Cerca transazioni…": "Search transactions…",
   "Annulla ricerca": "Clear search",
+  "Bilancio dei risultati": "Balance of the results",
+  "Di chi": "Whose",
 }

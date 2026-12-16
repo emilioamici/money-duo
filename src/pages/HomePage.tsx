@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Receipt, ScanBarcode, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, CircleX, Receipt, ScanBarcode, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { ALL_TIME, countFilters, emptyFilters, filterTransactions, periodRange, summarize, countsInTotals, totalsViewer } from '../lib/calc'
-import { MonthNav, ScopeChips, SyncChip } from '../components/Nav'
+import { PeriodPicker, SyncChip } from '../components/Nav'
+import type { Scope } from '../lib/calc'
+import { monthLabel } from '../lib/format'
 import { TxGroups } from '../components/TxGroups'
 import { FilterSheet } from '../components/FilterSheet'
-import { MascotImg } from '../components/Mascots'
 import { HomeSummary } from '../components/HomeSummary'
 import { EmptyState } from '../components/ui'
 import { NotificationBell } from '../components/Notifications'
@@ -16,6 +17,7 @@ const PAGE = 100
 
 export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
   const { db, view, setView, openTx, me } = useApp()
+  const [search, setSearch] = useState(!!view.q)
   const [filtering, setFiltering] = useState(false)
   const [loyalty, setLoyalty] = useState(false)
   // un invito a un gruppo aperto mentre l'app è già in uso: si apre l'elenco dei gruppi
@@ -39,30 +41,40 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
   const sum = useMemo(() => summarize(txs.filter((x) => countsInTotals(db, x, totalsViewer(view.scope, me?.id ?? null)))), [db, txs, view.scope, me])
   return (
     <div>
-      <div className="space-y-3 px-4 pb-3 pt-safe">
-        <div className="flex items-center justify-between pt-3">
-          <h1 className="flex items-center gap-2 text-xl font-extrabold tracking-tight"><MascotImg kind="pair" className="h-14 w-auto" /><span className="sr-only sm:not-sr-only">Money <span className="text-brand">Duo</span></span></h1>
-          <div className="flex items-center gap-2">
-            <SyncChip onClick={onOpenSync} />
-            <NotificationBell />
-            <button className="tool-btn" aria-label={t('Carte fedeltà')} data-testid="loyalty-btn" onClick={() => setLoyalty(true)}><ScanBarcode size={20} /></button>
+      {/* strato di navigazione (vetro): gruppi di simboli in alto, titolo grande, ricerca che si apre al posto del titolo */}
+      <div className="space-y-3 px-4 pb-4 pt-safe">
+        <div className="flex items-center justify-between gap-2 pt-3">
+          <SyncChip onClick={onOpenSync} />
+          <div className="ml-auto flex items-center gap-2">
+            <div className="glass-group">
+              <button className="tool-btn" aria-label={t('Cerca')} aria-expanded={search} onClick={() => setSearch(true)}><Search size={20} /></button>
+              <button className="tool-btn" aria-label={t('Filtri')} onClick={() => setFiltering(true)}>
+                <SlidersHorizontal size={20} />
+                {nFilters > 0 && <span className="absolute right-0.5 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-onbrand">{nFilters}</span>}
+              </button>
+            </div>
+            <div className="glass-group">
+              <button className="tool-btn" aria-label={t('Carte fedeltà')} data-testid="loyalty-btn" onClick={() => setLoyalty(true)}><ScanBarcode size={20} /></button>
+              <NotificationBell />
+            </div>
           </div>
         </div>
-        {searching ? <p className="rounded-xl bg-brand/10 px-3 py-2 text-center text-sm font-semibold text-brand" data-testid="search-all">{t('Ricerca in tutte le transazioni, di ogni periodo')}</p> : <MonthNav />}
-        <div className="glass flex items-center gap-2 rounded-full py-1 pl-3.5 pr-1">
-          <Search size={18} className="shrink-0 text-muted" aria-hidden />
-          <input className="min-w-0 flex-1 bg-transparent py-1.5 text-[15px] outline-none placeholder:text-muted/80" aria-label={t('Cerca')} placeholder={t('Cerca transazioni…')} value={text} onChange={(e) => setText(e.target.value)} />
-          {text && <button className="rounded-full p-1.5 text-muted" aria-label={t('Annulla ricerca')} onClick={() => { setText(''); setView({ q: '' }) }}><X size={18} /></button>}
-          <button className="relative rounded-full p-2 text-ink" aria-label={t('Filtri')} onClick={() => setFiltering(true)}>
-            <SlidersHorizontal size={18} />
-            {nFilters > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-onbrand">{nFilters}</span>}
-          </button>
-        </div>
-        <ScopeChips />
+        {search ? (
+          <div className="flex items-center gap-2">
+            <div className="glass flex min-w-0 flex-1 items-center gap-2 rounded-full py-2.5 pl-4 pr-2">
+              <Search size={18} className="shrink-0 text-muted" aria-hidden />
+              <input autoFocus className="min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-muted/80" aria-label={t('Cerca')} placeholder={t('Cerca per titolo, nota, categoria, conto, importo…')} value={text} onChange={(e) => setText(e.target.value)} />
+              {text && <button className="rounded-full p-0.5 text-muted" aria-label={t('Annulla ricerca')} onClick={() => { setText(''); setView({ q: '' }) }}><CircleX size={18} className="fill-muted/25" /></button>}
+            </div>
+            <button className="tool-btn" aria-label={t('Chiudi')} onClick={() => { setSearch(false); setText(''); setView({ q: '' }) }}><X size={20} /></button>
+          </div>
+        ) : <LargeTitle />}
+        {searching && <p className="px-1 text-[13px] font-medium text-muted" data-testid="search-all">{t('Ricerca in tutte le transazioni, di ogni periodo')}</p>}
+        <ScopeSegmented />
       </div>
 
       <div className="space-y-3 px-4">
-        <HomeSummary sum={sum} />
+        <HomeSummary sum={sum} searching={searching} />
 
         {nFilters > 0 && (
           <div className="flex items-center justify-between rounded-xl bg-brand/10 px-3 py-2 text-sm">
@@ -84,6 +96,41 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
       </div>
       {filtering && <FilterSheet onClose={() => setFiltering(false)} />}
       {loyalty && <LoyaltySheet onClose={() => setLoyalty(false)} />}
+    </div>
+  )
+}
+
+/** Titolo grande (HIG: il titolo dice dove sei, non il nome dell'app): il periodo, che si tocca per scegliere mese o anno; accanto, ‹ › raggruppati. */
+function LargeTitle() {
+  const { view, setView } = useApp()
+  const [open, setOpen] = useState(false)
+  const year = view.period === 'year'
+  const shift = (n: number) => setView({ month: year ? new Date(view.month.getFullYear() + n, view.month.getMonth(), 1) : new Date(view.month.getFullYear(), view.month.getMonth() + n, 1) })
+  const label = year ? String(view.month.getFullYear()) : monthLabel(view.month)
+  return (
+    <div className="relative flex items-center justify-between gap-2">
+      <button className="flex min-w-0 items-center gap-1 text-left text-[32px] font-bold leading-tight tracking-tight" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={t('Scegli mese o anno')}>
+        <span className="truncate">{label}</span><ChevronDown size={22} strokeWidth={2.6} className="mt-1 shrink-0 text-muted" />
+      </button>
+      <div className="glass-group shrink-0">
+        <button className="tool-btn" onClick={() => shift(-1)} aria-label={year ? t('Anno precedente') : t('Mese precedente')}><ChevronLeft size={20} /></button>
+        <button className="tool-btn" onClick={() => shift(1)} aria-label={year ? t('Anno successivo') : t('Mese successivo')}><ChevronRight size={20} /></button>
+      </div>
+      {open && <PeriodPicker onClose={() => setOpen(false)} />}
+    </div>
+  )
+}
+
+/** Tutti / Condivisi / persone come controllo segmentato (HIG: al massimo circa 5 segmenti su iPhone; oltre si scorre). */
+function ScopeSegmented() {
+  const { view, setView, members } = useApp()
+  const items: Array<[Scope, string]> = [['all', t('Tutti')], ['shared', t('Condivisi')], ...members.map((m): [Scope, string] => [m.id, m.name])]
+  const many = items.length > 5
+  return (
+    <div role="tablist" aria-label={t('Di chi')} className={`seg ${many ? 'no-scrollbar overflow-x-auto' : ''}`}>
+      {items.map(([k, l]) => (
+        <button key={k} role="tab" aria-selected={view.scope === k} className={many ? '!flex-none px-3.5' : ''} onClick={() => setView({ scope: k })}>{l}</button>
+      ))}
     </div>
   )
 }
