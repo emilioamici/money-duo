@@ -36,7 +36,7 @@ export function FilterSheet({ onClose, filters, onChange, count }: { onClose: ()
   const accounts = useMemo(() => sortedAccounts(db).filter((a) => (!a.hidden && visibleTo(db, a, me?.id ?? null)) || f.accountIds.includes(a.id)), [db, me, f.accountIds])
   const tags = useMemo(() => allTags(db), [db])
   const { from, to } = view.q.trim() ? ALL_TIME : periodRange(view.month, view.period)
-  const own = useMemo(() => (count !== undefined ? -1 : filterTransactions(db, { from, to, scope: view.scope, accountId: view.accountId, q: view.q, me: me?.id ?? null, adv: f, hideSettlements: true }).length), [db, from, to, view.scope, view.accountId, view.q, me, f, count])
+  const own = useMemo(() => (count !== undefined ? -1 : filterTransactions(db, { from, to, scope: view.scope, accountId: view.accountId, q: view.q, me: me?.id ?? null, adv: f }).length), [db, from, to, view.scope, view.accountId, view.q, me, f, count])
   const n = count ?? own
 
   // importi: si digitano come testo e si convertono quando sono validi

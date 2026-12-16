@@ -90,7 +90,7 @@ export function paidByOthers(tx: Transaction, viewer: MemberId | null): boolean 
   return payers.length > 0 && !payers.includes(viewer)
 }
 
-/** Un «pareggio split»: trasferimento da o verso un Conto Split. Non conta come transazione né nelle statistiche (si vede nel dettaglio dei conti). */
+/** Un «pareggio split»: trasferimento da o verso un Conto Split. Si vede tra le transazioni (chi riceve lo modifica col conto effettivo), ma non conta nei totali né nelle statistiche. */
 export const isSettlement = (db: Db, t: Transaction): boolean => t.type === 'transfer' && touchesSplitAccount(db, t)
 
 /** Di chi sono le statistiche e i totali: del membro scelto nei filtri, altrimenti di chi guarda. */
