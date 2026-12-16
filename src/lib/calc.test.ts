@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDefaultDb, createFamilyDb, isPristine } from './defaults'
-import { accountBalances, countsInTotals, isSettlement, payableAccounts, paidByOthers, splitAccountOf, touchesSplitAccount, allTags, categoryBreakdown, expenseShares, familyBalances, filterTransactions, involvedAccountIds, isSharedAccount, isSplit, liquiditySeries, normalizeTag, totalLiquidity, txPayerIds, visibleTo } from './calc'
+import { accountBalances, countsInTotals, isSettlement, settlementSide, accountById, payableAccounts, paidByOthers, splitAccountOf, touchesSplitAccount, allTags, categoryBreakdown, expenseShares, familyBalances, filterTransactions, involvedAccountIds, isSharedAccount, isSplit, liquiditySeries, normalizeTag, totalLiquidity, txPayerIds, visibleTo } from './calc'
 import { mergeDb, parseDb, replaceData, sameData } from './merge'
 import { deactivateMember, deleteCategory, deleteTransaction, newMember, saveAccount, saveFamilyName, saveMember, saveTransaction, setCategoryHidden } from './mutations'
 import { parseAmount } from './format'
@@ -524,5 +524,23 @@ describe('Carta di credito e pareggio', () => {
     expect(accountBalances(db)['acc-card']).toBe(-8000)
     db = saveTransaction(db, base({ id: 'pareggio', type: 'transfer', accountId: 'acc-cash', toAccountId: 'acc-card', amount: 8000, paidBy: 'm1' }))
     expect(accountBalances(db)['acc-card']).toBe(0)
+  })
+})
+
+describe('Pareggio tra membri: uscita per chi paga, entrata per chi riceve', () => {
+  it('dal conto di chi paga al Conto Split di chi riceve', () => {
+    const db = saveAccount(saveAccount(family3(), acc('acc-m1', ['m1'])), { ...acc('acc-m2-split', ['m2']), splitAccount: true })
+    const accs = accountById(db)
+    const tx = base({ id: 'p', type: 'transfer', accountId: 'acc-m1', toAccountId: 'acc-m2-split', amount: 1000 })
+    expect(settlementSide(accs, tx, 'm1')).toBe('out')
+    expect(settlementSide(accs, tx, 'm2')).toBe('in')
+    expect(settlementSide(accs, tx, 'm3')).toBeNull()
+    expect(settlementSide(accs, tx, null)).toBeNull()
+  })
+  it('un giroconto tra conti dello stesso membro o da un conto condiviso resta un trasferimento', () => {
+    const db = saveAccount(saveAccount(family3(), acc('acc-m1', ['m1'])), { ...acc('acc-m1-split', ['m1']), splitAccount: true })
+    const accs = accountById(db)
+    expect(settlementSide(accs, base({ type: 'transfer', accountId: 'acc-m1', toAccountId: 'acc-m1-split' }), 'm1')).toBeNull()
+    expect(settlementSide(accs, base({ type: 'transfer', accountId: 'acc-cash', toAccountId: 'acc-m1' }), 'm1')).toBeNull()
   })
 })
