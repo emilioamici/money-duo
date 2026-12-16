@@ -301,6 +301,18 @@ export interface Debt {
 }
 
 /**
+ * Un pareggio tra membri visto da `viewer`: trasferimento tra due conti personali di membri diversi (anche un Conto Split).
+ * Per chi paga è un'uscita ('out'), per chi riceve un'entrata ('in'); per tutti gli altri resta un trasferimento (null).
+ */
+export function settlementSide(accs: Map<string, Account>, t: Transaction, viewer: MemberId | null): 'out' | 'in' | null {
+  if (!viewer || t.type !== 'transfer' || !t.toAccountId) return null
+  const from = accs.get(t.accountId)
+  const to = accs.get(t.toAccountId)
+  if (from?.members.length !== 1 || to?.members.length !== 1 || from.members[0] === to.members[0]) return null
+  return from.members[0] === viewer ? 'out' : to.members[0] === viewer ? 'in' : null
+}
+
+/**
  * Saldo netto tra ogni coppia di membri.
  * - spesa condivisa: per ogni membro, netto = quanto ha pagato − la sua quota. Chi ha netto negativo deve la differenza a chi ha
  *   netto positivo (assegnazione deterministica dal più grande); con un solo pagatore è semplicemente "ognuno deve la sua quota a chi ha pagato"

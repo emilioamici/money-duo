@@ -1,10 +1,10 @@
 import type { Transaction } from '../types'
 import { useApp } from '../store/AppProvider'
-import { accountById, categoryById, involvedAccountIds, isSplit, txPayerIds, visibleTo } from '../lib/calc'
+import { accountById, categoryById, involvedAccountIds, isSplit, settlementSide, txPayerIds, visibleTo } from '../lib/calc'
 import { formatMoney, timeLabel } from '../lib/format'
 import { useMemo } from 'react'
 import { t } from '../i18n'
-import { AlertTriangle, ArrowLeftRight, Check, Copy, Pencil, Trash2 } from 'lucide-react'
+import { AlertTriangle, ArrowLeftRight, Check, Copy, Handshake, Pencil, Trash2 } from 'lucide-react'
 import { deleteTransaction } from '../lib/mutations'
 import { approveTransaction } from '../lib/wallet'
 import { nowIso } from '../lib/ids'
@@ -40,13 +40,18 @@ export function TransactionRow({ tx, onPick, pickDisabled }: { tx: Transaction; 
   const badge = isSplit(tx)
     ? `${t('Split')} · ${tx.participants.length}${payerIds.length ? ` · ${payerIds.map(nameOf).join(' + ')}` : ''}`
     : tx.type !== 'transfer' && tx.paidBy && !(from?.members.length === 1 && from.members[0] === tx.paidBy) ? t('Pagato da {name}', { name: nameOf(tx.paidBy) }) : ''
-  const color = tx.type === 'income' ? 'text-inc' : tx.type === 'expense' ? 'text-exp' : 'text-trf'
+  // un pareggio tra membri: per chi paga è un'uscita, per chi riceve un'entrata
+  const side = settlementSide(accs, tx, me?.id ?? null)
+  const shownType = side === 'out' ? 'expense' : side === 'in' ? 'income' : tx.type
+  const color = shownType === 'income' ? 'text-inc' : shownType === 'expense' ? 'text-exp' : 'text-trf'
 
   const content = (
     <>
       {/* colonna sinistra: categoria principale e sottocategoria su due righe, come nei registri dei conti */}
       <span className="w-[5.5rem] shrink-0 text-[13px] leading-tight text-muted" data-testid="tx-cat">
-        {tx.type === 'transfer'
+        {side
+          ? <span className={`flex items-center gap-1 ${color}`} data-testid="tx-settle-side"><Handshake size={14} />{t('Pareggio')}</span>
+          : tx.type === 'transfer'
           ? <span className="flex items-center gap-1 text-trf"><ArrowLeftRight size={14} />{t('Giroconto')}</span>
           : cat
             ? <><span className="block truncate">{parent?.name ?? cat.name}</span>{parent && <span className="block truncate">{cat.name}</span>}</>
@@ -71,7 +76,7 @@ export function TransactionRow({ tx, onPick, pickDisabled }: { tx: Transaction; 
           {/* il simbolo di Wallet sta sempre all'estrema destra */}
           <WalletMark tx={tx} />
         </span>
-        <span className={`text-[15px] font-semibold tabular-nums ${color}`}>{tx.type === 'expense' ? '−' : tx.type === 'income' ? '+' : ''}{formatMoney(tx.amount)}</span>
+        <span className={`text-[15px] font-semibold tabular-nums ${color}`}>{shownType === 'expense' ? '−' : shownType === 'income' ? '+' : ''}{formatMoney(tx.amount)}</span>
       </span>
     </>
   )

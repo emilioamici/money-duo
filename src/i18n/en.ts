@@ -34,6 +34,7 @@ export const EN: Record<string, string> = {
   "I soldi vanno nel Conto Split di {name} ({account}): non contano nelle statistiche.": "The money goes to {name}'s Split account ({account}): it doesn't count in the statistics.",
   "Tutta «{name}»": "All of «{name}»",
   "Giroconto": "Transfer",
+  "Pareggio": "Settlement",
   "Disponibile per i pagamenti": "Available for payments",
   "Nelle nuove uscite compaiono solo i conti segnati così. Se non ne segni nessuno, compaiono tutti.": "New expenses only list the accounts marked this way. If you don't mark any, all of them are listed.",
   "Pagamenti": "Payments",

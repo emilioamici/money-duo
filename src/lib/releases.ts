@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.24.0', date: '2026-12-16',
+    it: [
+      'Nell\'elenco delle transazioni un pareggio tra membri ora si legge come un\'uscita (in rosso, con il meno) per chi paga e come un\'entrata (in verde, con il più) per chi riceve, con l\'etichetta «Pareggio». Gli altri membri continuano a vederlo come trasferimento.',
+    ],
+    en: [
+      'In the transaction list a settlement between members now reads as an expense (red, with a minus) for the payer and as income (green, with a plus) for the receiver, labelled «Settlement». Other members still see it as a transfer.',
+    ],
+  },
+  {
     version: '3.23.0', date: '2026-12-16',
     it: [
       'I gruppi condivisi con te tornano da soli nell\'elenco quando apri la sezione Gruppi, anche dopo essere uscito da Google, su un telefono nuovo o se il browser ha cancellato i dati. In fondo all\'elenco c\'è anche «Cerca i gruppi condivisi con me» per cercarli subito.',
