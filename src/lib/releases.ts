@@ -26,6 +26,15 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: '3.20.0', date: '2026-12-16',
+    it: [
+      'I pareggi verso un Conto Split ora compaiono tra le transazioni sia di chi paga sia di chi riceve, così chi riceve può aprirli e mettere il conto su cui sono arrivati davvero i soldi. Restano fuori dai totali del mese e dalle statistiche.',
+    ],
+    en: [
+      'Settlements to a Split account now show up in the transactions of both the payer and the receiver, so the receiver can open them and set the account the money actually arrived on. They stay out of the monthly totals and the statistics.',
+    ],
+  },
+  {
     version: '3.19.0', date: '2026-12-16',
     it: [
       'Pareggiare i «Saldi tra i membri» con «Rimborsa» (o PayPal) ora prepara un trasferimento dal tuo conto, che puoi scegliere, verso il Conto Split di chi riceve i soldi. Chi riceve poi lo modifica e mette il conto su cui li ha davvero ricevuti. Se non ha ancora un Conto Split, si propone il suo conto personale.',
