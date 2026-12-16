@@ -4,7 +4,7 @@ import type { Db, Member, Transaction } from '../../types'
 import { dayKey, dayParts, formatMoney, parseAmount, centsToInput } from '../../lib/format'
 import { engine } from '../../sync/engine'
 import * as drive from '../../sync/drive'
-import { ensureRegistered } from '../../sync/bridge'
+import { ensureRegistered, rotateJoinKey } from '../../sync/bridge'
 import { inviteLink } from '../../sync/invite'
 import { forgetGroupSync, useGroup, type GroupStatus } from '../../groups/sync'
 import { shrinkToGroupIcon } from '../../lib/groupIcon'
@@ -250,7 +250,8 @@ function Settings({ id, db, me, owner, commit, onGone }: { id: string; db: Db; m
   const remove = async (m: Member) => {
     if (!(await ask({ title: t('Togliere {name}?', { name: m.name }), message: t('Resta nello storico delle spese ma non è più nel gruppo.'), ok: t('Togli'), danger: true }))) return
     const token = engine.currentToken()
-    if (token && m.email) await drive.removeShare(token, id, m.email).catch(() => false)
+    // si rigenera anche la chiave d'invito: con il vecchio link chi è stato tolto non può farsi riaggiungere
+    if (token && m.email) { await drive.removeShare(token, id, m.email).catch(() => false); await rotateJoinKey(id, token) }
     commit((d) => removePerson(d, m.id))
   }
   const copy = async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { setMsg({ text: link }) } }

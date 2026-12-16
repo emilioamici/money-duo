@@ -13,7 +13,9 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
     calls.push({ url, body: init?.body as string | undefined })
     if (url.endsWith('/health')) return new Response(JSON.stringify(health))
-    if (url.endsWith('/house/register')) return new Response('{}', { status: registerStatus })
+    if (url.endsWith('/house/register')) return new Response(JSON.stringify({ ok: true, joinKey: 'K'.repeat(24) }), { status: registerStatus })
+    if (url.endsWith('/house/rotate')) return new Response(JSON.stringify({ ok: true, joinKey: 'R'.repeat(24) }))
+    if (url.endsWith('/house/join')) return new Response('{"ok":true}')
     return new Response('{}', { status: 404 })
   })
 })
@@ -21,7 +23,8 @@ beforeEach(() => {
 async function load() {
   vi.doMock('./push', () => ({ pushUrl: () => 'https://w.example' }))
   vi.doMock('./auth', () => ({ sessionId: () => store.get('moneyduo:session') ?? '' }))
-  return import('./bridge')
+  vi.stubGlobal('window', { location: { origin: 'https://utente.github.io' } })
+  return { ...(await import('./bridge')), invite: await import('./invite') }
 }
 
 describe('registrazione della famiglia sul ponte', () => {
@@ -54,5 +57,23 @@ describe('registrazione della famiglia sul ponte', () => {
     const refused = await load()
     expect(await refused.ensureRegistered('FILEID12345', 'tok', { owner: true })).toBe(false)
     expect(store.has('moneyduo:bridgeReg:FILEID12345')).toBe(false) // non si segna come fatto: si riprova
+  })
+
+  it('la chiave d\'invito: arriva con la registrazione, va nel codice, si manda con /house/join e cambia con /house/rotate', async () => {
+    const { ensureRegistered, joinHouse, rotateJoinKey, invite } = await load()
+    store.set('moneyduo:session', 'S'.repeat(40))
+    expect(await ensureRegistered('FILEID12345', 'tok', { owner: true })).toBe(true)
+    expect(invite.familyCode('FILEID12345')).toBe('FILEID12345.' + 'K'.repeat(24))
+    expect(await rotateJoinKey('FILEID12345', 'tok')).toBe(true)
+    expect(invite.familyCode('FILEID12345')).toBe('FILEID12345.' + 'R'.repeat(24))
+    expect((await joinHouse('FILEID12345', 'tok')).ok).toBe(true)
+    expect(JSON.parse(calls.find((c) => c.url.endsWith('/house/join'))!.body!)).toEqual({ fileId: 'FILEID12345', key: 'R'.repeat(24) })
+  })
+
+  it('senza la chiave su questo dispositivo il capofamiglia si registra subito per averla', async () => {
+    const { ensureRegistered } = await load()
+    store.set('moneyduo:session', 'S'.repeat(40))
+    store.set('moneyduo:bridgeReg:FILEID12345', String(Date.now())) // registrato da poco, ma da un altro dispositivo
+    expect(await ensureRegistered('FILEID12345', 'tok', { owner: true })).toBe(true)
   })
 })

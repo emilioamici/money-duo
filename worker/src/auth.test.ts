@@ -67,7 +67,7 @@ describe('/auth/start', () => {
       client_id: env.GOOGLE_CLIENT_ID, redirect_uri: `${WORKER}/auth/callback`, response_type: 'code', access_type: 'offline', prompt: 'consent',
       scope: 'https://www.googleapis.com/auth/drive', login_hint: 'emilio@example.com',
     })
-    expect(kv.data.get(`st:${u.searchParams.get('state')}`)).toBe(APP)
+    expect(JSON.parse(kv.data.get(`st:${u.searchParams.get('state')}`)!)).toEqual({ back: APP })
   })
   it('rifiuta indirizzi di ritorno non autorizzati o assenti (niente redirect aperti)', async () => {
     expect((await get(`/auth/start?return=${encodeURIComponent('https://evil.test/')}`)).status).toBe(403)
@@ -84,6 +84,23 @@ describe('/auth/start', () => {
 })
 
 describe('/auth/callback', () => {
+  it('il nonce dell\'app torna nel frammento con la sessione (difesa dal login CSRF)', async () => {
+    const nonce = 'N'.repeat(24)
+    const start = await get(`/auth/start?return=${encodeURIComponent(APP)}&nonce=${nonce}`)
+    const state = new URL(start.headers.get('Location')!).searchParams.get('state')!
+    expect(JSON.parse(kv.data.get(`st:${state}`)!)).toEqual({ back: APP, nonce })
+    const cb = await get(`/auth/callback?code=c&state=${state}`)
+    const h = new URLSearchParams(new URL(cb.headers.get('Location')!).hash.slice(1))
+    expect(h.get('moneyduo_nonce')).toBe(nonce)
+    expect(h.get('moneyduo_session')).toMatch(/^[\w-]{40,}$/)
+    expect((await get(`/auth/start?return=${encodeURIComponent(APP)}&nonce=corto`)).status).toBe(400)
+  })
+  it('stato salvato da una versione precedente (solo l\'indirizzo): il ritorno funziona ancora', async () => {
+    kv.data.set('st:vecchio', APP)
+    const cb = await get('/auth/callback?code=c&state=vecchio')
+    expect(cb.status).toBe(302)
+    expect(cb.headers.get('Location')!.startsWith(APP + '#moneyduo_session=')).toBe(true)
+  })
   it('scambia il codice, salva la sessione CIFRATA e rimanda all\'app con l\'id nel frammento', async () => {
     const { sid, location } = await login()
     expect(location.startsWith(APP + '#moneyduo_session=')).toBe(true)
@@ -183,8 +200,8 @@ describe('/auth/logout e /health', () => {
     expect(vi.mocked(fetch).mock.calls.some(([u]) => String(u).includes('/revoke'))).toBe(false) // non si revoca su Google: scollegherebbe gli altri dispositivi
   })
   it('/health dice se l\'accesso persistente è configurato', async () => {
-    expect(await (await get('/health')).json()).toEqual({ ok: true, auth: true, bridge: true })
+    expect(await (await get('/health')).json()).toEqual({ ok: true, auth: true, bridge: true, loginNonce: true, joinKey: true })
     env.SESSION_KEY = undefined
-    expect(await (await get('/health')).json()).toEqual({ ok: true, auth: false, bridge: false })
+    expect(await (await get('/health')).json()).toEqual({ ok: true, auth: false, bridge: false, loginNonce: true, joinKey: true })
   })
 })

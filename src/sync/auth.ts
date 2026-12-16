@@ -8,6 +8,11 @@ import { t } from '../i18n'
 
 const SID_KEY = 'moneyduo:session'
 const HASH = 'moneyduo_session='
+/** Accesso avviato da questo dispositivo: il nonce mandato al Worker (null se il Worker è di una versione senza nonce) e quando. */
+const PENDING_KEY = 'moneyduo:loginPending'
+const PENDING_MS = 15 * 60 * 1000
+const SID = /^[\w-]{30,80}$/
+interface Pending { nonce: string | null; at: number }
 
 const read = (): string => { try { return localStorage.getItem(SID_KEY) || '' } catch { return '' } }
 export const hasSession = (): boolean => !!read()
@@ -15,13 +20,33 @@ export const hasSession = (): boolean => !!read()
 export const sessionId = (): string => read()
 export function clearSession(): void { try { localStorage.removeItem(SID_KEY) } catch { /* noop */ } }
 
-/** Dopo il ritorno da Google l'identificativo di sessione è nel frammento dell'indirizzo: lo si salva e lo si toglie dalla barra. */
+const readPending = (): Pending | null => {
+  try {
+    const p = JSON.parse(localStorage.getItem(PENDING_KEY) ?? 'null') as Pending | null
+    return p && typeof p.at === 'number' && Date.now() - p.at < PENDING_MS ? p : null
+  } catch { return null }
+}
+
+/**
+ * Il frammento di ritorno va accettato? Solo se l'accesso è partito da questo dispositivo da poco e il nonce coincide.
+ * Così un link di ritorno preparato da un altro (con la sessione del suo account Google) non sostituisce la tua (login CSRF).
+ * Con un Worker di una versione precedente (nessun nonce) basta che l'accesso sia partito da qui negli ultimi 15 minuti.
+ */
+export function acceptReturn(pending: Pending | null, nonce: string | null): boolean {
+  if (!pending) return false
+  return pending.nonce ? nonce === pending.nonce : nonce === null
+}
+
+/** Dopo il ritorno da Google l'identificativo di sessione è nel frammento dell'indirizzo: lo si salva (se l'accesso è partito da qui) e lo si toglie dalla barra. */
 export function consumeSessionFromUrl(): boolean {
   try {
     const h = window.location.hash.replace(/^#/, '')
     if (!h.startsWith(HASH)) return false
-    const sid = decodeURIComponent(h.slice(HASH.length))
-    if (/^[\w-]{30,80}$/.test(sid)) localStorage.setItem(SID_KEY, sid)
+    const q = new URLSearchParams(h)
+    const sid = q.get('moneyduo_session') ?? ''
+    const pending = readPending()
+    if (SID.test(sid) && acceptReturn(pending, q.get('moneyduo_nonce'))) localStorage.setItem(SID_KEY, sid)
+    localStorage.removeItem(PENDING_KEY)
     history.replaceState(null, '', window.location.pathname + window.location.search)
     return true
   } catch { return false }
@@ -37,11 +62,16 @@ export function brokerAvailable(): Promise<boolean> {
 }
 
 /** Apre il flusso di accesso di Google passando dal Worker; al ritorno l'app riparte da qui con la sessione nel frammento. */
-export function startBrokerLogin(hint?: string | null): void {
+export async function startBrokerLogin(hint?: string | null): Promise<void> {
   const back = window.location.origin + window.location.pathname
   const q = new URLSearchParams({ return: back })
   if (hint) q.set('hint', hint)
   if (pickerConfigured()) q.set('scope', 'file')   // permesso ristretto: solo i file dell'app
+  // nonce casuale tenuto da questo dispositivo: il Worker lo rimette nel frammento di ritorno insieme alla sessione
+  const health = await fetch(pushUrl() + '/health').then((r) => (r.ok ? r.json() : null)).catch(() => null) as { loginNonce?: boolean } | null
+  const nonce = health?.loginNonce ? Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, '0')).join('') : null
+  if (nonce) q.set('nonce', nonce)
+  try { localStorage.setItem(PENDING_KEY, JSON.stringify({ nonce, at: Date.now() } satisfies Pending)) } catch { /* noop */ }
   window.location.assign(`${pushUrl()}/auth/start?${q}`)
 }
 

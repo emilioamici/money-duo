@@ -1,5 +1,5 @@
 import { HttpError, readJson, validFileId, authenticate, type Env } from './index'
-import { authConfigured, seal, unseal } from './auth'
+import { authConfigured, randomId, seal, unseal } from './auth'
 
 /**
  * Ponte verso il database su Drive per chi non ha (ancora) accesso diretto al file.
@@ -22,7 +22,17 @@ const google = (env: Env) => env.GOOGLE_API || 'https://www.googleapis.com'
 const oauth = (env: Env) => env.GOOGLE_OAUTH_API || 'https://oauth2.googleapis.com'
 const FIELDS = 'id,name,version,modifiedTime,owners(emailAddress,displayName),properties'
 
-interface House { rt: string; email: string }
+/** `jk`: la chiave d'invito (segreta, rigenerabile) che chi entra con il codice deve presentare oltre all'ID del file. */
+interface House { rt: string; email: string; jk?: string }
+const JOIN_KEY = /^[\w-]{16,64}$/
+const newJoinKey = () => randomId(18)
+/** Confronto a tempo costante (non rivela quanti caratteri iniziali sono giusti). */
+function sameKey(a: string, b: string): boolean {
+  if (a.length !== b.length) return false
+  let d = 0
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return d === 0
+}
 export interface Perm { emailAddress?: string; role: string }
 
 export const bridgeEnabled = (env: Env): boolean => authConfigured(env)
@@ -107,6 +117,14 @@ async function whoami(env: Env, req: Request): Promise<{ token: string; email: s
   return { token, email: email.toLowerCase() }
 }
 
+/** Chi chiama è il proprietario del file (accesso diretto, non via ponte)? Ritorna la sua email. */
+async function ownerOf(env: Env, req: Request, fileId: string): Promise<string> {
+  const email = await authenticate(env, req, fileId, true)
+  const mine = await fetch(`${google(env)}/drive/v3/files/${encodeURIComponent(fileId)}?fields=ownedByMe&supportsAllDrives=true`, { headers: { Authorization: req.headers.get('Authorization')! } })
+  if (!mine.ok || !((await mine.json()) as { ownedByMe?: boolean }).ownedByMe) throw new HttpError(403, 'Solo il capofamiglia può collegare la famiglia')
+  return email
+}
+
 /**
  * POST /house/register {fileId, session}: il capofamiglia (proprietario del file) affida al Worker il collegamento al database,
  * con la sua sessione di accesso persistente. Aggiorna anche l'elenco delle famiglie di ogni invitato.
@@ -117,15 +135,14 @@ export async function houseRegister(env: Env, req: Request): Promise<unknown> {
   const body = await readJson(req)
   if (!validFileId(body.fileId)) throw new HttpError(400, 'File non valido')
   if (typeof body.session !== 'string' || !/^[\w-]{30,80}$/.test(body.session)) throw new HttpError(400, 'Sessione non valida')
-  const email = await authenticate(env, req, body.fileId, true) // accesso diretto al file, non via ponte
-  const mine = await fetch(`${google(env)}/drive/v3/files/${encodeURIComponent(body.fileId)}?fields=ownedByMe&supportsAllDrives=true`, { headers: { Authorization: req.headers.get('Authorization')! } })
-  if (!mine.ok || !((await mine.json()) as { ownedByMe?: boolean }).ownedByMe) throw new HttpError(403, 'Solo il capofamiglia può collegare la famiglia')
+  const email = await ownerOf(env, req, body.fileId)
   const stored = await env.SUBS.get(`sess:${body.session}`)
   const sess = stored ? await unseal<{ rt: string; email: string }>(env, stored) : null
   if (!sess || sess.email.toLowerCase() !== email) throw new HttpError(403, 'La sessione non corrisponde all\'account')
-  const house: House = { rt: sess.rt, email }
   const existing = await loadHouse(env, body.fileId)
-  if (!existing || existing.rt !== house.rt) await env.SUBS.put(hkey(body.fileId), await seal(env, house))
+  // la chiave d'invito resta la stessa a ogni registrazione: cambia solo con /house/rotate
+  const house: House = { rt: sess.rt, email, jk: existing?.jk && JOIN_KEY.test(existing.jk) ? existing.jk : newJoinKey() }
+  if (!existing || existing.rt !== house.rt || existing.jk !== house.jk) await env.SUBS.put(hkey(body.fileId), await seal(env, house))
   const perms = await permissionsOf(env, await houseToken(env, body.fileId, house), body.fileId)
   for (const p of perms) {
     if (!p.emailAddress) continue
@@ -134,7 +151,7 @@ export async function houseRegister(env: Env, req: Request): Promise<unknown> {
     try { list = JSON.parse((await env.SUBS.get(k)) ?? '[]') as string[] } catch { list = [] }
     if (!list.includes(body.fileId)) await env.SUBS.put(k, JSON.stringify([body.fileId, ...list].slice(0, MAX_HOUSES_PER_USER)))
   }
-  return { ok: true, members: perms.length }
+  return { ok: true, members: perms.length, joinKey: house.jk }
 }
 
 /** POST /house/mine: le famiglie a cui l'account è stato invitato (file condivisi con lui e collegati al ponte). */
@@ -162,9 +179,26 @@ export async function houseMine(env: Env, req: Request): Promise<unknown> {
 }
 
 /**
- * POST /house/join {fileId}: il CODICE è l'ID del file. Chi lo presenta (con un token valido per questa app) viene aggiunto dal Worker,
- * con l'accesso del capofamiglia, tra gli scrittori del file (senza email di notifica). Idempotente. Tetto di 20 account.
- * Chi ha il codice può quindi entrare: è un segreto condiviso. Si revoca togliendo l'account dalle condivisioni su Drive.
+ * POST /house/rotate {fileId}: il capofamiglia rigenera la chiave d'invito. I codici e i link d'invito di prima smettono di funzionare
+ * (chi è già tra le condivisioni del file non perde nulla). L'app la rigenera da sola quando toglie qualcuno.
+ */
+export async function houseRotate(env: Env, req: Request): Promise<unknown> {
+  if (!bridgeEnabled(env)) throw new HttpError(503, 'Il ponte non è configurato sul server')
+  const body = await readJson(req)
+  if (!validFileId(body.fileId)) throw new HttpError(400, 'File non valido')
+  await ownerOf(env, req, body.fileId)
+  const house = await loadHouse(env, body.fileId)
+  if (!house) throw new HttpError(404, 'Famiglia non collegata: riapri l\'app con l\'accesso persistente.')
+  const jk = newJoinKey()
+  await env.SUBS.put(hkey(body.fileId), await seal(env, { ...house, jk }))
+  return { ok: true, joinKey: jk }
+}
+
+/**
+ * POST /house/join {fileId, key}: il CODICE è l'ID del file più la chiave d'invito (`<fileId>.<chiave>`). Chi lo presenta (con un token
+ * valido per questa app) viene aggiunto dal Worker, con l'accesso del capofamiglia, tra gli scrittori del file (senza email di notifica).
+ * Idempotente. Tetto di 20 account. L'ID del file da solo non basta: circola in Drive e nelle email, e non si può cambiare.
+ * La chiave invece sì: togliere qualcuno la rigenera, così chi è stato tolto non rientra con il vecchio codice.
  */
 export async function houseJoin(env: Env, req: Request): Promise<unknown> {
   const body = await readJson(req)
@@ -175,6 +209,7 @@ export async function houseJoin(env: Env, req: Request): Promise<unknown> {
   const owner = await houseToken(env, body.fileId, house)
   const perms = await permissionsOf(env, owner, body.fileId)
   if (!perms.some((p) => p.emailAddress?.toLowerCase() === email)) {
+    if (typeof body.key !== 'string' || !house.jk || !sameKey(body.key, house.jk)) throw new HttpError(403, 'Codice non valido o cambiato: chiedi un nuovo link d\'invito')
     if (perms.filter((p) => p.emailAddress).length >= MAX_ACCOUNTS) throw new HttpError(403, 'La famiglia ha già il numero massimo di account')
     const r = await fetch(`${google(env)}/drive/v3/files/${encodeURIComponent(body.fileId)}/permissions?sendNotificationEmail=false&supportsAllDrives=true`, {
       method: 'POST', headers: { Authorization: `Bearer ${owner}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'user', role: 'writer', emailAddress: email }),

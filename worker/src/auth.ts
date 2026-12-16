@@ -21,7 +21,7 @@ interface Session { rt: string; email: string; touched: number }
 
 export const authConfigured = (env: Env): boolean => !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.SESSION_KEY)
 
-const randomId = (bytes = 32) => b64u.enc(crypto.getRandomValues(new Uint8Array(bytes)))
+export const randomId = (bytes = 32) => b64u.enc(crypto.getRandomValues(new Uint8Array(bytes)))
 
 // ---------- cifratura dei token di rinnovo a riposo (AES-GCM, chiave nei segreti del Worker)
 async function aesKey(env: Env): Promise<CryptoKey> {
@@ -57,7 +57,14 @@ function page(status: number, title: string, text: string, back?: string): Respo
   return new Response(html, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } })
 }
 
-/** GET /auth/start?return=<indirizzo dell'app>&hint=<email>&scope=file → reindirizza a Google chiedendo il token di rinnovo. `scope=file` chiede solo `drive.file` (i file creati dall'app o scelti dall'utente), altrimenti tutto Drive. */
+const NONCE = /^[\w-]{16,64}$/
+
+/**
+ * GET /auth/start?return=<indirizzo dell'app>&hint=<email>&scope=file&nonce=<casuale> → reindirizza a Google chiedendo il token di rinnovo.
+ * `scope=file` chiede solo `drive.file` (i file creati dall'app o scelti dall'utente), altrimenti tutto Drive.
+ * `nonce` è un valore casuale che l'app tiene per sé: torna nel frammento insieme alla sessione e l'app accetta la sessione solo se coincide.
+ * Così un link di ritorno preparato da un altro (con il suo account Google) non può installare la sua sessione nell'app di chi lo apre.
+ */
 export async function authStart(env: Env, req: Request): Promise<Response> {
   if (!authConfigured(env)) return page(503, 'Accesso persistente non configurato', 'Mancano le credenziali Google sul server: segui la guida in worker/README.md.')
   const u = new URL(req.url)
@@ -65,8 +72,10 @@ export async function authStart(env: Env, req: Request): Promise<Response> {
   try { back = new URL(u.searchParams.get('return') ?? '') } catch { return page(400, 'Richiesta non valida', 'Indirizzo di ritorno mancante.') }
   if (!allowedOrigins(env).includes(back.origin)) return page(403, 'Origine non autorizzata', 'Questo indirizzo non è tra quelli consentiti dal server.')
   back.hash = ''
+  const nonce = u.searchParams.get('nonce')
+  if (nonce !== null && !NONCE.test(nonce)) return page(400, 'Richiesta non valida', 'Parametro di sicurezza non valido. Torna all\'app e riprova.')
   const state = randomId(16)
-  await env.SUBS.put(`st:${state}`, back.toString(), { expirationTtl: STATE_TTL })
+  await env.SUBS.put(`st:${state}`, JSON.stringify({ back: back.toString(), ...(nonce ? { nonce } : {}) }), { expirationTtl: STATE_TTL })
   const q = new URLSearchParams({
     client_id: env.GOOGLE_CLIENT_ID!, redirect_uri: `${u.origin}/auth/callback`, response_type: 'code', scope: u.searchParams.get('scope') === 'file' ? SCOPE_FILE : SCOPE_FULL,
     access_type: 'offline', prompt: 'consent', state, include_granted_scopes: 'false',
@@ -74,6 +83,16 @@ export async function authStart(env: Env, req: Request): Promise<Response> {
   const hint = u.searchParams.get('hint')
   if (hint && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(hint)) q.set('login_hint', hint)
   return new Response(null, { status: 302, headers: { Location: `${urls(env).auth}?${q}`, 'Cache-Control': 'no-store' } })
+}
+
+/** Lo stato salvato da /auth/start: indirizzo di ritorno e nonce dell'app (le versioni precedenti salvavano solo l'indirizzo). */
+function readState(v: string | null): { back: string | null; nonce?: string } {
+  if (!v) return { back: null }
+  try {
+    const o = JSON.parse(v) as { back?: unknown; nonce?: unknown }
+    if (o && typeof o.back === 'string') return { back: o.back, nonce: typeof o.nonce === 'string' && NONCE.test(o.nonce) ? o.nonce : undefined }
+  } catch { /* formato vecchio: solo l'indirizzo */ }
+  return { back: v }
 }
 
 async function emailOf(env: Env, accessToken: string): Promise<string | null> {
@@ -86,8 +105,9 @@ export async function authCallback(env: Env, req: Request): Promise<Response> {
   if (!authConfigured(env)) return page(503, 'Accesso persistente non configurato', 'Mancano le credenziali Google sul server.')
   const u = new URL(req.url)
   const state = u.searchParams.get('state') ?? ''
-  const back = state ? await env.SUBS.get(`st:${state}`) : null
+  const stored = state ? await env.SUBS.get(`st:${state}`) : null
   if (state) await env.SUBS.delete(`st:${state}`) // monouso
+  const { back, nonce } = readState(stored)
   if (!back) return page(400, 'Richiesta scaduta', 'Il collegamento non è più valido (dura 10 minuti). Torna all\'app e riprova.')
   if (u.searchParams.get('error')) return page(400, 'Accesso annullato', 'Google non ha concesso l\'accesso. Torna all\'app e riprova.', back)
   const code = u.searchParams.get('code')
@@ -108,7 +128,7 @@ export async function authCallback(env: Env, req: Request): Promise<Response> {
   const sid = randomId(32)
   await env.SUBS.put(`sess:${sid}`, await seal(env, { rt: t.refresh_token, email, touched: Date.now() }), { expirationTtl: SESSION_TTL })
   const to = new URL(back)
-  to.hash = `moneyduo_session=${sid}`
+  to.hash = `moneyduo_session=${sid}` + (nonce ? `&moneyduo_nonce=${nonce}` : '')
   return new Response(null, { status: 302, headers: { Location: to.toString(), 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } })
 }
 
