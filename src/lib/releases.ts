@@ -17,6 +17,19 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.22.0', date: '2026-12-16',
+    it: [
+      'Nuovo design della parte alta della pagina iniziale, nello stile Liquid Glass di Apple: in alto i pulsanti raggruppati (Cerca e Filtri, Carte fedeltà e Notifiche), il mese come titolo grande da toccare per scegliere il periodo, con le frecce accanto, e Tutti / Condivisi / persone come selettore a segmenti.',
+      'Il bilancio del mese ora è in grande, con entrate e uscite sotto e il confronto delle uscite con il mese prima (fino allo stesso giorno, se guardi il mese in corso).',
+      'Sotto il bilancio vedi subito cosa c\'è da fare: le spese arrivate da Apple Wallet da sistemare (toccando si apre la prima) e quanto devi o ti devono gli altri membri.',
+    ],
+    en: [
+      'New design for the top of the home page, in Apple\'s Liquid Glass style: grouped buttons at the top (Search and Filters, Loyalty cards and Notifications), the month as a large title you tap to choose the period, with arrows next to it, and All / Shared / people as a segmented control.',
+      'The month balance is now large, with income and expenses below it and a comparison of expenses with the previous month (up to the same day, if you are looking at the current month).',
+      'Below the balance you see right away what needs doing: Apple Wallet expenses to review (tap to open the first one) and how much you owe or are owed by the other members.',
+    ],
+  },
+  {
     version: '3.20.0', date: '2026-12-16',
     it: [
       'I pareggi verso un Conto Split ora compaiono tra le transazioni sia di chi paga sia di chi riceve, così chi riceve può aprirli e mettere il conto su cui sono arrivati davvero i soldi. Restano fuori dai totali del mese e dalle statistiche.',
