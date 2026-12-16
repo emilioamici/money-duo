@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.23.0', date: '2026-12-16',
+    it: [
+      'I gruppi condivisi con te tornano da soli nell\'elenco quando apri la sezione Gruppi, anche dopo essere uscito da Google, su un telefono nuovo o se il browser ha cancellato i dati. In fondo all\'elenco c\'è anche «Cerca i gruppi condivisi con me» per cercarli subito.',
+    ],
+    en: [
+      'Groups shared with you come back to the list on their own when you open the Groups section, even after signing out of Google, on a new phone or if the browser cleared its data. At the bottom of the list there is also «Find groups shared with me» to look for them right away.',
+    ],
+  },
+  {
     version: '3.22.0', date: '2026-12-16',
     it: [
       'Nuovo design della parte alta della pagina iniziale, nello stile Liquid Glass di Apple: in alto i pulsanti raggruppati (Cerca e Filtri, Carte fedeltà e Notifiche), il mese come titolo grande da toccare per scegliere il periodo, con le frecce accanto, e Tutti / Condivisi / persone come selettore a segmenti.',
