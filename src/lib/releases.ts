@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.18.0', date: '2026-12-16',
+    it: [
+      'Più sicurezza per famiglie e gruppi: il codice e il link d\'invito ora contengono una chiave segreta. Quando togli qualcuno, la chiave cambia da sola e chi è stato tolto non può rientrare con il vecchio codice. Il capofamiglia può anche cambiarla a mano da Impostazioni → Famiglia → «Cambia codice». I vecchi codici fatti solo dall\'ID del file non bastano più per entrare: condividi quello nuovo.',
+      'Accesso persistente più sicuro: l\'app accetta il ritorno dal login solo se l\'accesso è partito da questo dispositivo, così un link preparato da altri non può collegarla al loro account Google.',
+    ],
+    en: [
+      'More security for families and groups: the invite code and link now include a secret key. When you remove someone the key changes on its own, so whoever was removed cannot rejoin with the old code. The family owner can also change it by hand from Settings → Family → «Change code». Old codes made of just the file ID are no longer enough to join: share the new one.',
+      'Safer persistent sign-in: the app accepts the return from sign-in only if the sign-in started on this device, so a link prepared by someone else cannot connect it to their Google account.',
+    ],
+  },
+  {
     version: '3.17.0', date: '2026-12-15',
     it: [
       'Quando scrivi l\'importo di una transazione o di una spesa da dividere, al posto del tastierino del telefono compare una calcolatrice: cifre, virgola e le quattro operazioni (+ − × ÷). Sotto l\'importo vedi subito il risultato; con «=», con «OK» o passando a un altro campo il conto diventa l\'importo.',

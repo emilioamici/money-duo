@@ -111,7 +111,7 @@ Con il permesso minimo `drive.file` un'app vede solo i file che ha creato o che 
 
 **Come funziona**
 1. Il capofamiglia (**proprietario** del file) apre l'app con l'accesso persistente: la famiglia viene **registrata** sul Worker (`POST /house/register`, KV `house:<fileId>` = token di rinnovo cifrato). Si ripete all'avvio, ogni 3 giorni e **subito dopo ogni invito** (prima si condivide il file con l'email, poi si registra, così l'invitato risulta tra gli inviti).
-2. Chi entra ha tre strade (invitato per email = file condiviso con il suo account): la famiglia **compare da sola** dopo l'accesso (`POST /house/mine`); oppure apre il **link d'invito** `…/#join=<codice>`; oppure incolla il **codice famiglia** (= l'ID del file). Con il codice, `POST /house/join {fileId}` fa aggiungere dal Worker l'account tra gli **scrittori** del file (con l'accesso del capofamiglia, senza email di notifica, idempotente, **tetto di 20 account**).
+2. Chi entra ha tre strade (invitato per email = file condiviso con il suo account): la famiglia **compare da sola** dopo l'accesso (`POST /house/mine`); oppure apre il **link d'invito** `…/#join=<codice>`; oppure incolla il **codice famiglia** (`<ID del file>.<chiave d'invito>`). Con il codice, `POST /house/join {fileId, key}` fa aggiungere dal Worker l'account tra gli **scrittori** del file (con l'accesso del capofamiglia, senza email di notifica, idempotente, **tetto di 20 account**). L'ID del file da solo non basta: la chiave d'invito (casuale, dentro `house:<fileId>` cifrato) la restituisce `/house/register` al capofamiglia e cambia con `/house/rotate`, che l'app chiama quando toglie qualcuno: così chi è stato tolto non rientra con il vecchio codice.
 3. Poi l'app legge e scrive da `POST /db/meta`, `/db/read`, `/db/write`. Ordine dei tentativi dell'app: accesso diretto → ponte (con `/house/join` se c'è un codice) → Picker limitato a quel file (un tocco; mai nei tentativi automatici) → errore con la causa.
 
 **Endpoint** (tutti `POST` con `Authorization: Bearer <token Google>`; `/health` è `GET` e dichiara `{ ok, auth, bridge }`)
@@ -119,7 +119,8 @@ Con il permesso minimo `drive.file` un'app vede solo i file che ha creato o che 
 | Percorso | Cosa fa |
 |---|---|
 | `/house/register {fileId, session}` | solo il proprietario: affida la famiglia al ponte con la sua sessione (deve essere dello stesso account); indicizza in `inv:<email>` gli account già condivisi |
-| `/house/join {fileId}` | entra con il codice: aggiunge l'account come scrittore; 404 = famiglia non collegata, 403 = al completo |
+| `/house/join {fileId, key}` | entra con il codice: aggiunge l'account come scrittore se la chiave d'invito è giusta; 404 = famiglia non collegata, 403 = chiave sbagliata o famiglia al completo |
+| `/house/rotate {fileId}` | solo il proprietario: rigenera la chiave d'invito (codici e link di prima non valgono più) |
 | `/house/mine` | le famiglie condivise con l'account e collegate al ponte |
 | `/db/meta?fileId=` | metadati (versione, nome, proprietario; per il membro `ownedByMe` e `canShare` sono falsi) |
 | `/db/read?fileId=` | il database, inoltrato così com'è |
@@ -182,4 +183,6 @@ node worker/scripts/generate-vapid.mjs
 Il Worker usa solo API standard (WebCrypto, fetch): gira anche in Node 20+. È stato provato anche sul runtime Cloudflare in locale (`wrangler dev`).
 
 ## Permesso ristretto
+Ogni accesso parte con un `nonce` casuale dell'app (`/auth/start?nonce=…`): il Worker lo rimette nel frammento di ritorno (`#moneyduo_session=…&moneyduo_nonce=…`) e l'app accetta la sessione solo se coincide con quello che ha generato (difesa dal login CSRF).
+
 Con il permesso ristretto `drive.file` l'app chiama `/auth/start?scope=file`: il token di rinnovo copre solo i file dell'app. Ripubblica il Worker e riattiva l'accesso persistente sui dispositivi.

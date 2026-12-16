@@ -9,8 +9,8 @@ import { GoogleAuthError, cachedToken, clearToken, requestToken, revokeToken, se
 import { SessionExpired, brokerAvailable, hasSession, logoutBroker, refreshAccessToken, startBrokerLogin } from './auth'
 import { t } from '../i18n'
 import { pickDatabase, pickFolder, pickerConfigured, type Picked } from './picker'
-import { ensureRegistered, joinHouse, myHouses, type BridgeHouse, type JoinResult } from './bridge'
-import { inviteLink } from './invite'
+import { ensureRegistered, joinHouse, myHouses, rotateJoinKey, type BridgeHouse, type JoinResult } from './bridge'
+import { familyCode, inviteLink } from './invite'
 import { clearGroups, getGroups } from '../groups/registry'
 
 /**
@@ -219,7 +219,7 @@ export class SyncEngine {
   // ----- azioni utente -----
   async signIn(opts: { selectAccount?: boolean } = {}): Promise<void> {
     // con il server di accesso configurato si passa da lì (accesso persistente): la pagina va su Google e torna qui
-    if (await brokerAvailable()) { startBrokerLogin(opts.selectAccount ? null : this.p.email); return }
+    if (await brokerAvailable()) { await startBrokerLogin(opts.selectAccount ? null : this.p.email); return }
     const prompt: Prompt = opts.selectAccount ? 'select_account' : ''
     const token = await requestToken(this.clientId, { prompt, hint: opts.selectAccount ? undefined : this.p.email ?? undefined })
     const me = await drive.about(token)
@@ -318,14 +318,20 @@ export class SyncEngine {
   async invite(email: string, familyName: string): Promise<void> {
     if (!this.p.fileId) return
     const token = await this.token()
-    await drive.shareFile(token, this.p.fileId, email.trim(), t('Ti invito nella famiglia «{name}» su Money Duo. Apri questo link e accedi con questo account Google: {link} Oppure apri l\'app e inserisci il codice famiglia: {code}', { name: familyName, link: inviteLink(this.p.fileId), code: this.p.fileId }))
+    await drive.shareFile(token, this.p.fileId, email.trim(), t('Ti invito nella famiglia «{name}» su Money Duo. Apri questo link e accedi con questo account Google: {link} Oppure apri l\'app e inserisci il codice famiglia: {code}', { name: familyName, link: inviteLink(this.p.fileId), code: familyCode(this.p.fileId) }))
     void this.registerFamily(true) // il nuovo invitato deve trovare subito la famiglia dal ponte
   }
 
-  /** Revoca l'accesso al file a un account. Ritorna false se non aveva permessi. */
+  /**
+   * Revoca l'accesso al file a un account. Ritorna false se non aveva permessi.
+   * Rigenera anche la chiave d'invito del ponte: con il vecchio codice chi è stato tolto non può farsi riaggiungere.
+   */
   async revoke(email: string): Promise<boolean> {
     if (!this.p.fileId) return false
-    return drive.removeShare(await this.token(), this.p.fileId, email.trim())
+    const token = await this.token()
+    const had = await drive.removeShare(token, this.p.fileId, email.trim())
+    await rotateJoinKey(this.p.fileId, token)
+    return had
   }
 
   /** Nome della cartella che contiene il file (null se non visibile, es. file condiviso da altri). */
@@ -340,6 +346,12 @@ export class SyncEngine {
   /** Selettore di Google: il database di famiglia (anche condiviso da altri). Solo con il permesso `drive.file`. */
   async pickDatabase(onlyFileId?: string): Promise<Picked | null> {
     return pickDatabase(await this.token(), onlyFileId)
+  }
+
+  /** Il capofamiglia rigenera la chiave d'invito della famiglia (codice e link di prima non valgono più). */
+  async rotateJoinKey(): Promise<boolean> {
+    if (!this.p.fileId) return false
+    return rotateJoinKey(this.p.fileId, await this.token())
   }
 
   /** Entra con il codice famiglia: il Worker, con l'accesso del capofamiglia, ti aggiunge tra gli scrittori del file. */

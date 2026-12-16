@@ -144,14 +144,16 @@ describe('ponte verso il database', () => {
   })
 
   it('codice famiglia: chi lo presenta viene aggiunto come scrittore (senza email), poi legge e scrive; ripetere non duplica', async () => {
-    const t = setup(); await t.seed(); await t.call('/house/register', 'tok-owner', { fileId: FILE, session: SID })
+    const t = setup(); await t.seed()
+    const key = (await t.call('/house/register', 'tok-owner', { fileId: FILE, session: SID })).json.joinKey
+    expect(key).toMatch(/^[\w-]{24}$/)
     expect((await t.call(`/db/read?fileId=${FILE}`, 'tok-nuovo')).status).toBe(403) // non ancora condiviso
-    const j = await t.call('/house/join', 'tok-nuovo', { fileId: FILE })
+    const j = await t.call('/house/join', 'tok-nuovo', { fileId: FILE, key })
     expect(j.status).toBe(200)
     expect(t.state.shares).toEqual([{ type: 'user', role: 'writer', emailAddress: 'nuovo@example.com' }]) // e niente email di notifica (controllato dal mock)
     expect((await t.call(`/db/read?fileId=${FILE}`, 'tok-nuovo')).status).toBe(200)
     expect((await t.call(`/db/write?fileId=${FILE}&expectedVersion=5`, 'tok-nuovo', null, VALID)).status).toBe(200)
-    expect((await t.call('/house/join', 'tok-nuovo', { fileId: FILE })).status).toBe(200)
+    expect((await t.call('/house/join', 'tok-nuovo', { fileId: FILE, key })).status).toBe(200)
     expect(t.state.shares).toHaveLength(1)
     expect(JSON.parse(t.kv.get('inv:nuovo@example.com')!)).toEqual([FILE])
   })
@@ -162,9 +164,36 @@ describe('ponte verso il database', () => {
     await t.call('/house/register', 'tok-owner', { fileId: FILE, session: SID })
     expect((await t.call('/house/join', 'tok-nuovo', { fileId: 'x' })).status).toBe(400)
     const full = setup({ shared: Array.from({ length: 20 }, (_, i): [string, string] => [i === 0 ? 'owner@example.com' : `p${i}@example.com`, i === 0 ? 'owner' : 'writer']) })
-    await full.seed(); await full.call('/house/register', 'tok-owner', { fileId: FILE, session: SID })
-    expect((await full.call('/house/join', 'tok-nuovo', { fileId: FILE })).status).toBe(403)
+    await full.seed(); const fullKey = (await full.call('/house/register', 'tok-owner', { fileId: FILE, session: SID })).json.joinKey
+    expect((await full.call('/house/join', 'tok-nuovo', { fileId: FILE, key: fullKey })).status).toBe(403)
     expect(full.state.shares).toEqual([])
+  })
+
+  it('l\'ID del file da solo non basta: serve la chiave d\'invito giusta', async () => {
+    const t = setup(); await t.seed()
+    const key = (await t.call('/house/register', 'tok-owner', { fileId: FILE, session: SID })).json.joinKey
+    expect((await t.call('/house/join', 'tok-nuovo', { fileId: FILE })).status).toBe(403)
+    expect((await t.call('/house/join', 'tok-nuovo', { fileId: FILE, key: 'x'.repeat(24) })).status).toBe(403)
+    expect(t.state.shares).toEqual([])
+    // registrare di nuovo non cambia la chiave (i link già condivisi restano validi)
+    expect((await t.call('/house/register', 'tok-owner', { fileId: FILE, session: SID })).json.joinKey).toBe(key)
+    // chi è già tra le condivisioni non ha bisogno della chiave (niente da aggiungere)
+    expect((await t.call('/house/join', 'tok-anna', { fileId: FILE })).status).toBe(200)
+  })
+
+  it('chi viene tolto non rientra con il vecchio codice: togliere qualcuno rigenera la chiave', async () => {
+    const shared: Array<[string, string]> = [['owner@example.com', 'owner'], ['anna@example.com', 'writer']]
+    const t = setup({ shared }); await t.seed()
+    const old = (await t.call('/house/register', 'tok-owner', { fileId: FILE, session: SID })).json.joinKey
+    shared.pop() // il capofamiglia toglie Anna dalle condivisioni…
+    expect((await t.call('/house/rotate', 'tok-anna', { fileId: FILE })).status).toBe(403) // solo il proprietario rigenera
+    const rot = await t.call('/house/rotate', 'tok-owner', { fileId: FILE }) // …e l'app rigenera la chiave
+    expect(rot.status).toBe(200); expect(rot.json.joinKey).not.toBe(old)
+    expect((await t.call('/house/join', 'tok-anna', { fileId: FILE, key: old })).status).toBe(403)
+    expect(t.state.shares).toEqual([])
+    expect((await t.call(`/db/read?fileId=${FILE}`, 'tok-anna')).status).toBe(403)
+    expect((await t.call('/house/join', 'tok-nuovo', { fileId: FILE, key: rot.json.joinKey })).status).toBe(200) // il nuovo codice funziona
+    expect((await t.call('/house/register', 'tok-owner', { fileId: FILE, session: SID })).json.joinKey).toBe(rot.json.joinKey)
   })
 
   it('le chiamate dal browser solo dalle origini autorizzate', async () => {

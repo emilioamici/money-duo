@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { clearInvite, consumeInviteFromUrl, inviteLink, parseFamilyCode, pendingInvite } from './invite'
+import { clearInvite, consumeInviteFromUrl, familyCode, inviteLink, joinKey, parseFamilyCode, pendingInvite } from './invite'
 
 const store = new Map<string, string>()
 let hash = ''
@@ -38,5 +38,22 @@ describe('link d\'invito e codice famiglia', () => {
   })
   it('il link contiene il codice', () => {
     expect(inviteLink('ABCDEFGHIJK')).toMatch(/^https:\/\/utente\.github\.io\/.*#join=ABCDEFGHIJK$/)
+  })
+  it('il codice con la chiave d\'invito: «<id>.<chiave>» dal testo, dal link e dall\'indirizzo; la chiave si ricorda', () => {
+    const id = '1WkGOPnfJ38bOLB5UmZED', key = 'k'.repeat(24)
+    expect(parseFamilyCode(`${id}.${key}`)).toBe(id)
+    expect(joinKey(id)).toBe(key)
+    expect(familyCode(id)).toBe(`${id}.${key}`)
+    expect(inviteLink(id)).toMatch(new RegExp(`#join=${id}\\.${key}$`))
+    store.clear()
+    expect(parseFamilyCode(`https://utente.github.io/money-duo/#join=${id}.${key}`)).toBe(id)
+    expect(joinKey(id)).toBe(key)
+    store.clear(); hash = `#join=${id}.${key}`
+    expect(consumeInviteFromUrl()).toBe(true)
+    expect(pendingInvite()).toBe(id); expect(joinKey(id)).toBe(key)
+    store.clear()
+    expect(parseFamilyCode(`${id}.corta`)).toBe(id) // chiave non valida: si ignora
+    expect(joinKey(id)).toBeNull()
+    expect(familyCode(id)).toBe(id)
   })
 })
