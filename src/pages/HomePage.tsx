@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { Receipt, ScanBarcode, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { ALL_TIME, countFilters, emptyFilters, filterTransactions, periodRange, summarize, countsInTotals, totalsViewer } from '../lib/calc'
-import { formatMoney } from '../lib/format'
 import { MonthNav, ScopeChips, SyncChip } from '../components/Nav'
 import { TxGroups } from '../components/TxGroups'
 import { FilterSheet } from '../components/FilterSheet'
-import { MascotImg, MascotPeek } from '../components/Mascots'
+import { MascotImg } from '../components/Mascots'
+import { HomeSummary } from '../components/HomeSummary'
 import { EmptyState } from '../components/ui'
 import { NotificationBell } from '../components/Notifications'
 import { LoyaltySheet } from '../components/LoyaltyCards'
@@ -16,7 +16,6 @@ const PAGE = 100
 
 export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
   const { db, view, setView, openTx, me } = useApp()
-  const [search, setSearch] = useState(!!view.q)
   const [filtering, setFiltering] = useState(false)
   const [loyalty, setLoyalty] = useState(false)
   // un invito a un gruppo aperto mentre l'app è già in uso: si apre l'elenco dei gruppi
@@ -46,31 +45,24 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
           <div className="flex items-center gap-2">
             <SyncChip onClick={onOpenSync} />
             <NotificationBell />
-            <button className="tool-btn" aria-label={t('Filtri')} onClick={() => setFiltering(true)}>
-              <SlidersHorizontal size={20} />
-              {nFilters > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-onbrand">{nFilters}</span>}
-            </button>
-            <button className="tool-btn" aria-label={t('Cerca')} onClick={() => { setSearch((s) => !s); if (search) { setText(''); setView({ q: '' }) } }}>{search ? <X size={20} /> : <Search size={20} />}</button>
+            <button className="tool-btn" aria-label={t('Carte fedeltà')} data-testid="loyalty-btn" onClick={() => setLoyalty(true)}><ScanBarcode size={20} /></button>
           </div>
         </div>
         {searching ? <p className="rounded-xl bg-brand/10 px-3 py-2 text-center text-sm font-semibold text-brand" data-testid="search-all">{t('Ricerca in tutte le transazioni, di ogni periodo')}</p> : <MonthNav />}
-        {search && <input autoFocus className="input" placeholder={t('Cerca per titolo, nota, categoria, conto, importo…')} value={text} onChange={(e) => setText(e.target.value)} />}
+        <div className="glass flex items-center gap-2 rounded-full py-1 pl-3.5 pr-1">
+          <Search size={18} className="shrink-0 text-muted" aria-hidden />
+          <input className="min-w-0 flex-1 bg-transparent py-1.5 text-[15px] outline-none placeholder:text-muted/80" aria-label={t('Cerca')} placeholder={t('Cerca transazioni…')} value={text} onChange={(e) => setText(e.target.value)} />
+          {text && <button className="rounded-full p-1.5 text-muted" aria-label={t('Annulla ricerca')} onClick={() => { setText(''); setView({ q: '' }) }}><X size={18} /></button>}
+          <button className="relative rounded-full p-2 text-ink" aria-label={t('Filtri')} onClick={() => setFiltering(true)}>
+            <SlidersHorizontal size={18} />
+            {nFilters > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-onbrand">{nFilters}</span>}
+          </button>
+        </div>
         <ScopeChips />
       </div>
 
       <div className="space-y-3 px-4">
-        <MascotPeek kind="mochi" badge={
-          <div className="flex gap-2" data-tour="pills">
-            <button className="pill pill-on" aria-label={t('Carte fedeltà')} data-testid="loyalty-btn" onClick={() => setLoyalty(true)}>
-              <ScanBarcode size={16} />{t('Carte fedeltà')}
-            </button>
-          </div>}>
-          <div className="card grid grid-cols-3 divide-x divide-line/70 py-3 text-center">
-            <div><p className="text-[11px] font-semibold uppercase text-muted">{t('Entrate')}</p><p className="font-bold text-inc tabular-nums">{formatMoney(sum.income)}</p></div>
-            <div><p className="text-[11px] font-semibold uppercase text-muted">{t('Uscite')}</p><p className="font-bold text-exp tabular-nums">{formatMoney(sum.expense)}</p></div>
-            <div><p className="text-[11px] font-semibold uppercase text-muted">{t('Bilancio')}</p><p className={`font-bold tabular-nums ${sum.balance < 0 ? 'text-exp' : ''}`}>{formatMoney(sum.balance)}</p></div>
-          </div>
-        </MascotPeek>
+        <HomeSummary sum={sum} />
 
         {nFilters > 0 && (
           <div className="flex items-center justify-between rounded-xl bg-brand/10 px-3 py-2 text-sm">
