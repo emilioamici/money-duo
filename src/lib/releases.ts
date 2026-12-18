@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.26.0', date: '2026-12-18',
+    it: [
+      'Le spese di Apple Wallet non si perdono più se chiudi l\'app subito dopo averle ricevute: restano sul server finché non sono salvate su Drive, e alla prossima apertura vengono importate di nuovo (senza doppioni).',
+    ],
+    en: [
+      'Apple Wallet expenses are no longer lost if you close the app right after they arrive: they stay on the server until they are saved to Drive, and are imported again the next time you open the app (without duplicates).',
+    ],
+  },
+  {
     version: '3.24.0', date: '2026-12-16',
     it: [
       'Nell\'elenco delle transazioni un pareggio tra membri ora si legge come un\'uscita (in rosso, con il meno) per chi paga e come un\'entrata (in verde, con il più) per chi riceve, con l\'etichetta «Pareggio». Gli altri membri continuano a vederlo come trasferimento.',

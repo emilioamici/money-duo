@@ -7,9 +7,9 @@ import { diffNotifications, mergeNotifications, type Notif } from '../lib/notifi
 import { engine, type SyncState } from '../sync/engine'
 import { PushHttpError, enablePush, pushConfigured, pushSupported, refreshPush, sendPush } from '../sync/push'
 import { ackWallet, pullWallet, walletAvailable, walletOn } from '../sync/wallet'
-import { importWallet, walletNotifications, walletTxId } from '../lib/wallet'
+import { importWallet, walletAckReady, walletNotifications, walletTxId } from '../lib/wallet'
 import { enqueue, flushQueue, type QueuedPush, type SendResult } from '../sync/pushQueue'
-import { cacheState, getCacheHealth, getLoadedCache, subscribeCacheHealth, writeCache } from './cache'
+import { cacheState, flush as flushCache, getCacheHealth, getLoadedCache, subscribeCacheHealth, writeCache } from './cache'
 import { t } from '../i18n'
 
 const PREFS_KEY = 'moneyduo:prefs'
@@ -156,6 +156,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const onRemote = useRef<(prev: Db, next: Db) => void>(() => undefined)
   const walletPullRef = useRef<(force?: boolean) => Promise<number>>(async () => 0)
   const walletNotifyRef = useRef<(list: Notif[]) => void>(() => undefined)
+  const walletAckRef = useRef<() => Promise<void>>(async () => undefined)
 
   const apply = useCallback((fn: (prev: Db) => Db, dirty: boolean, source?: 'remote') => {
     const prev = dbRef.current
@@ -172,7 +173,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const attached = useRef(false)
   if (!attached.current) {
     attached.current = true
-    engine.attach({ getDb: () => dbRef.current, applyDb: apply, afterSync: () => { void flushPush(() => dbRef.current); void walletPullRef.current(false) } })
+    engine.attach({ getDb: () => dbRef.current, applyDb: apply, afterSync: () => { void flushPush(() => dbRef.current); void walletAckRef.current(); void walletPullRef.current(false) } })
   }
 
   const commit = useCallback((fn: (d: Db) => Db) => apply((prev) => { const n = fn(prev); return n === prev ? prev : { ...n, meta: { ...n.meta, updatedAt: nowIso() } } }, true), [apply])
@@ -183,6 +184,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Apple Wallet: le spese pagate con Apple Pay aspettano sul server; qui si importano (al massimo ogni 2 minuti, subito se arriva una notifica)
   const lastWalletPull = useRef(0)
   const walletBusy = useRef(false)
+  // spese prese dal server ma non ancora confermate: si confermano (e il server le cancella) solo quando sono su Drive.
+  // Prima si confermavano subito: se l'app veniva chiusa prima del salvataggio, la spesa spariva ma la notifica restava.
+  const walletToAck = useRef<{ fileId: string; ids: Set<string> } | null>(null)
+  const ackWalletIfSaved = async () => {
+    const snap = engine.getSnapshot(), auth = engine.currentToken(), pend = walletToAck.current
+    if (!pend || !pend.ids.size || !auth || !walletAckReady(snap, pend.fileId)) return
+    const ids = [...pend.ids]
+    try { await ackWallet(pend.fileId, auth, ids); ids.forEach((i) => pend.ids.delete(i)) } catch { /* si riprova al prossimo ciclo */ }
+  }
+  walletAckRef.current = ackWalletIfSaved
   walletPullRef.current = async (force = false) => {
     const snap = engine.getSnapshot(), auth = engine.currentToken(), m = meRef.current
     if (!snap.fileId || !auth || !m || !walletAvailable() || !walletOn(snap.fileId) || walletBusy.current) return 0
@@ -193,10 +204,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!r.items.length) return 0
       const known = new Set(dbRef.current.transactions.map((x) => x.id))
       commit((d) => importWallet(d, m, r.items, prefsRef.current.lastAccountId, nowIso()))
-      await ackWallet(snap.fileId, auth, r.items.map((i) => i.id))
+      void flushCache() // la copia locale si salva subito, senza aspettare
+      if (walletToAck.current?.fileId !== snap.fileId) walletToAck.current = { fileId: snap.fileId, ids: new Set() }
+      for (const i of r.items) walletToAck.current.ids.add(i.id)
       // le spese davvero nuove avvisano l'utente (campanella e, con l'app aperta, un avviso in alto)
       const added = r.items.map((i) => dbRef.current.transactions.find((x) => x.id === walletTxId(i))).filter((x): x is Transaction => !!x && !known.has(x.id))
       walletNotifyRef.current(walletNotifications(added, nowIso()))
+      void ackWalletIfSaved() // se non c'era nulla di nuovo da salvare, si conferma subito
       return added.length
     } catch { return 0 } finally { walletBusy.current = false }
   }
