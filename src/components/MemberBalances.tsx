@@ -3,7 +3,7 @@ import { CircleCheck, Handshake, Wallet } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { debtTone, headlineDebt, familyBalances, sortedAccounts, splitAccountOf, type Debt } from '../lib/calc'
 import { formatMoney } from '../lib/format'
-import { paypalUrl } from '../lib/paypal'
+import { paypalPageUrl } from '../lib/paypal'
 import { Panel } from './Panel'
 import { MascotPeek } from './Mascots'
 import { SettleSplit } from './SettleSplit'
@@ -36,7 +36,7 @@ export function MemberBalances() {
   const payPaypal = (d: Debt) => {
     const handle = payTo(d.creditor)
     if (!handle) return
-    window.open(paypalUrl(handle, d.amount), '_blank', 'noopener')
+    window.open(paypalPageUrl(handle, d.amount), '_blank', 'noopener')
     settle(d)
   }
 
