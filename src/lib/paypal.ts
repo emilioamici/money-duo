@@ -12,7 +12,20 @@ export function parsePaypalHandle(raw: string): { handle: string | null } | { er
   return { handle: name }
 }
 
-/** Link che apre PayPal per inviare `cents` centesimi di euro alla persona. */
+/**
+ * Link che apre PayPal per inviare `cents` centesimi alla persona.
+ * Senza valuta in coda («…/12.50», non «…/12.50EUR»): con la valuta l'app PayPal apre il pagamento ma lascia vuoto l'importo;
+ * senza, sia il sito sia l'app lo compilano, nella valuta di chi riceve (l'euro, per chi usa l'app).
+ */
 export function paypalUrl(handle: string, cents: number): string {
-  return `https://www.paypal.me/${encodeURIComponent(handle)}/${(cents / 100).toFixed(2)}EUR`
+  return `https://www.paypal.me/${encodeURIComponent(handle)}/${(cents / 100).toFixed(2)}`
+}
+
+/**
+ * Pagina dell'app (public/paypal.html) da aprire al posto di PayPal.Me: mostra il tasto che apre PayPal e, al ritorno, spiega
+ * come tornare a Money Duo. Aprire PayPal.Me direttamente in una finestra nuova la lasciava bianca (il link passa all'app PayPal
+ * e la finestra resta vuota): chi tornava indietro vedeva una pagina bianca al posto dell'app.
+ */
+export function paypalPageUrl(handle: string, cents: number): string {
+  return `./paypal.html#to=${encodeURIComponent(handle)}&amount=${(cents / 100).toFixed(2)}`
 }

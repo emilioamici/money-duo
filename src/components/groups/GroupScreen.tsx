@@ -14,7 +14,7 @@ import { GroupExpenseForm } from './GroupExpenseForm'
 import { GroupHistory } from './GroupHistory'
 import { GroupSummary } from './GroupSummary'
 import { groupCategory } from '../../groups/categories'
-import { parsePaypalHandle, paypalUrl } from '../../lib/paypal'
+import { parsePaypalHandle, paypalPageUrl } from '../../lib/paypal'
 import { nowIso, uid } from '../../lib/ids'
 import { SwipeRow } from '../SwipeRow'
 import { Accordion, Field, GroupAvatar, MemberAvatar, Segmented, Sheet, Toggle } from '../ui'
@@ -216,7 +216,7 @@ function SettleSheet({ db, from, to, amount, by, commit, onClose }: { db: Db; fr
     <Sheet open onClose={onClose} title={t('Segna pagato')} footer={<button className="btn-primary w-full" data-testid="gx-settle-save" onClick={save}>{t('Conferma')}</button>}>
       <p className="mb-3 text-sm">{t('{a} ha pagato {b}:', { a: nameIn(db, from), b: nameIn(db, to) })}</p>
       {handle && by === from && cents && cents > 0 && (
-        <a className="btn-soft mb-3 flex w-full" data-testid="gx-paypal" href={paypalUrl(handle, cents)} target="_blank" rel="noopener noreferrer"><Wallet size={16} />{t('Paga {name} con PayPal', { name: nameIn(db, to) })}</a>
+        <a className="btn-soft mb-3 flex w-full" data-testid="gx-paypal" href={paypalPageUrl(handle, cents)} target="_blank" rel="noopener"><Wallet size={16} />{t('Paga {name} con PayPal', { name: nameIn(db, to) })}</a>
       )}
       {handle && by === from && <p className="mb-3 text-xs text-muted">{t('Dopo aver pagato torna qui e tocca «Conferma» per segnare il pagamento.')}</p>}
       <Field label={t('Importo')} hint={t('Puoi segnare solo una parte: il resto resta da saldare.')}><input className="input" inputMode="decimal" data-testid="gx-settle-amount" value={value} onChange={(e) => { setValue(e.target.value); setError('') }} /></Field>

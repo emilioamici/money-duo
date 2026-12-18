@@ -26,6 +26,17 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: '3.25.0', date: '2026-12-18',
+    it: [
+      'Pagare con PayPal: l\'importo ora arriva già compilato anche nell\'app PayPal (prima andava riscritto a mano).',
+      'Dopo aver pagato con PayPal non si torna più su una pagina bianca: resta una schermata che spiega come chiuderla e tornare a Money Duo per segnare il pagamento.',
+    ],
+    en: [
+      'Paying with PayPal: the amount is now filled in in the PayPal app too (before, you had to type it again).',
+      'After paying with PayPal you no longer come back to a blank page: a screen explains how to close it and go back to Money Duo to record the payment.',
+    ],
+  },
+  {
     version: '3.24.0', date: '2026-12-16',
     it: [
       'Nell\'elenco delle transazioni un pareggio tra membri ora si legge come un\'uscita (in rosso, con il meno) per chi paga e come un\'entrata (in verde, con il più) per chi riceve, con l\'etichetta «Pareggio». Gli altri membri continuano a vederlo come trasferimento.',
