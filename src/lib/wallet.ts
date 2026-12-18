@@ -240,6 +240,14 @@ export function walletNotifications(added: Transaction[], nowIso: string): Notif
     title: t(x.pending === 'complete' ? 'Spesa da Wallet da completare' : x.pending ? 'Spesa da Wallet da approvare' : 'Spesa da Wallet aggiunta'), body: `${x.title || 'Apple Pay'} · ${formatMoney(x.amount)}` }))
 }
 
+/**
+ * Si possono confermare al server le spese di Wallet importate (il server poi le cancella)? Solo quando i dati locali sono su Drive:
+ * sincronizzazione riuscita, nulla in attesa di invio, copia allineata e stessa famiglia. Così, se l'app si chiude prima del salvataggio,
+ * le spese restano sul server e si reimportano alla prossima apertura (senza doppioni: l'id è lo stesso).
+ */
+export const walletAckReady = (s: { status: string; dirty: boolean; reconciled: boolean; fileId: string | null }, fileId: string): boolean =>
+  s.status === 'synced' && !s.dirty && s.reconciled && s.fileId === fileId
+
 /** Approva: la transazione diventa una come le altre. */
 export function approveTransaction(db: Db, id: string, nowIso: string): Db {
   return { ...db, transactions: db.transactions.map((x) => (x.id === id && x.pending ? { ...x, pending: null, updatedAt: nowIso } : x)) }

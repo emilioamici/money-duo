@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDefaultDb } from './defaults'
-import { favoriteForMerchant, merchantsOf, setMerchantTx, templateForMerchant, txLinkable, removeMerchant, setMerchantFavorite, approveTransaction, isWalletTx, walletNotifications, cardAccount, cardsOf, importWallet, pendingCount, removeCard, setCardAccount, walletTxId, type WalletItem } from './wallet'
+import { favoriteForMerchant, merchantsOf, setMerchantTx, templateForMerchant, txLinkable, removeMerchant, setMerchantFavorite, approveTransaction, isWalletTx, walletNotifications, cardAccount, cardsOf, importWallet, pendingCount, removeCard, setCardAccount, walletAckReady, walletTxId, type WalletItem } from './wallet'
 import { deleteTransaction, saveAccount } from './mutations'
 import { parseDb } from './merge'
 import type { Account, Db, Favorite, Member, Transaction } from '../types'
@@ -218,5 +218,18 @@ describe('Apple Wallet: esercenti associati a una transazione', () => {
   it('il legame sopravvive a salvataggio e rilettura del file', () => {
     const db = setMerchantTx(withTx(), 'a', 'Pizzeria Mancini', pizza(), NOW)
     expect(merchantsOf(parseDb(JSON.parse(JSON.stringify(db))), 'a')).toEqual(merchantsOf(db, 'a'))
+  })
+})
+
+describe('conferma al server delle spese importate', () => {
+  const ok = { status: 'synced', dirty: false, reconciled: true, fileId: 'f1' }
+  it('si conferma solo quando i dati sono su Drive', () => {
+    expect(walletAckReady(ok, 'f1')).toBe(true)
+    expect(walletAckReady({ ...ok, dirty: true }, 'f1')).toBe(false)
+    expect(walletAckReady({ ...ok, status: 'pending' }, 'f1')).toBe(false)
+    expect(walletAckReady({ ...ok, status: 'syncing' }, 'f1')).toBe(false)
+    expect(walletAckReady({ ...ok, status: 'offline' }, 'f1')).toBe(false)
+    expect(walletAckReady({ ...ok, reconciled: false }, 'f1')).toBe(false)
+    expect(walletAckReady(ok, 'f2')).toBe(false)
   })
 })
