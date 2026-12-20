@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { NotificationBell } from '../components/Notifications'
-import { categoryBreakdown, filterTransactions, periodRange, countsInTotals, totalsViewer, summarize } from '../lib/calc'
+import { categoryBreakdown, filterTransactions, periodRange, countsInTotals, excludeSplitShares, totalsViewer, summarize } from '../lib/calc'
 import { formatMoney } from '../lib/format'
 import { MonthNav, ScopeChips } from '../components/Nav'
 import { Donut } from '../components/Donut'
@@ -19,9 +19,11 @@ export function StatsPage() {
   // di chi sono le statistiche: del membro scelto nei filtri, altrimenti mie. Le spese divise pagate da altri non entrano
   const viewer = totalsViewer(view.scope, me?.id ?? null)
   const txs = useMemo(() => filterTransactions(db, { from, to, scope: view.scope, accountId: view.accountId, q: '', me: me?.id ?? null, hideSettlements: true }).filter((x) => countsInTotals(db, x, viewer)), [db, view.scope, view.accountId, me, viewer, from.getTime()]) // eslint-disable-line react-hooks/exhaustive-deps
-  const items = useMemo(() => categoryBreakdown(db, txs, type), [db, txs, type])
+  const [noSplit, setNoSplit] = useState(false)
+  const shown = useMemo(() => (noSplit ? excludeSplitShares(txs, viewer) : txs), [txs, noSplit, viewer])
+  const items = useMemo(() => categoryBreakdown(db, shown, type), [db, shown, type])
   const total = items.reduce((s, i) => s + i.total, 0)
-  const sum = summarize(txs)
+  const sum = summarize(shown)
 
   return (
     <div>
@@ -35,6 +37,10 @@ export function StatsPage() {
       <div className="space-y-3 px-4">
         <div className="card p-4">
           <Segmented<CategoryType> value={type} onChange={(ty) => { setType(ty); setOpen(null) }} options={[{ value: 'expense', label: t('Uscite'), color: 'text-exp' }, { value: 'income', label: t('Entrate'), color: 'text-inc' }]} />
+          <label className="mt-3 flex items-center justify-between gap-3 text-sm">
+            <span>{t('Escludi importo splittato')}</span>
+            <input type="checkbox" checked={noSplit} onChange={(e) => setNoSplit(e.target.checked)} className="h-5 w-5 accent-current" />
+          </label>
           {items.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted">{t('Nessun dato in questo periodo.')}</p>
           ) : (

@@ -665,6 +665,7 @@ export const EN: Record<string, string> = {
   "Nell'app trovi sempre la campanella: ti avviso quando un altro membro aggiunge una transazione che ti riguarda o un conto in comune, o condivide un conto con te. Attivando le notifiche le ricevi anche come avviso del telefono.": "In the app you always have the bell: I let you know when another member adds a transaction that concerns you or a joint account, or shares an account with you. Turn on notifications to also get them as phone alerts.",
   "Nessun conto": "No accounts",
   "Nessun conto visibile: crea o mostra un conto dalla sezione Conti.": "No visible account: create or show an account from the Accounts section.",
+  "Escludi importo splittato": "Exclude split amount",
   "Nessun dato in questo periodo.": "No data in this period.",
   "Nessun dato per questo anno": "No data for this year",
   "Nessun debito: ognuno ha pagato esattamente la sua quota.": "No debts: everyone paid exactly their share.",

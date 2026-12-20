@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.27.0', date: '2026-12-20',
+    it: [
+      'Nelle Statistiche c\'è il nuovo interruttore «Escludi importo splittato»: se attivo, per le spese divise che hai pagato conta solo la tua quota, senza la parte degli altri.',
+    ],
+    en: [
+      'Statistics has a new «Exclude split amount» switch: when on, for split expenses you paid only your own share counts, without the other people\'s part.',
+    ],
+  },
+  {
     version: '3.26.0', date: '2026-12-18',
     it: [
       'Le spese di Apple Wallet non si perdono più se chiudi l\'app subito dopo averle ricevute: restano sul server finché non sono salvate su Drive, e alla prossima apertura vengono importate di nuovo (senza doppioni).',
