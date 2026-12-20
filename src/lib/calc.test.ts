@@ -544,3 +544,13 @@ describe('Pareggio tra membri: uscita per chi paga, entrata per chi riceve', () 
     expect(settlementSide(accs, base({ type: 'transfer', accountId: 'acc-cash', toAccountId: 'acc-m1' }), 'm1')).toBeNull()
   })
 })
+
+describe('excludeSplitShares', () => {
+  it('toglie le quote degli altri partecipanti dalle spese divise', async () => {
+    const { excludeSplitShares } = await import('./calc')
+    const base = { id: 'x', type: 'expense', amount: 1000, accountId: 'a', participants: ['u1', 'u2'] } as never
+    const [r] = excludeSplitShares([base], 'u1')
+    expect(r.amount).toBe(500)
+    expect(excludeSplitShares([base], null)[0].amount).toBe(1000)
+  })
+})

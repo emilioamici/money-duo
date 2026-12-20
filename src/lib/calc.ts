@@ -215,6 +215,19 @@ export function summarize(txs: Transaction[]): { income: number; expense: number
   return { income, expense, balance: income - expense }
 }
 
+/**
+ * Statistiche «senza split»: per le spese divise pagate da `viewer` toglie l'importo splittato (le quote degli altri partecipanti),
+ * lasciando solo la sua parte. Senza `viewer` (nessuna identità) le transazioni restano invariate.
+ */
+export function excludeSplitShares(txs: Transaction[], viewer: MemberId | null): Transaction[] {
+  if (!viewer) return txs
+  return txs.map((t) => {
+    if (!isSplit(t) || t.participants.length === 0) return t
+    const others = expenseShares(t).filter((s) => s.member !== viewer).reduce((a, s) => a + s.amount, 0)
+    return others > 0 ? { ...t, amount: Math.max(0, t.amount - others) } : t
+  }).filter((t) => t.amount > 0)
+}
+
 export interface BreakdownItem {
   id: string
   name: string
