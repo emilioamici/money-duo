@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.29.0', date: '2026-12-21',
+    it: [
+      'Se una persona con cui hai un saldo in un gruppo fa parte della tua famiglia, il saldo compare nei «Saldi tra i membri» della pagina Gruppi, con una riga per ogni gruppo.',
+    ],
+    en: [
+      'If someone you have a balance with in a group is part of your family, the balance now shows in «Balances between members» on the Groups page, with one row per group.',
+    ],
+  },
+  {
     version: '3.28.0', date: '2026-12-21',
     it: [
       'Nella pagina Gruppi, sopra i gruppi, ora vedi chi ti deve dei soldi e a chi ne devi tu, sommando tutti i gruppi attivi.',

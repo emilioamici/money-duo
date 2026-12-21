@@ -37,7 +37,7 @@ const TABS: Array<{ id: Tab; label: string; icon: typeof Plus }> = [
 ]
 
 function Shell() {
-  const { txForm, openTx, openSplit, closeTx } = useApp()
+  const { txForm, openTx, openSplit, closeTx, db, me } = useApp()
   const [fabOpen, setFabOpen] = useState(false)
   const [favOpen, setFavOpen] = useState(false)
   const [tab, setTab] = useState<Tab>('home')
@@ -91,7 +91,7 @@ function Shell() {
             {tab === 'home' && <HomePage onOpenSync={goSync} />}
             {tab === 'stats' && <StatsPage />}
             {tab === 'accounts' && <AccountsPage />}
-            {tab === 'groups' && <GroupsHome embedded top={<MemberBalances />} />}
+            {tab === 'groups' && <GroupsHome embedded top={<MemberBalances />} hideKeys={db.members.filter((x) => x.id !== me?.id && x.email).map((x) => x.email!.trim().toLowerCase())} />}
             {tab === 'settings' && <SettingsPage syncRef={syncRef} openSync={syncReq} />}
           </m.div>
         </AnimatePresence>

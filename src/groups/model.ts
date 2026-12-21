@@ -255,5 +255,18 @@ export function combinePeople(lists: (PersonBalance[] | undefined)[]): PersonBal
   for (const l of lists) for (const p of l ?? []) { const c = m.get(p.key); if (c) c.amount += p.amount; else m.set(p.key, { ...p }) }
   return [...m.values()].filter((p) => p.amount !== 0).sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))
 }
+/** Saldi di gruppo con persone della mia famiglia: una riga per gruppo attivo (amount > 0 = mi devono). */
+export interface GroupDebtRow { groupId: string; group: string; member: Member; amount: number }
+export function familyGroupRows(groups: { id: string; name: string; archived?: boolean; people?: PersonBalance[] }[], members: Member[], meId: string | null | undefined): GroupDebtRow[] {
+  const out: GroupDebtRow[] = []
+  for (const g of groups) {
+    if (g.archived) continue
+    for (const p of g.people ?? []) {
+      const member = members.find((m) => m.active && m.id !== meId && !!m.email && m.email.trim().toLowerCase() === p.key)
+      if (member && p.amount !== 0) out.push({ groupId: g.id, group: g.name, member, amount: p.amount })
+    }
+  }
+  return out
+}
 /** Ultima attività: la spesa o la modifica più recente. */
 export const lastActivity = (db: Db): string => db.transactions.reduce((m, x) => (x.updatedAt > m ? x.updatedAt : m), db.meta.createdAt)

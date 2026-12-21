@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
 import { CircleCheck, Handshake, Wallet } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { debtTone, headlineDebt, familyBalances, sortedAccounts, splitAccountOf, type Debt } from '../lib/calc'
 import { formatMoney } from '../lib/format'
 import { paypalPageUrl } from '../lib/paypal'
+import { familyGroupRows } from '../groups/model'
+import { getGroups, subscribeGroups } from '../groups/registry'
 import { Panel } from './Panel'
 import { MascotPeek } from './Mascots'
 import { SettleSplit } from './SettleSplit'
@@ -17,6 +19,8 @@ export function MemberBalances() {
   const { db, nameOf, openTx, me } = useApp()
   const [pareggia, setPareggia] = useState<Debt | null>(null)
   const totalDebts = useMemo(() => familyBalances(db, db.transactions), [db])
+  const groups = useSyncExternalStore(subscribeGroups, getGroups)
+  const groupRows = useMemo(() => familyGroupRows(groups, db.members, me?.id), [groups, db.members, me?.id])
   const head = headlineDebt(totalDebts, me?.id)
 
   /**
@@ -69,6 +73,23 @@ export function MemberBalances() {
           : undefined}
         sub={totalDebts.length > 1 ? <span className="text-muted">{totalDebts.length === 2 ? t('+ 1 altro saldo') : t('+ {n} altri saldi', { n: totalDebts.length - 1 })}</span> : undefined}>
         <DebtList list={totalDebts} actions />
+        {groupRows.length > 0 && (
+          <ul className="mt-2 space-y-2" data-testid="debts-groups">
+            {groupRows.map((r) => {
+              const mine = r.amount < 0
+              const d: Debt = { debtor: mine ? me!.id : r.member.id, creditor: mine ? r.member.id : me!.id, amount: Math.abs(r.amount) }
+              return (
+                <li key={r.groupId + r.member.id} className="flex items-center justify-between gap-2 rounded-xl bg-bg px-3 py-2 text-sm" data-testid="debts-group-row">
+                  <span className="min-w-0">
+                    <span className="block">{tb('<b>{a}</b> deve a <b>{b}</b>', { a: nameOf(d.debtor), b: nameOf(d.creditor) })}</span>
+                    <span className="block truncate text-xs text-muted">{r.group}</span>
+                  </span>
+                  <b className={`tabular-nums ${TONE[debtTone(d, me?.id)]}`}>{formatMoney(d.amount)}</b>
+                </li>
+              )
+            })}
+          </ul>
+        )}
         <p className="mt-3 text-xs text-muted">{t('Calcolato sulle spese pagate da un membro e divise con altri; i trasferimenti tra conti personali di membri diversi contano come rimborsi. Le spese pagate dal «conto condiviso» non generano debiti.')}</p>
       </Panel>
     </MascotPeek>
