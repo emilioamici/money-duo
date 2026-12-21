@@ -20,7 +20,7 @@ const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
  * Elenco dei gruppi: crea un gruppo, entra con un codice, apri un gruppo. Chi ha la famiglia lo trova come scheda della barra in basso (`embedded`);
  * un ospite (solo gruppi) lo vede come unica schermata dell'app.
  */
-export function GroupsHome({ guest = false, embedded = false, onFamily, top }: { guest?: boolean; /** dentro l'app con la barra delle schede in basso */ embedded?: boolean; onFamily?: () => void; /** una sezione in cima, prima dei gruppi (in famiglia: i saldi tra i membri) */ top?: ReactNode }) {
+export function GroupsHome({ guest = false, embedded = false, onFamily, top, hideKeys }: { /** persone già nei saldi tra i membri (email): non si ripetono nel riquadro in cima */ hideKeys?: string[]; guest?: boolean; /** dentro l'app con la barra delle schede in basso */ embedded?: boolean; onFamily?: () => void; /** una sezione in cima, prima dei gruppi (in famiglia: i saldi tra i membri) */ top?: ReactNode }) {
   const groups = useSyncExternalStore(subscribeGroups, getGroups)
   const signedIn = useSyncExternalStore(engine.subscribe, () => !!engine.getSnapshot().signedIn)
   const email = useSyncExternalStore(engine.subscribe, () => engine.getSnapshot().email)
@@ -47,7 +47,7 @@ export function GroupsHome({ guest = false, embedded = false, onFamily, top }: {
   const sorted = [...groups].sort((x, y) => (+!!y.pinned - +!!x.pinned) || (y.lastAt ?? '').localeCompare(x.lastAt ?? ''))
   const active = sorted.filter((g) => !g.archived)
   // chi mi deve e a chi devo, sommando i gruppi attivi
-  const people = combinePeople(active.map((g) => g.people))
+  const people = combinePeople(active.map((g) => g.people?.filter((p) => !hideKeys?.includes(p.key))))
   const owedToMe = people.filter((p) => p.amount > 0)
   const iOwe = people.filter((p) => p.amount < 0)
   const old = sorted.filter((g) => g.archived)

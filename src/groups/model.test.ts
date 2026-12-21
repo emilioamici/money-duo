@@ -174,3 +174,13 @@ describe('saldi con le persone', () => {
     expect(combinePeople([p, [{ key: 'anna@example.com', name: 'Anna', amount: -1000 }]]).map((x) => x.name)).toEqual(['Luca'])
   })
 })
+
+describe('saldi di gruppo con la famiglia', () => {
+  it('una riga per gruppo, solo membri della famiglia', async () => {
+    const { familyGroupRows } = await import('./model')
+    const fam = [{ id: 'm1', name: 'Emilio', email: 'e@x.it', active: true }, { id: 'm2', name: 'Sara', email: 'Sara@x.it', active: true }] as never[]
+    const g = (id: string, amount: number, archived = false) => ({ id, name: id, archived, people: [{ key: 'sara@x.it', name: 'Sara M', amount }, { key: 'luca@x.it', name: 'Luca', amount: 5 }] })
+    const rows = familyGroupRows([g('A', 100), g('B', -50), g('C', 9, true)], fam, 'm1')
+    expect(rows.map((r) => [r.group, r.amount])).toEqual([['A', 100], ['B', -50]])
+  })
+})
