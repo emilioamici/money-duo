@@ -19,6 +19,8 @@ export interface KnownGroup {
   pinned?: boolean
   /** la mia posizione nel gruppo, in centesimi (positivo = mi devono), aggiornata a ogni sincronizzazione */
   net?: number
+  /** i saldi con le singole persone di questo gruppo (positivo = mi devono) */
+  people?: { key: string; name: string; amount: number }[]
   /** ISO dell'ultima attività, per ordinare l'elenco */
   lastAt?: string
 }
@@ -52,7 +54,7 @@ export function updateGroup(id: string, patch: Partial<Omit<KnownGroup, 'id'>>):
   const cur = cache.find((x) => x.id === id)
   if (!cur) return
   const next = { ...cur, ...patch }
-  if (next.name === cur.name && !!next.closed === !!cur.closed && next.owner === cur.owner && next.startsAt === cur.startsAt && next.endsAt === cur.endsAt && next.icon === cur.icon && !!next.pinned === !!cur.pinned && next.net === cur.net && next.lastAt === cur.lastAt && !!next.archived === !!cur.archived) return
+  if (next.name === cur.name && !!next.closed === !!cur.closed && next.owner === cur.owner && next.startsAt === cur.startsAt && next.endsAt === cur.endsAt && next.icon === cur.icon && !!next.pinned === !!cur.pinned && next.net === cur.net && JSON.stringify(next.people) === JSON.stringify(cur.people) && next.lastAt === cur.lastAt && !!next.archived === !!cur.archived) return
   write(cache.map((x) => (x.id === id ? next : x)))
 }
 export function removeGroup(id: string): void {

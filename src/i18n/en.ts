@@ -916,6 +916,8 @@ export const EN: Record<string, string> = {
   "Nessuna spesa da riepilogare.": "No expenses to summarise.",
   "Giorno per giorno": "Day by day",
   "Ti devono {amount}": "You are owed {amount}",
+  "Ti devono": "They owe you",
+  "Devi a": "You owe",
   "Devi {amount}": "You owe {amount}",
   "Togli dai fissati": "Unpin",
   "Fissa in alto": "Pin to top",

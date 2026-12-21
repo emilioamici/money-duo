@@ -10,7 +10,7 @@ import { GroupScreen } from './GroupScreen'
 import { SwipeRow } from '../SwipeRow'
 import { MascotImg } from '../Mascots'
 import { Field, GroupAvatar, Sheet } from '../ui'
-import { dateRangeLabel } from '../../groups/model'
+import { combinePeople, dateRangeLabel } from '../../groups/model'
 import { formatMoney } from '../../lib/format'
 import { locale, t } from '../../i18n'
 
@@ -46,6 +46,10 @@ export function GroupsHome({ guest = false, embedded = false, onFamily, top }: {
   // in cima i gruppi fissati, poi quelli con l'attività più recente (chi non l'ha ancora è in fondo, nell'ordine di creazione)
   const sorted = [...groups].sort((x, y) => (+!!y.pinned - +!!x.pinned) || (y.lastAt ?? '').localeCompare(x.lastAt ?? ''))
   const active = sorted.filter((g) => !g.archived)
+  // chi mi deve e a chi devo, sommando i gruppi attivi
+  const people = combinePeople(active.map((g) => g.people))
+  const owedToMe = people.filter((p) => p.amount > 0)
+  const iOwe = people.filter((p) => p.amount < 0)
   const old = sorted.filter((g) => g.archived)
   const item = (g: (typeof groups)[number]) => (
     <li key={g.id} className="card overflow-hidden" data-testid="group-item" data-pinned={g.pinned ? '1' : undefined}>
@@ -78,6 +82,16 @@ export function GroupsHome({ guest = false, embedded = false, onFamily, top }: {
         <h1 className="min-w-0 flex-1 text-3xl font-extrabold tracking-tight" data-testid="groups-title">{t('Gruppi')}</h1>
       </div>
       {top && <div className="mt-3" data-testid="groups-top">{top}</div>}
+      {people.length > 0 && (
+        <div className="card mt-3 space-y-3 p-4" data-testid="groups-people">
+          {([[owedToMe, 'Ti devono', 'text-inc'], [iOwe, 'Devi a', 'text-exp']] as const).map(([list, title, tone]) => list.length > 0 && (
+            <div key={title}>
+              <p className="text-xs font-bold uppercase tracking-wide text-muted">{title === 'Ti devono' ? t('Ti devono') : t('Devi a')}</p>
+              <ul className="mt-1 space-y-1">{list.map((p) => <li key={p.key} className="flex items-center justify-between gap-2 text-sm" data-testid="groups-person"><span className="truncate font-semibold">{p.name}</span><b className={`tabular-nums ${tone}`}>{formatMoney(Math.abs(p.amount))}</b></li>)}</ul>
+            </div>
+          ))}
+        </div>
+      )}
       {top && <h2 className="mt-6 text-xl font-extrabold tracking-tight" data-testid="groups-section">{t('I tuoi gruppi')}</h2>}
       <p className="mb-4 mt-1 text-sm text-muted">{t('Dividi le spese di un viaggio o di un evento con altre persone, anche senza che abbiano Money Duo: entrano con il loro account Google.')}</p>
 
