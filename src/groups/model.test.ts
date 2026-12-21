@@ -163,3 +163,14 @@ describe('gruppi: date, modifica ed eliminazione', () => {
     expect(canDeleteGroup({ ...d0, transactions: [buildSettlement(a, e, 500, a)] })).toBe(false)
   })
 })
+
+describe('saldi con le persone', () => {
+  it('somma i gruppi per persona', async () => {
+    const { peopleOf, combinePeople } = await import('./model')
+    const { db, e, a, l } = trip()
+    const d1 = expense(db, e, 3000, [{ member: e, amount: 3000 }], [e, a, l])
+    const p = peopleOf(d1, e)
+    expect(p.map((x) => x.amount).sort()).toEqual([1000, 1000])
+    expect(combinePeople([p, [{ key: 'anna@example.com', name: 'Anna', amount: -1000 }]]).map((x) => x.name)).toEqual(['Luca'])
+  })
+})

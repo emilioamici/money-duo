@@ -236,5 +236,24 @@ export function statsOf(db: Db): GroupStats {
 export function netOf(db: Db, memberId: string | null | undefined): number | undefined {
   return memberId ? totalsOf(db).find((x) => x.member === memberId)?.net : undefined
 }
+/** Con chi ho un saldo in questo gruppo (centesimi, positivo = mi deve): per il riepilogo in cima all'elenco dei gruppi. */
+export interface PersonBalance { key: string; name: string; amount: number }
+export function peopleOf(db: Db, memberId: string | null | undefined): PersonBalance[] {
+  if (!memberId) return []
+  const out: PersonBalance[] = []
+  for (const d of debtsOf(db)) {
+    if (d.debtor !== memberId && d.creditor !== memberId) continue
+    const other = db.members.find((m) => m.id === (d.debtor === memberId ? d.creditor : d.debtor))
+    if (!other) continue
+    out.push({ key: (other.email || other.name).trim().toLowerCase(), name: other.name, amount: d.debtor === memberId ? -d.amount : d.amount })
+  }
+  return out
+}
+/** Somma i saldi di tutti i gruppi per persona: chi mi deve (amount > 0) e a chi devo (amount < 0), i saldi a zero spariscono. */
+export function combinePeople(lists: (PersonBalance[] | undefined)[]): PersonBalance[] {
+  const m = new Map<string, PersonBalance>()
+  for (const l of lists) for (const p of l ?? []) { const c = m.get(p.key); if (c) c.amount += p.amount; else m.set(p.key, { ...p }) }
+  return [...m.values()].filter((p) => p.amount !== 0).sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))
+}
 /** Ultima attività: la spesa o la modifica più recente. */
 export const lastActivity = (db: Db): string => db.transactions.reduce((m, x) => (x.updatedAt > m ? x.updatedAt : m), db.meta.createdAt)

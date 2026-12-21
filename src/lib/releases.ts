@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.28.0', date: '2026-12-21',
+    it: [
+      'Nella pagina Gruppi, sopra i gruppi, ora vedi chi ti deve dei soldi e a chi ne devi tu, sommando tutti i gruppi attivi.',
+    ],
+    en: [
+      'On the Groups page, above the groups, you now see who owes you money and who you owe, adding up all active groups.',
+    ],
+  },
+  {
     version: '3.27.0', date: '2026-12-20',
     it: [
       'Nelle Statistiche c\'è il nuovo interruttore «Escludi importo splittato»: se attivo, per le spese divise che hai pagato conta solo la tua quota, senza la parte degli altri.',
