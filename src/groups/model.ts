@@ -268,5 +268,16 @@ export function familyGroupRows(groups: { id: string; name: string; archived?: b
   }
   return out
 }
+/** Il mio totale con ogni persona della famiglia: i saldi di famiglia più tutti i gruppi, dal più grande (i saldi a zero spariscono). */
+export function totalsWithFamily(familyDebts: Debt[], rows: GroupDebtRow[], meId: string | null | undefined): Debt[] {
+  if (!meId) return []
+  const net = new Map<string, number>()
+  const add = (other: string, amount: number) => net.set(other, (net.get(other) ?? 0) + amount)
+  for (const d of familyDebts) { if (d.creditor === meId) add(d.debtor, d.amount); else if (d.debtor === meId) add(d.creditor, -d.amount) }
+  for (const r of rows) add(r.member.id, r.amount)
+  return [...net].filter(([, a]) => a !== 0)
+    .map(([o, a]): Debt => (a > 0 ? { debtor: o, creditor: meId, amount: a } : { debtor: meId, creditor: o, amount: -a }))
+    .sort((x, y) => y.amount - x.amount)
+}
 /** Ultima attività: la spesa o la modifica più recente. */
 export const lastActivity = (db: Db): string => db.transactions.reduce((m, x) => (x.updatedAt > m ? x.updatedAt : m), db.meta.createdAt)

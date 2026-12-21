@@ -4,7 +4,7 @@ import { useApp } from '../store/AppProvider'
 import { debtTone, headlineDebt, familyBalances, sortedAccounts, splitAccountOf, type Debt } from '../lib/calc'
 import { formatMoney } from '../lib/format'
 import { paypalPageUrl } from '../lib/paypal'
-import { familyGroupRows } from '../groups/model'
+import { familyGroupRows, totalsWithFamily } from '../groups/model'
 import { getGroups, subscribeGroups } from '../groups/registry'
 import { Panel } from './Panel'
 import { MascotPeek } from './Mascots'
@@ -21,7 +21,10 @@ export function MemberBalances() {
   const totalDebts = useMemo(() => familyBalances(db, db.transactions), [db])
   const groups = useSyncExternalStore(subscribeGroups, getGroups)
   const groupRows = useMemo(() => familyGroupRows(groups, db.members, me?.id), [groups, db.members, me?.id])
-  const head = headlineDebt(totalDebts, me?.id)
+  // il riepilogo in alto è il totale con la persona: saldo di famiglia + tutti i gruppi
+  const totals = useMemo(() => totalsWithFamily(totalDebts, groupRows, me?.id), [totalDebts, groupRows, me?.id])
+  const head = groupRows.length && totals.length ? { debt: totals[0], tone: debtTone(totals[0], me?.id) } : headlineDebt(totalDebts, me?.id)
+  const others = Math.max(totalDebts.length, totals.length) - 1
 
   /**
    * Il pareggio è un trasferimento dal conto che sceglie chi paga (proposto il suo primo conto personale) verso il Conto Split
@@ -71,7 +74,7 @@ export function MemberBalances() {
         quick={head && head.tone === 'debit' && payTo(head.debt.creditor)
           ? <button className="btn-soft w-full" onClick={() => payPaypal(head.debt)} aria-label={t('Paga {name} con PayPal', { name: nameOf(head.debt.creditor) })}><Wallet size={18} />{t('Paga {name} con PayPal', { name: nameOf(head.debt.creditor) })} · {formatMoney(head.debt.amount)}</button>
           : undefined}
-        sub={totalDebts.length > 1 ? <span className="text-muted">{totalDebts.length === 2 ? t('+ 1 altro saldo') : t('+ {n} altri saldi', { n: totalDebts.length - 1 })}</span> : undefined}>
+        sub={others > 0 ? <span className="text-muted">{others === 1 ? t('+ 1 altro saldo') : t('+ {n} altri saldi', { n: others })}</span> : undefined}>
         <DebtList list={totalDebts} actions />
         {groupRows.length > 0 && (
           <ul className="mt-2 space-y-2" data-testid="debts-groups">

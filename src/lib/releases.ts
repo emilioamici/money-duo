@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.30.0', date: '2026-12-21',
+    it: [
+      'Nei «Saldi tra i membri» il riepilogo in alto mostra ora il totale con la persona: saldo della famiglia più tutti i gruppi.',
+    ],
+    en: [
+      'In «Balances between members» the summary at the top now shows the total with the person: family balance plus all groups.',
+    ],
+  },
+  {
     version: '3.29.0', date: '2026-12-21',
     it: [
       'Se una persona con cui hai un saldo in un gruppo fa parte della tua famiglia, il saldo compare nei «Saldi tra i membri» della pagina Gruppi, con una riga per ogni gruppo.',

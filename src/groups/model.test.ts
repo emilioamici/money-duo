@@ -184,3 +184,13 @@ describe('saldi di gruppo con la famiglia', () => {
     expect(rows.map((r) => [r.group, r.amount])).toEqual([['A', 100], ['B', -50]])
   })
 })
+
+describe('totale con la persona', () => {
+  it('somma famiglia e gruppi', async () => {
+    const { totalsWithFamily } = await import('./model')
+    const sara = { id: 'm2', name: 'Sara' } as never
+    const rows = [{ groupId: 'A', group: 'A', member: sara, amount: 9202 }, { groupId: 'B', group: 'B', member: sara, amount: 8910 }]
+    expect(totalsWithFamily([{ debtor: 'm2', creditor: 'm1', amount: 4181 }], rows, 'm1')).toEqual([{ debtor: 'm2', creditor: 'm1', amount: 22293 }])
+    expect(totalsWithFamily([{ debtor: 'm1', creditor: 'm2', amount: 100 }], [{ ...rows[0], amount: 100 }], 'm1')).toEqual([])
+  })
+})
