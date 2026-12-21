@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.31.0', date: '2026-12-21',
+    it: [
+      'Quando apri la scheda Gruppi, tutti i gruppi si sincronizzano da soli: i saldi in cima sono aggiornati senza dover entrare in ogni gruppo.',
+    ],
+    en: [
+      'When you open the Groups tab, all groups now sync on their own: the balances at the top are up to date without opening each group.',
+    ],
+  },
+  {
     version: '3.30.0', date: '2026-12-21',
     it: [
       'Nei «Saldi tra i membri» il riepilogo in alto mostra ora il totale con la persona: saldo della famiglia più tutti i gruppi.',

@@ -3,7 +3,7 @@ import { Archive, ArchiveRestore, Keyboard, Loader2, LogOut, Pin, PinOff, Plus, 
 import { engine } from '../../sync/engine'
 import { parseFamilyCode } from '../../sync/invite'
 import { getGroups, subscribeGroups, updateGroup } from '../../groups/registry'
-import { createGroup } from '../../groups/sync'
+import { createGroup, syncAllGroups } from '../../groups/sync'
 import { joinGroup } from '../../groups/join'
 import { discoverGroups } from '../../groups/discover'
 import { GroupScreen } from './GroupScreen'
@@ -34,7 +34,7 @@ export function GroupsHome({ guest = false, embedded = false, onFamily, top, hid
   const [found, setFound] = useState<string | null>(null)
   // i gruppi condivisi con me che mancano da questo dispositivo (telefono nuovo, uscita da Google, dati del sito cancellati) ricompaiono da soli
   const token = useSyncExternalStore(engine.subscribe, () => engine.currentToken())
-  useEffect(() => { if (signedIn && token) void discoverGroups() }, [signedIn, !!token]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (signedIn && token) void discoverGroups().then(() => syncAllGroups()) }, [signedIn, !!token]) // eslint-disable-line react-hooks/exhaustive-deps
   const searchNow = async () => {
     setSearching(true); setFound(null)
     const n = await discoverGroups(true)
