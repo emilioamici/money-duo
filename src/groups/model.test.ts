@@ -194,3 +194,12 @@ describe('totale con la persona', () => {
     expect(totalsWithFamily([{ debtor: 'm1', creditor: 'm2', amount: 100 }], [{ ...rows[0], amount: 100 }], 'm1')).toEqual([])
   })
 })
+
+describe('ripartizione del pareggio', () => {
+  it('prima la famiglia, poi i gruppi', async () => {
+    const { allocateSettlement } = await import('./model')
+    expect(allocateSettlement(22293, 4181, [9202, 8910])).toEqual({ family: 4181, groups: [9202, 8910] })
+    expect(allocateSettlement(5000, 4181, [9202, 8910])).toEqual({ family: 4181, groups: [819, 0] })
+    expect(allocateSettlement(3000, 4181, [100])).toEqual({ family: 3000, groups: [0] })
+  })
+})

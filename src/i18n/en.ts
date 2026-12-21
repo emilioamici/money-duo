@@ -917,6 +917,8 @@ export const EN: Record<string, string> = {
   "Giorno per giorno": "Day by day",
   "Ti devono {amount}": "You are owed {amount}",
   "Ti devono": "They owe you",
+  "L'importo supera quello da pareggiare ({amount}).": "The amount is more than what is left to settle ({amount}).",
+  "Comprende i gruppi: {names}. Il pagamento viene segnato anche lì.": "Includes the groups: {names}. The payment is recorded there too.",
   "Devi a": "You owe",
   "Devi {amount}": "You owe {amount}",
   "Togli dai fissati": "Unpin",

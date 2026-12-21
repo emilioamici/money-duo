@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.32.0', date: '2026-12-21',
+    it: [
+      'Il «Pareggia Split» dei saldi tra i membri ora comprende anche i gruppi: l\'importo proposto è il totale con la persona e il pagamento viene segnato anche in ciascun gruppo, così i saldi dei gruppi si azzerano.',
+    ],
+    en: [
+      '«Settle Split» in the balances between members now includes the groups: the proposed amount is the total with the person and the payment is also recorded in each group, so the group balances go to zero.',
+    ],
+  },
+  {
     version: '3.31.0', date: '2026-12-21',
     it: [
       'Quando apri la scheda Gruppi, tutti i gruppi si sincronizzano da soli: i saldi in cima sono aggiornati senza dover entrare in ogni gruppo.',

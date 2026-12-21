@@ -4,7 +4,7 @@ import { useApp } from '../store/AppProvider'
 import { debtTone, headlineDebt, familyBalances, sortedAccounts, splitAccountOf, type Debt } from '../lib/calc'
 import { formatMoney } from '../lib/format'
 import { paypalPageUrl } from '../lib/paypal'
-import { familyGroupRows, totalsWithFamily } from '../groups/model'
+import { familyGroupRows, totalsWithFamily, type GroupDebtRow } from '../groups/model'
 import { getGroups, subscribeGroups } from '../groups/registry'
 import { Panel } from './Panel'
 import { MascotPeek } from './Mascots'
@@ -17,7 +17,7 @@ const TONE = { credit: 'text-inc', debit: 'text-exp', neutral: 'text-ink' } as c
 /** Saldi tra i membri della famiglia (chi deve cosa a chi), con Rimborsa, Pareggia Split e PayPal. Sta in cima alla scheda Gruppi. */
 export function MemberBalances() {
   const { db, nameOf, openTx, me } = useApp()
-  const [pareggia, setPareggia] = useState<Debt | null>(null)
+  const [pareggia, setPareggia] = useState<{ debt: Debt; groups: GroupDebtRow[] } | null>(null)
   const totalDebts = useMemo(() => familyBalances(db, db.transactions), [db])
   const groups = useSyncExternalStore(subscribeGroups, getGroups)
   const groupRows = useMemo(() => familyGroupRows(groups, db.members, me?.id), [groups, db.members, me?.id])
@@ -47,6 +47,8 @@ export function MemberBalances() {
     settle(d)
   }
 
+  /** i gruppi in cui devo soldi a questa persona (si pareggiano insieme al saldo di famiglia) */
+  const owedInGroups = (creditor: string) => groupRows.filter((r) => r.member.id === creditor && r.amount < 0)
   const DebtList = ({ list, actions }: { list: Debt[]; actions?: boolean }) =>
     list.length === 0 ? <p className="flex items-center gap-1.5 py-2 text-sm text-muted"><CircleCheck size={16} aria-hidden />{t('Siete in pari')}</p> : (
       <ul className="space-y-2">
@@ -55,7 +57,7 @@ export function MemberBalances() {
             <span>{tb('<b>{a}</b> deve a <b>{b}</b>', { a: nameOf(d.debtor), b: nameOf(d.creditor) })}</span>
             <span className="flex items-center gap-2">
               <b className={`tabular-nums ${TONE[debtTone(d, me?.id)]}`}>{formatMoney(d.amount)}</b>
-              {actions && d.debtor === me?.id && <button className="btn-soft !px-2.5 !py-1 !text-xs" data-testid="pareggia-split" onClick={() => setPareggia(d)}>{t('Pareggia Split')}</button>}
+              {actions && d.debtor === me?.id && <button className="btn-soft !px-2.5 !py-1 !text-xs" data-testid="pareggia-split" onClick={() => setPareggia({ debt: d, groups: owedInGroups(d.creditor) })}>{t('Pareggia Split')}</button>}
               {actions && <button className="btn-soft !px-2.5 !py-1 !text-xs" onClick={() => settle(d)}>{t('Rimborsa')}</button>}
               {actions && d.debtor === me?.id && payTo(d.creditor) && <button className="btn-soft !px-2.5 !py-1 !text-xs !text-trf" onClick={() => payPaypal(d)} aria-label={t('Paga {name} con PayPal', { name: nameOf(d.creditor) })}>{t('PayPal')}</button>}
             </span>
@@ -87,7 +89,10 @@ export function MemberBalances() {
                     <span className="block">{tb('<b>{a}</b> deve a <b>{b}</b>', { a: nameOf(d.debtor), b: nameOf(d.creditor) })}</span>
                     <span className="block truncate text-xs text-muted">{r.group}</span>
                   </span>
-                  <b className={`tabular-nums ${TONE[debtTone(d, me?.id)]}`}>{formatMoney(d.amount)}</b>
+                  <span className="flex items-center gap-2">
+                    <b className={`tabular-nums ${TONE[debtTone(d, me?.id)]}`}>{formatMoney(d.amount)}</b>
+                    {mine && !totalDebts.some((x) => x.debtor === me!.id && x.creditor === d.creditor) && groupRows.find((x) => x.member.id === d.creditor && x.amount < 0) === r && <button className="btn-soft !px-2.5 !py-1 !text-xs" data-testid="pareggia-split-groups" onClick={() => setPareggia({ debt: { debtor: me!.id, creditor: d.creditor, amount: 0 }, groups: owedInGroups(d.creditor) })}>{t('Pareggia Split')}</button>}
+                  </span>
                 </li>
               )
             })}
@@ -96,7 +101,7 @@ export function MemberBalances() {
         <p className="mt-3 text-xs text-muted">{t('Calcolato sulle spese pagate da un membro e divise con altri; i trasferimenti tra conti personali di membri diversi contano come rimborsi. Le spese pagate dal «conto condiviso» non generano debiti.')}</p>
       </Panel>
     </MascotPeek>
-      {pareggia && <SettleSplit debt={pareggia} onClose={() => setPareggia(null)} />}
+      {pareggia && <SettleSplit debt={pareggia.debt} groups={pareggia.groups} onClose={() => setPareggia(null)} />}
     </>
   )
 }

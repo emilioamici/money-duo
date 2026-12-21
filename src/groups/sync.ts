@@ -9,7 +9,7 @@ import { engine } from '../sync/engine'
 import { ensureRegistered } from '../sync/bridge'
 import { hasSession } from '../sync/auth'
 import { addGroup, getGroups, LOCAL, updateGroup } from './registry'
-import { createGroupDb, ensureMe, groupFileName, isGroupDb, lastActivity, memberByEmail, netOf, peopleOf } from './model'
+import { buildSettlement, createGroupDb, ensureMe, groupFileName, isGroupDb, lastActivity, memberByEmail, netOf, peopleOf } from './model'
 
 /**
  * Sincronizzazione di UN gruppo con il suo file su Drive: stesso ciclo del database di famiglia (leggi la versione →
@@ -190,6 +190,17 @@ export function groupSync(id: string): GroupSync {
   return g
 }
 export function forgetGroupSync(id: string): void { instances.delete(id) }
+
+/** Segna nel gruppo `id` che io ho pagato `cents` a chi ha l'email `otherEmail` (un pagamento tra i loro conti split). Ritorna false se non si può (gruppo non caricato, persona assente). */
+export function settleInGroup(id: string, otherEmail: string, cents: number): boolean {
+  const g = groupSync(id)
+  const db = g.getSnapshot().db
+  const meG = db ? memberByEmail(db, engine.getSnapshot().email) : null
+  const other = db ? memberByEmail(db, otherEmail) : null
+  if (!db || !meG || !other || cents <= 0) return false
+  g.commit((d) => ({ ...d, transactions: [...d.transactions, buildSettlement(meG.id, other.id, cents, meG.id)] }))
+  return true
+}
 
 let lastAll = 0
 /** Sincronizza uno dopo l'altro tutti i gruppi attivi dell'elenco (per aggiornare i saldi senza aprirli); al massimo una volta ogni 30 secondi. */
