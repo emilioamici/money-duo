@@ -361,7 +361,7 @@ function EditGroupSheet({ db, commit, onClose }: { db: Db; commit: (fn: (d: Db) 
     onClose()
   }
   return (
-    <Sheet open onClose={onClose} title={t('Modifica il gruppo')} footer={<button className="btn-primary w-full" data-testid="gx-edit-save" onClick={save}>{t('Salva')}</button>}>
+    <Sheet open onClose={onClose} title={t('Modifica il gruppo')} onSave={save}>
       <div className="mb-3 flex items-center gap-3">
         <GroupAvatar name={name} icon={icon} size={64} />
         <div className="flex flex-wrap gap-2">

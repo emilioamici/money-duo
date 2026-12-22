@@ -147,14 +147,13 @@ export function SplitForm({ state, onClose }: { state: TxFormState; onClose: () 
   const allFilled = rows.every((r) => (parseAmount(r.amount) ?? 0) > 0)
 
   return (
-    <Sheet open onClose={onClose} title={tx ? t('Modifica split') : t('Nuovo split')}
-      footer={
+    <Sheet open onClose={onClose} title={tx ? t('Modifica split') : t('Nuovo split')} onSave={save}
+      footer={tx ? (
         <div className="flex gap-2">
-          {tx && <button className="btn-danger" onClick={remove} aria-label={t('Elimina')}><Trash2 size={18} /></button>}
-          {tx && <TxFooterActions tx={tx} />}
-          <button className="btn-primary flex-1" onClick={save}>{t('Salva')}</button>
+          <button className="btn-danger" onClick={remove} aria-label={t('Elimina')}><Trash2 size={18} /></button>
+          <TxFooterActions tx={tx} />
         </div>
-      }>
+      ) : undefined}>
       <div className="relative mb-4 rounded-2xl bg-bg p-4 text-center">
         <WalletTag tx={tx} />
         <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo totale della spesa, in euro')} className="text-exp" />

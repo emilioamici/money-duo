@@ -103,11 +103,8 @@ export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDel
   const remove = async () => { if (onDelete && (await ask({ title: t('Eliminare la spesa?'), message: t('Sparisce per tutte le persone del gruppo.'), ok: t('Elimina'), danger: true }))) { onDelete(); onClose() } }
 
   return (
-    <Sheet open onClose={onClose} title={tx ? t('Modifica spesa') : t('Nuova spesa')} footer={
-      <div className="flex gap-2">
-        {tx && onDelete && <button className="btn-danger" aria-label={t('Elimina')} onClick={() => void remove()}><Trash2 size={18} /></button>}
-        <button className="btn-primary flex-1" data-testid="gx-save" onClick={save}>{t('Salva')}</button>
-      </div>}>
+    <Sheet open onClose={onClose} title={tx ? t('Modifica spesa') : t('Nuova spesa')} onSave={save} footer={
+      tx && onDelete ? <button className="btn-danger w-full" aria-label={t('Elimina')} onClick={() => void remove()}><Trash2 size={18} /></button> : undefined}>
       <div className="relative my-3 rounded-2xl bg-bg p-4 text-center">
         <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo in euro')} testId="gx-amount" className="text-exp" />
       </div>

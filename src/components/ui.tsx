@@ -11,7 +11,7 @@ import { isGroupIcon } from '../lib/groupIcon'
 /** Finestre aperte, dalla più vecchia alla più recente: Esc chiude solo l'ultima. */
 const sheetStack: symbol[] = []
 
-export function Sheet({ open, onClose, title, children, footer, full = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; /** a tutta altezza (su telefono), per esempio per mostrare un codice a barre */ full?: boolean }) {
+export function Sheet({ open, onClose, title, children, footer, onSave, full = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; /** nei moduli: mostra «Annulla» (✕) a sinistra e «Salva» (✓) a destra in alto, come nelle altre app */ onSave?: () => void; /** a tutta altezza (su telefono), per esempio per mostrare un codice a barre */ full?: boolean }) {
   const [closing, setClosing] = useState(false)
   const closingRef = useRef(false)
   // chiusura con l'uscita verso il basso; a fine animazione il genitore smonta il foglio
@@ -57,10 +57,18 @@ export function Sheet({ open, onClose, title, children, footer, full = false }: 
           <div className={`flex cursor-grab touch-none justify-center pb-1 ${full ? 'pt-safe md:pt-3' : 'pt-3'}`} data-testid="sheet-handle" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
             <div className="h-1.5 w-10 rounded-full bg-muted/50" />
           </div>
-          <div className="flex items-center justify-between px-5 pb-2">
-            <h2 className="text-lg font-bold">{title}</h2>
-            <button onClick={close} aria-label={t('Chiudi')} className="icon-btn text-muted"><X size={20} /></button>
-          </div>
+          {onSave ? (
+            <div className="flex items-center justify-between gap-2 px-4 pb-2">
+              <button onClick={close} aria-label={t('Annulla')} data-testid="sheet-cancel" className="icon-btn shrink-0 bg-line/50"><X size={20} /></button>
+              <h2 className="min-w-0 flex-1 truncate text-center text-base font-bold">{title}</h2>
+              <button onClick={onSave} aria-label={t('Salva')} data-testid="sheet-save" className="icon-btn shrink-0 bg-brand text-white"><Check size={20} /></button>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between px-5 pb-2">
+              <h2 className="text-lg font-bold">{title}</h2>
+              <button onClick={close} aria-label={t('Chiudi')} className="icon-btn text-muted"><X size={20} /></button>
+            </div>
+          )}
           <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">{children}</div>
           {footer && <div className="pb-safe border-t border-line/70 px-5 py-3">{footer}</div>}
         </m.div>
