@@ -106,14 +106,13 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
   const options = (skip?: string, list = fromAccounts) => (type === 'expense' ? payableAccounts(list, accountId) : list).filter((a) => a.id !== skip).map((a) => ({ value: a.id, label: accountLabel(a, nameOf) }))
 
   return (
-    <Sheet open onClose={onClose} title={tx ? t('Modifica transazione') : t('Nuova transazione')}
-      footer={
+    <Sheet open onClose={onClose} title={tx ? t('Modifica transazione') : t('Nuova transazione')} onSave={save}
+      footer={tx ? (
         <div className="flex gap-2">
-          {tx && <button className="btn-danger" onClick={remove} aria-label={t('Elimina')}><Trash2 size={18} /></button>}
-          {tx && <TxFooterActions tx={tx} />}
-          <button className="btn-primary flex-1" onClick={save}>{t('Salva')}</button>
+          <button className="btn-danger" onClick={remove} aria-label={t('Elimina')}><Trash2 size={18} /></button>
+          <TxFooterActions tx={tx} />
         </div>
-      }>
+      ) : undefined}>
       {tx?.pending && (
         <p className="mb-3 flex gap-2 rounded-xl bg-warn/15 p-3 text-sm text-warn" data-testid="pending-banner">
           <AlertTriangle size={18} className="mt-0.5 shrink-0" />

@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.34.0', date: '2026-12-22',
+    it: [
+      'Nei moduli (nuova transazione, split, conto, categoria, spesa di gruppo, modifica gruppo) «Annulla» (✕) e «Salva» (✓) sono ora in alto, come nelle altre app. «Elimina» resta in basso.',
+    ],
+    en: [
+      'In forms (new transaction, split, account, category, group expense, edit group) «Cancel» (✕) and «Save» (✓) are now at the top, like in other apps. «Delete» stays at the bottom.',
+    ],
+  },
+  {
     version: '3.33.0', date: '2026-12-22',
     it: [
       'L\'app si aggiorna da sola: la versione nuova si applica all\'apertura o quando l\'app va in background, senza dover toccare «Aggiorna». Se hai un foglio aperto o stai scrivendo, aspetta e non perdi nulla.',

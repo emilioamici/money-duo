@@ -63,11 +63,8 @@ export function AccountForm({ account, onClose }: { account?: Account; onClose: 
   }
 
   return (
-    <Sheet open onClose={onClose} title={account ? t('Modifica conto') : t('Nuovo conto')} footer={
-      <div className="flex gap-2">
-        {account && !used && <button className="btn-danger" onClick={remove}>{t('Elimina')}</button>}
-        <button className="btn-primary flex-1" onClick={save}>{t('Salva')}</button>
-      </div>
+    <Sheet open onClose={onClose} title={account ? t('Modifica conto') : t('Nuovo conto')} onSave={save} footer={
+      account && !used ? <button className="btn-danger w-full" onClick={remove}>{t('Elimina')}</button> : undefined
     }>
       <Field label={t('Nome')}><input className="input" autoFocus={!account} placeholder={t('Es. Conto corrente')} value={name} onChange={(e) => setName(e.target.value)} /></Field>
       <Field label={t('Gruppo / tipologia')}>
