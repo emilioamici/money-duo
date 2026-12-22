@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.33.0', date: '2026-12-22',
+    it: [
+      'L\'app si aggiorna da sola: la versione nuova si applica all\'apertura o quando l\'app va in background, senza dover toccare «Aggiorna». Se hai un foglio aperto o stai scrivendo, aspetta e non perdi nulla.',
+    ],
+    en: [
+      'The app now updates itself: the new version is applied when you open it or when it goes to the background, without tapping «Update». If a sheet is open or you are typing, it waits so you lose nothing.',
+    ],
+  },
+  {
     version: '3.32.0', date: '2026-12-21',
     it: [
       'Il «Pareggia Split» dei saldi tra i membri ora comprende anche i gruppi: l\'importo proposto è il totale con la persona e il pagamento viene segnato anche in ciascun gruppo, così i saldi dei gruppi si azzerano.',
