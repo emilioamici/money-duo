@@ -1,4 +1,4 @@
-import { HttpError, readJson, validFileId, authenticate, type Env } from './index'
+import { HttpError, readJson, readText, validFileId, authenticate, type Env } from './index'
 import { authConfigured, randomId, seal, unseal } from './auth'
 
 /**
@@ -91,8 +91,9 @@ async function issuedForApp(env: Env, token: string): Promise<boolean> {
 }
 
 /** Per `authenticate`: chi non ha accesso diretto al file può comunque passare se la famiglia è registrata e il file è condiviso con lui. */
-export async function bridgeAccess(env: Env, token: string, email: string, fileId: string): Promise<boolean> {
-  return (await roleOf(env, token, email, fileId)) !== null
+export async function bridgeAccess(env: Env, token: string, email: string, fileId: string, write = false): Promise<boolean> {
+  const role = await roleOf(env, token, email, fileId)
+  return role !== null && (!write || WRITER_ROLES.includes(role))
 }
 
 /** Ruolo dell'account sul file (da Drive, con l'accesso del capofamiglia); null = nessuna condivisione o famiglia non registrata. */
@@ -272,11 +273,11 @@ export async function dbWrite(env: Env, req: Request): Promise<unknown> {
   const url = new URL(req.url)
   const expected = url.searchParams.get('expectedVersion')
   if (!expected) throw new HttpError(400, 'Versione mancante')
-  const len = Number(req.headers.get('Content-Length') ?? '0')
-  if (len > MAX_DB_BYTES) throw new HttpError(413, 'Database troppo grande')
+  if (Number(req.headers.get('Content-Length') ?? '0') > MAX_DB_BYTES) throw new HttpError(413, 'Database troppo grande')
   const { token, id } = await asHouse(env, req, true)
-  const text = await req.text()
-  if (!text || text.length > MAX_DB_BYTES) throw new HttpError(text ? 413 : 400, text ? 'Database troppo grande' : 'Database mancante')
+  // lettura a flusso: si ferma al tetto anche se manca Content-Length o è falso
+  const text = await readText(req, MAX_DB_BYTES)
+  if (!text) throw new HttpError(400, 'Database mancante')
   if (!plausibleDb(text)) throw new HttpError(400, 'Database non valido')
   const cur = await fetch(`${google(env)}/drive/v3/files/${encodeURIComponent(id)}?fields=version&supportsAllDrives=true`, { headers: { Authorization: `Bearer ${token}` } })
   if (cur.status === 404) throw new HttpError(404, 'File non trovato')
