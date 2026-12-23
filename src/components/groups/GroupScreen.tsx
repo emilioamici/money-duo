@@ -161,7 +161,7 @@ function Balances({ db, me, owner, closed, commit }: { db: Db; me: Member | null
     <>
       <div className="card p-4" data-testid="gx-summary">
         <div className="flex items-start justify-between gap-2"><p className="text-xs font-semibold uppercase tracking-wide text-muted">{t('Totale speso dal gruppo')}</p><button className="btn-soft !px-2.5 !py-1 !text-xs" data-testid="gx-open-summary" onClick={() => setSummary(true)}><BarChart3 size={14} />{t('Riepilogo')}</button></div>
-        <p className="text-3xl font-extrabold tabular-nums" data-testid="gx-total">{formatMoney(totalSpent(db))}</p>
+        <p className="font-rounded text-3xl font-extrabold tabular-nums" data-testid="gx-total">{formatMoney(totalSpent(db))}</p>
         {mine && <p className={`mt-1 text-sm font-semibold ${mine.net > 0 ? 'text-inc' : mine.net < 0 ? 'text-exp' : 'text-muted'}`} data-testid="gx-mine">{mine.net > 0 ? t('Ti devono {amount} in totale', { amount: formatMoney(mine.net) }) : mine.net < 0 ? t('Devi {amount} in totale', { amount: formatMoney(-mine.net) }) : t('Sei in pari')}</p>}
       </div>
       <div className="card p-4">

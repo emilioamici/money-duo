@@ -49,13 +49,15 @@ export function Sheet({ open, onClose, title, children, footer, onSave, full = f
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center">
-      <m.div className="absolute inset-0 bg-ink/30 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: closing ? 0 : 1 }} transition={{ duration: 0.2 }} onClick={close} />
+      <m.div className="absolute inset-0 bg-[rgb(var(--dim))]" initial={{ opacity: 0 }} animate={{ opacity: closing ? 0 : 1 }} transition={{ duration: closing ? 0.25 : 0.35, ease: [0.22, 1, 0.36, 1] }} onClick={close} />
       <m.div style={{ y: dragY }} className={`relative flex w-full justify-center md:max-w-lg ${full ? '' : 'px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:p-0'}`}>
-        <m.div role="dialog" aria-modal="true" aria-label={title} className={`glass-strong relative flex w-full flex-col md:max-h-[92dvh] md:rounded-[32px] ${full ? 'h-[100dvh] max-h-[100dvh] rounded-none md:h-auto' : 'max-h-[calc(92dvh-0.5rem)] rounded-[32px]'}`}
-          style={{ transformOrigin: '50% 100%' }} initial={{ y: 60, scale: 0.94, opacity: 0 }} animate={closing ? { y: '100%', scale: 0.96, opacity: 0 } : { y: 0, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 340, damping: 28 }}
+        <m.div role="dialog" aria-modal="true" aria-label={title} className={`glass-strong relative flex w-full flex-col md:max-h-[92dvh] md:rounded-sheet ${full ? 'h-[100dvh] max-h-[100dvh] rounded-none md:h-auto' : 'max-h-[calc(92dvh-0.5rem)] rounded-sheet'}`}
+          style={{ transformOrigin: '50% 100%' }} initial={{ y: '40%', scale: 0.97, opacity: 0 }} animate={closing ? { y: '100%', scale: 0.98, opacity: 0 } : { y: 0, scale: 1, opacity: 1 }}
+          // curva dei fogli di iOS: parte decisa e si posa senza rimbalzo
+          transition={{ duration: closing ? 0.32 : 0.5, ease: [0.32, 0.72, 0, 1] }}
           onAnimationComplete={() => { if (closingRef.current) onClose() }}>
           <div className={`flex cursor-grab touch-none justify-center pb-1 ${full ? 'pt-safe md:pt-3' : 'pt-3'}`} data-testid="sheet-handle" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-            <div className="h-1.5 w-10 rounded-full bg-muted/50" />
+            <div className="h-[5px] w-9 rounded-full bg-ink/20" />
           </div>
           {onSave ? (
             <div className="flex items-center justify-between gap-2 px-4 pb-2">

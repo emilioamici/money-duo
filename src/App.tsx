@@ -65,19 +65,31 @@ function Shell() {
   useEffect(() => { document.title = 'Money Duo' }, [])
   // cambiando scheda si riparte dall'alto (la pagina è una sola e manterrebbe la posizione di scorrimento di quella prima)
   useEffect(() => { window.scrollTo(0, 0) }, [tab])
-  // effetto bordo di scorrimento: la sfocatura sotto la barra in alto compare solo quando la pagina è scorsa
+  // effetto bordo di scorrimento: la barra in alto diventa vetro uniforme quando la pagina è scorsa;
+  // scorrendo verso il basso la barra delle schede si restringe (iOS 26/27), risalendo torna piena
   useEffect(() => {
-    const f = () => { if (window.scrollY > 6) document.documentElement.setAttribute('data-scrolled', ''); else document.documentElement.removeAttribute('data-scrolled') }
+    const root = document.documentElement
+    let last = window.scrollY
+    const f = () => {
+      const y = window.scrollY
+      root.toggleAttribute('data-scrolled', y > 6)
+      if (y < 80 || y < last - 6) root.removeAttribute('data-minimized')
+      else if (y > last + 6) root.setAttribute('data-minimized', '')
+      if (Math.abs(y - last) > 6) last = y
+    }
     f(); window.addEventListener('scroll', f, { passive: true })
-    return () => { window.removeEventListener('scroll', f); document.documentElement.removeAttribute('data-scrolled') }
+    return () => { window.removeEventListener('scroll', f); root.removeAttribute('data-scrolled'); root.removeAttribute('data-minimized') }
   }, [])
+  useEffect(() => { document.documentElement.removeAttribute('data-minimized') }, [tab])
 
   return (
     <div className="mx-auto flex min-h-full max-w-5xl">
-      <aside className="glass sticky top-0 m-3 hidden h-[calc(100dvh-1.5rem)] w-56 shrink-0 flex-col gap-1 rounded-2xl p-4 md:flex">
+      <aside className="glass-bar sticky top-3 m-3 hidden h-[calc(100dvh-1.5rem)] w-56 shrink-0 flex-col gap-1 rounded-[28px] p-3 md:flex">
         <p className="mb-4 px-3 text-xl font-extrabold tracking-tight">Money <span className="text-brand">Duo</span></p>
         {TABS.map((tb) => (
-          <button key={tb.id} data-tour={`tab-${tb.id}`} onClick={() => setTab(tb.id)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold ${tab === tb.id ? 'bg-brand/10 text-brand' : 'text-muted hover:bg-line/50'}`}><tb.icon size={20} />{t(tb.label)}</button>
+          <button key={tb.id} data-tour={`tab-${tb.id}`} onClick={() => setTab(tb.id)} className={`relative flex items-center gap-3 rounded-full px-3 py-2.5 text-sm font-semibold transition-colors ${tab === tb.id ? 'text-brand' : 'text-muted hover:bg-ink/[.05]'}`}>
+            {tab === tb.id && <m.span layoutId="side-drop" className="glass-active absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
+            <tb.icon size={20} className="relative" /><span className="relative">{t(tb.label)}</span></button>
         ))}
         <button className="btn-primary mt-4" data-tour="add" onClick={() => openTx()}><Plus size={18} />{t('Nuova transazione')}</button>
         <button className="btn-soft" onClick={() => openSplit()}><Users size={18} />{t('Nuovo split')}</button>
@@ -97,8 +109,8 @@ function Shell() {
         </AnimatePresence>
       </main>
 
-      {fabOpen && <div className="fixed inset-0 z-20 animate-fade bg-ink/25 md:hidden" onClick={() => setFabOpen(false)} />}
-      <div className={`fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] right-5 z-30 flex-col items-end gap-3 md:hidden ${tab === 'groups' ? 'hidden' : 'flex'}`}>
+      {fabOpen && <div className="fixed inset-0 z-20 animate-fade bg-[rgb(var(--dim))] md:hidden" onClick={() => setFabOpen(false)} />}
+      <div className={`fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] fab-stack right-5 z-30 flex-col items-end gap-3 md:hidden ${tab === 'groups' ? 'hidden' : 'flex'}`}>
         <AnimatePresence>
           {fabOpen && ([
             [t('Preferiti'), <Star size={18} className="text-brand" />, () => setFavOpen(true)],
@@ -120,7 +132,7 @@ function Shell() {
       </div>
 
       {/* pillola di vetro flottante, solo icone (i nomi restano per i lettori di schermo); la voce attiva ha una «goccia» più chiara */}
-      <nav className="glass-bar fixed inset-x-4 bottom-4 z-40 grid grid-cols-5 gap-1 rounded-full p-1.5 md:hidden" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
+      <nav className="glass-bar tabbar fixed inset-x-4 bottom-4 z-40 grid grid-cols-5 gap-1 rounded-full p-1.5 md:hidden" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
         {TABS.map((tb) => (
           <button key={tb.id} data-tour={`tab-${tb.id}`} onClick={() => setTab(tb.id)} aria-current={tab === tb.id ? 'page' : undefined} aria-label={t(tb.label)} title={t(tb.label)}
             className="relative flex h-12 items-center justify-center rounded-full transition-transform duration-500 [transition-timing-function:var(--spring)] active:scale-110 active:duration-200">

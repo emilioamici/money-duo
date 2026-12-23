@@ -47,7 +47,7 @@ export function HomeSummary({ sum, searching = false }: { sum: { income: number;
       <MascotPeek kind="mochi">
         <section className="section px-5 pb-4 pt-4" data-testid="home-summary">
           <h2 className="text-[15px] font-semibold text-muted">{label}</h2>
-          <p className={`mt-0.5 text-[40px] font-bold leading-none tracking-tight tabular-nums ${sum.balance < 0 ? 'text-exp' : ''}`}>{formatMoney(sum.balance)}</p>
+          <p className={`mt-0.5 font-rounded text-[40px] font-bold leading-none tracking-tight tabular-nums ${sum.balance < 0 ? 'text-exp' : ''}`}>{formatMoney(sum.balance)}</p>
           {compare && (
             <p className="mt-2 flex items-center gap-1 text-[13px] text-muted" data-testid="home-compare">
               {compare.pct > 0 ? <TrendingUp size={15} className="text-exp" aria-hidden /> : <TrendingDown size={15} className="text-inc" aria-hidden />}
