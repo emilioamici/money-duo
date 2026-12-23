@@ -20,12 +20,16 @@
   --warn: 133 77 14;
   --chart-line: 176 82 15;
   /* Liquid Glass: velo (colore e opacità), luce sul bordo e ombra. Il vetro è solo per navigazione, comandi e fogli; il contenuto resta pieno. */
-  --glass: 255 253 249 / 0.46;
-  --glass-strong: 255 253 249 / 0.7;
-  --glass-edge: 255 255 255 / 0.9;
-  --glass-edge-soft: 255 255 255 / 0.5;
-  --glass-shade: 67 50 42 / 0.16;
-  --glass-hi: 255 255 255 / 0.7;
+  --glass: 255 255 255 / 0.26;
+  /* selezione scelta (segmenti, interruttori): rilievo chiaro sopra il binario */
+  --lens: 255 253 249;
+  --glass-strong: 255 253 249 / 0.72;
+  --glass-edge: 255 255 255 / 0.95;
+  --glass-edge-soft: 255 255 255 / 0.55;
+  --glass-shade: 67 50 42 / 0.1;
+  --glass-hi: 255 255 255 / 0.55;
+  /* pulsanti dentro un foglio (niente vetro su vetro): velo chiaro, non grigio */
+  --glass-fill: 255 255 255 / 0.6;
   /* macchie di colore dietro a tutto: il vetro le sfoca e le rifrange (stessa palette) */
   --blob-a: 255 150 70 / 0.55;
   --blob-b: 255 195 130 / 0.65;
@@ -49,13 +53,15 @@
     --trf: 124 196 234;
     --warn: 246 196 83;
     --chart-line: 230 187 120;
-    --glass: 33 36 43 / 0.42;
-    --glass-strong: 33 36 43 / 0.66;
-    --glass-edge: 255 255 255 / 0.32;
+    --glass: 255 255 255 / 0.1;
+    --lens: 78 83 95;
+    --glass-strong: 38 41 49 / 0.62;
+    --glass-edge: 255 255 255 / 0.34;
     --glass-edge-soft: 255 255 255 / 0.12;
-    --glass-shade: 0 0 0 / 0.5;
-    --glass-hi: 255 255 255 / 0.13;
-    --glass-lum: 0.92;
+    --glass-shade: 0 0 0 / 0.36;
+    --glass-hi: 255 255 255 / 0.1;
+    --glass-fill: 255 255 255 / 0.1;
+    --glass-lum: 1.1;
     --blob-a: 230 187 120 / 0.34;
     --blob-b: 124 140 190 / 0.38;
     --blob-c: 90 110 160 / 0.34;
@@ -75,18 +81,23 @@
   --trf: 124 196 234;
   --warn: 246 196 83;
   --chart-line: 230 187 120;
-  --glass: 33 36 43 / 0.42;
-  --glass-strong: 33 36 43 / 0.66;
-  --glass-edge: 255 255 255 / 0.32;
+  --glass: 255 255 255 / 0.1;
+  --lens: 78 83 95;
+  --glass-strong: 38 41 49 / 0.62;
+  --glass-edge: 255 255 255 / 0.34;
   --glass-edge-soft: 255 255 255 / 0.12;
-  --glass-shade: 0 0 0 / 0.5;
-  --glass-hi: 255 255 255 / 0.13;
-  --glass-lum: 0.92;
+  --glass-shade: 0 0 0 / 0.36;
+  --glass-hi: 255 255 255 / 0.1;
+  --glass-fill: 255 255 255 / 0.1;
+  --glass-lum: 1.1;
   --blob-a: 230 187 120 / 0.34;
   --blob-b: 124 140 190 / 0.38;
   --blob-c: 90 110 160 / 0.34;
   color-scheme: dark;
 }
+
+/* molla vera (supera il bersaglio, rimbalza e si ferma) dove il browser la supporta */
+@supports (transition-timing-function: linear(0, 1)) { :root { --spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.1, 1.08 31.1%, 1.002 40.3%, 0.981 44.2%, 0.975 47.6%, 0.983 55.3%, 1.003 67.7%, 1.001 79%, 1); } }
 
 html, body, #root { height: 100%; }
 /* comportamento da app: la pagina scorre solo in verticale, niente "elastico" laterale né trascinamento orizzontale
@@ -119,40 +130,56 @@ button { @apply select-none; }
   .card { @apply rounded-2xl; background: rgb(var(--surface)); border: 1px solid rgb(var(--line) / 0.8); box-shadow: 0 1px 3px rgb(var(--glass-shade)); }
 
   .glass, .glass-strong, .glass-bar, .btn-soft, .btn-danger, .chip, .tool-btn, .pill {
+    /* vetro chiaro e trasparente (come i pulsanti delle app iOS 26): velo leggero, sfondo sfocato e schiarito, riflesso sul bordo */
     background-color: rgb(var(--glass));
-    background-image: linear-gradient(180deg, rgb(var(--glass-hi)) 0%, transparent 62%);
-    -webkit-backdrop-filter: blur(24px) saturate(2.1) brightness(var(--glass-lum)); backdrop-filter: blur(24px) saturate(2.1) brightness(var(--glass-lum));
+    background-image: linear-gradient(180deg, rgb(var(--glass-hi)) 0%, transparent 55%);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5) brightness(var(--glass-lum)); backdrop-filter: blur(18px) saturate(1.5) brightness(var(--glass-lum));
     border: 1px solid rgb(var(--glass-edge-soft));
-    /* luce sul bordo alto (riflesso), bordo basso più scuro e ombra morbida: il vetro sembra un oggetto che galleggia */
-    box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), inset 0 -1px 0 rgb(var(--glass-edge-soft)), 0 4px 12px -6px rgb(var(--glass-shade));
+    /* luce sul bordo alto e un filo in basso, ombra appena accennata: il vetro galleggia senza sembrare pesante */
+    box-shadow: inset 0 1px 0.5px rgb(var(--glass-edge)), inset 0 -0.5px 0.5px rgb(var(--glass-edge-soft)), 0 2px 10px -4px rgb(var(--glass-shade));
   }
-  .glass-strong { background-color: rgb(var(--glass-strong)); -webkit-backdrop-filter: blur(36px) saturate(2.1) brightness(var(--glass-lum)); backdrop-filter: blur(36px) saturate(2.1) brightness(var(--glass-lum)); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), 0 18px 44px -18px rgb(var(--glass-shade)); }
-  .glass-bar { box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), inset 0 -1px 0 rgb(var(--glass-edge-soft)), 0 12px 32px -12px rgb(var(--glass-shade)); }
-  /* niente vetro su vetro: i controlli dentro un foglio, un avviso o la barra sono piatti */
+  .glass-strong { background-color: rgb(var(--glass-strong)); -webkit-backdrop-filter: blur(32px) saturate(1.5) brightness(var(--glass-lum)); backdrop-filter: blur(32px) saturate(1.5) brightness(var(--glass-lum)); box-shadow: inset 0 1px 0.5px rgb(var(--glass-edge)), 0 18px 44px -18px rgb(var(--glass-shade)); }
+  .glass-bar { box-shadow: inset 0 1px 0.5px rgb(var(--glass-edge)), inset 0 -0.5px 0.5px rgb(var(--glass-edge-soft)), 0 10px 30px -12px rgb(var(--glass-shade)); }
+  /* niente vetro su vetro: i controlli dentro un foglio, un avviso o la barra hanno solo un velo chiaro con il filo di luce */
   .glass-strong :is(.btn-soft, .btn-danger, .chip, .tool-btn, .pill), .glass-bar :is(.btn-soft, .chip, .tool-btn, .pill) {
-    -webkit-backdrop-filter: none; backdrop-filter: none; background-image: none; background-color: rgb(var(--ink) / 0.07); box-shadow: none; border-color: transparent;
+    -webkit-backdrop-filter: none; backdrop-filter: none; background-image: none; background-color: rgb(var(--glass-fill));
+    border-color: rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0.5px rgb(var(--glass-edge-soft));
   }
 
-  /* pulsanti: capsula, stato di pressione con molla (si rimpicciolisce e si illumina) */
-  .btn, .tool-btn, .pill, .chip, .icon-btn, .fab { transition: transform .42s var(--spring), filter .2s ease, background-color .2s ease; touch-action: manipulation; }
-  .btn:active, .tool-btn:active, .pill:active, .chip:active, .icon-btn:active, .fab:active { transform: scale(.94); filter: brightness(1.07); transition-duration: .1s; }
-  .btn { @apply relative inline-flex select-none items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold disabled:opacity-50 disabled:pointer-events-none; }
+  /* pressione «Liquid Glass»: il vetro si gonfia (i controlli piccoli) o si schiaccia appena (i pulsanti larghi), si accende di luce
+     dal punto in cui lo tocchi (--px/--py, impostati da lib/glassTouch) e al rilascio torna a posto con un rimbalzo elastico */
+  .btn, .tool-btn, .pill, .chip, .icon-btn, .fab {
+    position: relative; touch-action: manipulation;
+    transition: transform .55s var(--spring), filter .35s ease, background-color .25s ease, box-shadow .35s ease;
+  }
+  .btn::after, .tool-btn::after, .pill::after, .chip::after, .icon-btn::after, .fab::after {
+    content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .6s ease;
+    background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12) 45%, transparent 75%);
+    mix-blend-mode: soft-light;
+  }
+  .btn:active::after, .tool-btn:active::after, .pill:active::after, .chip:active::after, .icon-btn:active::after, .fab:active::after { opacity: 1; transition-duration: .12s; }
+  .btn:active { transform: scale(.97); filter: brightness(1.08) saturate(1.1); transition-duration: .18s, .12s, .12s, .12s; }
+  .tool-btn:active, .pill:active, .chip:active, .icon-btn:active, .fab:active { transform: scale(1.1); filter: brightness(1.1) saturate(1.1); transition-duration: .22s, .12s, .12s, .12s; }
+  .fab:active { box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.6), 0 14px 30px -10px rgb(var(--brand) / 0.55); }
+  @media (hover: hover) { .btn-soft:hover, .tool-btn:hover, .pill:hover, .chip:hover { filter: brightness(1.05); } }
+  .btn { @apply inline-flex select-none items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold disabled:opacity-50 disabled:pointer-events-none; }
   .btn-soft { @apply btn text-ink; }
   .btn-danger { @apply btn text-exp; }
   .btn-ghost { @apply btn bg-transparent text-ink hover:bg-line/50; }
-  /* azione principale: vetro con la tinta del tema (una o due per schermata) */
+  /* azione principale: vetro con la tinta del tema (una o due per schermata); colore pieno quanto basta per leggere il testo, ombra leggera */
   .btn-primary, .chip-on, .pill-on, .fab {
-    background-color: rgb(var(--brand) / 0.94); background-image: linear-gradient(180deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0) 58%);
-    border: 1px solid rgb(255 255 255 / 0.35); color: rgb(var(--onbrand));
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -1px 0 rgb(0 0 0 / 0.12), 0 8px 20px -8px rgb(var(--brand) / 0.7);
+    background-color: rgb(var(--brand) / 0.92); background-image: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 50%);
+    -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8);
+    border: 1px solid rgb(255 255 255 / 0.3); color: rgb(var(--onbrand));
+    box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.55), 0 6px 18px -8px rgb(var(--brand) / 0.45);
   }
   .btn-primary { @apply btn; }
   /* tasti della calcolatrice del campo importo: piatti dentro il foglio, operazioni nel colore del tema, «OK» come azione principale */
-  .calc-key { @apply btn h-12 rounded-xl px-0 py-0 text-xl tabular-nums text-ink; background-color: rgb(var(--ink) / 0.07); }
+  .calc-key { @apply btn h-12 rounded-xl px-0 py-0 text-xl tabular-nums text-ink; background-color: rgb(var(--glass-fill)); box-shadow: inset 0 1px 0.5px rgb(var(--glass-edge-soft)); }
   .calc-op { color: rgb(var(--brand)); background-color: rgb(var(--brand) / 0.12); }
   .calc-ok { @apply text-base; background-color: rgb(var(--brand) / 0.94); color: rgb(var(--onbrand)); }
   .chip-on, .pill-on { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .glass-strong .chip-on, .glass-strong .pill-on { background-color: rgb(var(--brand) / 0.94); background-image: linear-gradient(180deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0) 58%); border-color: rgb(255 255 255 / 0.35); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5); }
+  .glass-strong .chip-on, .glass-strong .pill-on { background-color: rgb(var(--brand) / 0.92); background-image: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 50%); border-color: rgb(255 255 255 / 0.3); box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.55); }
   .fab { @apply inline-flex h-14 w-14 items-center justify-center rounded-full; }
   .pill { @apply inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-bold text-ink; }
   .chip { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium text-ink; }
@@ -166,7 +193,7 @@ button { @apply select-none; }
   /* controllo segmentato (contenuto): binario pieno e leggero, segmento scelto come superficie in rilievo */
   .seg { @apply flex rounded-full p-1; background-color: rgb(var(--ink) / 0.07); }
   .seg > button { @apply min-w-0 flex-1 truncate rounded-full px-2 py-1.5 text-[13px] font-semibold text-muted transition; }
-  .seg > button[aria-selected='true'] { @apply text-ink; background: rgb(var(--surface)); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 3px 10px -4px rgb(var(--glass-shade)); }
+  .seg > button[aria-selected='true'] { @apply text-ink; background: rgb(var(--lens)); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 3px 10px -4px rgb(var(--glass-shade)); }
   /* sezione raggruppata (stile elenchi iOS): angoli più ampi, nessun bordo, righe alte con separatore rientrato */
   .section { @apply overflow-hidden rounded-[26px]; background: rgb(var(--surface)); box-shadow: 0 1px 2px rgb(var(--glass-shade)); }
   .section-row { @apply relative flex w-full items-center gap-3 px-4 py-3 text-left; }
@@ -180,10 +207,10 @@ button { @apply select-none; }
   .label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted; }
 
   /* voce attiva della barra delle schede e del selettore: una «lente» di vetro che si sposta da una voce all'altra */
-  .glass-active { background-color: rgb(var(--brand) / 0.14); background-image: linear-gradient(180deg, rgb(var(--glass-hi)), transparent 70%);
-    border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), 0 4px 14px -6px rgb(var(--brand) / 0.5); }
-  .lens { background-color: rgb(var(--surface)); border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0 rgb(var(--glass-edge)), 0 2px 8px -2px rgb(var(--glass-shade)); }
-  .trough { background-color: rgb(var(--ink) / 0.07); box-shadow: inset 0 1px 2px rgb(var(--glass-shade)); }
+  .glass-active { background-color: rgb(var(--glass-fill)); background-image: linear-gradient(180deg, rgb(var(--glass-hi)), transparent 70%);
+    border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0.5px rgb(var(--glass-edge)), 0 3px 10px -5px rgb(var(--glass-shade)); }
+  .lens { background-color: rgb(var(--lens)); border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0.5px rgb(var(--glass-edge)), 0 2px 8px -2px rgb(var(--glass-shade)); }
+  .trough { background-color: rgb(var(--ink) / 0.06); box-shadow: inset 0 0.5px 1.5px rgb(var(--glass-shade)); }
 
   /* effetto bordo di scorrimento: il contenuto si sfoca e sfuma sotto la barra in alto (quando la pagina è scorsa) e sotto la barra delle schede */
   .edge-top, .edge-bottom { position: fixed; left: 0; right: 0; z-index: 15; pointer-events: none; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
@@ -210,4 +237,5 @@ button { @apply select-none; }
 @media (prefers-reduced-motion: reduce) {
   .btn, .tool-btn, .pill, .chip, .icon-btn, .fab { transition: filter .15s ease, background-color .15s ease; }
   .btn:active, .tool-btn:active, .pill:active, .chip:active, .icon-btn:active, .fab:active { transform: none; }
+  .btn::after, .tool-btn::after, .pill::after, .chip::after, .icon-btn::after, .fab::after { display: none; }
 }

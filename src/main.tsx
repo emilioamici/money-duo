@@ -6,9 +6,11 @@ import { Background } from './components/Background'
 import './index.css'
 import { initCache } from './store/cache'
 import { startUpdateWatch } from './lib/appUpdate'
+import { startGlassTouch } from './lib/glassTouch'
 import { consumeSessionFromUrl } from './sync/auth'
 import { consumeInviteFromUrl } from './sync/invite'
 
+startGlassTouch() // riflesso di luce dal punto toccato sui pulsanti di vetro
 consumeInviteFromUrl() // link d'invito (#join=…): ricordato anche dopo il giro su Google
 consumeSessionFromUrl() // ritorno dal login con il server: salva la sessione e ripulisce l'indirizzo
 

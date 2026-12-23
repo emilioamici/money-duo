@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.35.0', date: '2026-12-23',
+    it: [
+      'Pulsanti in stile Liquid Glass più fedele: vetro chiaro e trasparente, con un filo di luce sul bordo, anche in modalità scura.',
+      'Animazioni più «liquide»: quando tocchi un pulsante il vetro si gonfia e si accende di luce dal punto toccato, poi torna a posto con un rimbalzo; fogli, selettori e menu del «+» si muovono con una molla elastica.',
+    ],
+    en: [
+      'Buttons with a more faithful Liquid Glass look: light, see-through glass with a thin rim of light, in dark mode too.',
+      'More "liquid" animations: tapping a button makes the glass swell and light up from where you touched, then spring back; sheets, selectors and the "+" menu move with an elastic spring.',
+    ],
+  },
+  {
     version: '3.34.0', date: '2026-12-22',
     it: [
       'Nei moduli (nuova transazione, split, conto, categoria, spesa di gruppo, modifica gruppo) «Annulla» (✕) e «Salva» (✓) sono ora in alto, come nelle altre app. «Elimina» resta in basso.',

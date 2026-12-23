@@ -107,13 +107,13 @@ function Shell() {
           ] as const).map(([label, icon, run], i) => (
             // le voci escono dal tasto «+» con una molla (si «staccano» dal vetro) e vi rientrano chiudendo
             <m.button key={label} onClick={() => { setFabOpen(false); run() }} className="glass flex items-center gap-2 rounded-full py-3 pl-4 pr-5 text-sm font-semibold text-ink"
-              style={{ transformOrigin: 'bottom right' }} initial={{ opacity: 0, scale: 0.5, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.6, y: 16 }}
-              transition={{ type: 'spring', stiffness: 460, damping: 30, delay: (2 - i) * 0.035 }}>
+              style={{ transformOrigin: 'bottom right' }} initial={{ opacity: 0, scale: 0.4, y: 28, filter: 'blur(6px)' }} animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.5, y: 18, filter: 'blur(6px)' }}
+              transition={{ type: 'spring', stiffness: 420, damping: 22, delay: (2 - i) * 0.04 }}>
               {icon}{label}
             </m.button>
           ))}
         </AnimatePresence>
-        <m.button whileTap={{ scale: 0.9 }} transition={{ type: 'spring', stiffness: 500, damping: 28 }} data-tour="add" onClick={() => setFabOpen((o) => !o)} aria-label={fabOpen ? t('Chiudi') : t('Aggiungi')} aria-expanded={fabOpen}
+        <m.button whileTap={{ scale: 1.12 }} transition={{ type: 'spring', stiffness: 420, damping: 16 }} data-tour="add" onClick={() => setFabOpen((o) => !o)} aria-label={fabOpen ? t('Chiudi') : t('Aggiungi')} aria-expanded={fabOpen}
           className="fab">
           <m.span animate={{ rotate: fabOpen ? 135 : 0 }} transition={{ type: 'spring', stiffness: 420, damping: 24 }} className="flex"><Plus size={28} /></m.span>
         </m.button>
@@ -123,9 +123,9 @@ function Shell() {
       <nav className="glass-bar fixed inset-x-4 bottom-4 z-40 grid grid-cols-5 gap-1 rounded-full p-1.5 md:hidden" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
         {TABS.map((tb) => (
           <button key={tb.id} data-tour={`tab-${tb.id}`} onClick={() => setTab(tb.id)} aria-current={tab === tb.id ? 'page' : undefined} aria-label={t(tb.label)} title={t(tb.label)}
-            className="relative flex h-12 items-center justify-center rounded-full transition active:scale-90">
+            className="relative flex h-12 items-center justify-center rounded-full transition-transform duration-500 [transition-timing-function:var(--spring)] active:scale-110 active:duration-200">
             {/* la «goccia» è un solo elemento che passa da una scheda all'altra: Framer Motion la anima con una molla */}
-            {tab === tb.id && <m.span layoutId="nav-drop" className="glass-active absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 420, damping: 30, mass: 0.9 }} />}
+            {tab === tb.id && <m.span layoutId="nav-drop" className="glass-active absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 360, damping: 22, mass: 0.9 }} />}
             <span className={`relative transition ${tab === tb.id ? 'text-brand' : 'text-muted'}`}><tb.icon size={24} strokeWidth={tab === tb.id ? 2.6 : 2} /></span>
             <span className="sr-only">{t(tb.label)}</span>
           </button>
