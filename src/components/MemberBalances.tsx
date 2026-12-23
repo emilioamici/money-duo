@@ -7,8 +7,8 @@ import { paypalPageUrl } from '../lib/paypal'
 import { familyGroupRows, totalsWithFamily, type GroupDebtRow } from '../groups/model'
 import { getGroups, subscribeGroups } from '../groups/registry'
 import { Panel } from './Panel'
-import { MascotPeek } from './Mascots'
 import { SettleSplit } from './SettleSplit'
+import { MascotImg } from './Mascots'
 import { t } from '../i18n'
 import { tb } from '../i18n/rich'
 
@@ -68,14 +68,14 @@ export function MemberBalances() {
 
   return (
     <>
-    <MascotPeek kind="zenitsu" side="left">
       <Panel id="debts" label={t('Saldi tra i membri')} icon={<Handshake size={22} />}
         headline={head
           ? <>{tb('<b>{a}</b> deve a <b>{b}</b>', { a: nameOf(head.debt.debtor), b: nameOf(head.debt.creditor) })} · <span className={TONE[head.tone]} data-tone={head.tone}>{formatMoney(head.debt.amount)}</span></>
           : <span className="inline-flex items-center gap-1.5 text-ink" data-tone="ok"><CircleCheck size={20} aria-hidden />{t('Tutti i saldi tra i membri sono in ordine')}</span>}
         quick={head && head.tone === 'debit' && payTo(head.debt.creditor)
           ? <button className="btn-soft w-full" onClick={() => payPaypal(head.debt)} aria-label={t('Paga {name} con PayPal', { name: nameOf(head.debt.creditor) })}><Wallet size={18} />{t('Paga {name} con PayPal', { name: nameOf(head.debt.creditor) })} · {formatMoney(head.debt.amount)}</button>
-          : undefined}
+          // conti saldati: è il momento in cui festeggiano i due gattini (HIG Branding: il marchio solo dove aggiunge qualcosa)
+          : !head ? <div className="flex justify-center" data-testid="debts-settled-mascot"><MascotImg kind="pair" className="h-16 w-auto" /></div> : undefined}
         sub={others > 0 ? <span className="text-muted">{others === 1 ? t('+ 1 altro saldo') : t('+ {n} altri saldi', { n: others })}</span> : undefined}>
         <DebtList list={totalDebts} actions />
         {groupRows.length > 0 && (
@@ -100,7 +100,6 @@ export function MemberBalances() {
         )}
         <p className="mt-3 text-xs text-muted">{t('Calcolato sulle spese pagate da un membro e divise con altri; i trasferimenti tra conti personali di membri diversi contano come rimborsi. Le spese pagate dal «conto condiviso» non generano debiti.')}</p>
       </Panel>
-    </MascotPeek>
       {pareggia && <SettleSplit debt={pareggia.debt} groups={pareggia.groups} onClose={() => setPareggia(null)} />}
     </>
   )

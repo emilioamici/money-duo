@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { ChevronRight, Compass, Download, EllipsisVertical, Share, SquarePlus, Check } from 'lucide-react'
 import { t, useLang } from '../i18n'
 import { Segmented, Sheet } from './ui'
+import { MascotImg } from './Mascots'
 import { NotifyPanel, markNotifAsked } from './notifySetup'
 import { TOUR_STEPS, detectPlatform, isInstalled, markTourSeen, type Platform, type StepId } from '../lib/tour'
 
@@ -133,6 +134,8 @@ export function Tour({ start, onClose, setTab }: { /** scheda da cui parte la gu
         : <div className="fixed inset-0 bg-black/55" />}
       <div className={`fixed inset-x-0 flex justify-center px-4 ${atTop ? 'top-[calc(1rem+env(safe-area-inset-top))]' : 'bottom-[calc(1rem+env(safe-area-inset-bottom))]'}`}>
         <div className="glass-strong max-h-[80dvh] w-full max-w-md overflow-y-auto rounded-3xl p-5 shadow-xl">
+          {/* benvenuto e fine della guida: i due gattini accolgono e salutano */}
+          {(i === 0 || last) && <MascotImg kind="pair" className="mx-auto mb-2 h-20 w-auto" />}
           <p className="mb-1 text-xs font-semibold text-muted" data-testid="tour-count">{i + 1} / {TOUR_STEPS.length}</p>
           <h2 className="text-lg font-extrabold tracking-tight">{copy.title()}</h2>
           {step.id === 'install' ? <div className="mt-3"><InstallGuide /></div> : step.id === 'notifications' ? <div className="mt-2"><NotifyPanel /></div> : <p className="mt-1.5 text-sm text-muted">{copy.body()}</p>}

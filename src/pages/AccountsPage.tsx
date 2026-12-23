@@ -11,7 +11,6 @@ import { AccountForm, GROUP_LABEL } from '../components/AccountForm'
 import { EmptyState, MembersBadge, Toggle } from '../components/ui'
 import { SwipeRow } from '../components/SwipeRow'
 import { AccountDetail } from '../components/AccountDetail'
-import { MascotPeek } from '../components/Mascots'
 import { Panel } from '../components/Panel'
 import type { Account, AccountGroup } from '../types'
 import { t } from '../i18n'
@@ -48,7 +47,6 @@ export function AccountsPage() {
     <div>
       <div className="px-4 pb-3 pt-safe"><div className="flex items-center justify-between pt-3"><h1 className="text-3xl font-extrabold tracking-tight">{t('Conti')}</h1><NotificationBell /></div></div>
       <div className="space-y-3 px-4">
-        <MascotPeek kind="mochi">
           <Panel id="accounts-liquidity" label={t('Liquidità')} icon={<Wallet size={22} />}
             headline={<span className={total < 0 ? 'text-exp' : ''}>{formatMoney(total)}</span>}
             sub={delta === null ? undefined : <><span className={`font-semibold ${delta < 0 ? 'text-exp' : 'text-inc'}`}>{formatSigned(delta)}</span> <span className="text-muted">{t('da inizio anno')}</span></>}>
@@ -67,7 +65,6 @@ export function AccountsPage() {
             <p className="mt-2 text-xs text-muted">{t('Conti personali per membro; esclusi dal totale: conti nascosti e conti marcati come investimenti/fondi vincolati. Vedi solo i conti tuoi o condivisi con te.')}</p>
             <div className="mt-4 border-t border-line/60 pt-4"><LiquidityChart embedded /></div>
           </Panel>
-        </MascotPeek>
 
         {list.length === 0 && <div className="card"><EmptyState icon={<Wallet size={28} />} title={t('Nessun conto')} text={t('Aggiungi il tuo primo conto.')} /></div>}
 

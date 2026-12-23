@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.0', date: '2026-12-23',
+    it: [
+      'Mochi e Zenitsu non stanno più sopra le schede di Home, Conti, dettaglio del conto, saldi e Impostazioni: più spazio ai tuoi numeri, come chiedono le linee guida Apple.',
+      'I gattini restano nel benvenuto, negli stati vuoti e nella scelta del tema, e festeggiano quando i saldi tra voi sono in ordine e all\'inizio e alla fine della guida.',
+    ],
+    en: [
+      'Mochi and Zenitsu no longer sit on top of the Home, Accounts, account detail, balances and Settings cards: more room for your numbers, as Apple\'s guidelines suggest.',
+      'The kittens stay in the welcome screen, empty states and theme picker, and celebrate when your balances are settled and at the start and end of the guide.',
+    ],
+  },
+  {
     version: '4.0.0', date: '2026-12-23',
     it: [
       'Nuovo design Liquid Glass di iOS 27: il vetro resta solo su barre, pulsanti, fogli e menu, più leggibile e con un filo di luce e un bordo che lo staccano da qualsiasi sfondo; il contenuto sta su superfici pulite.',
