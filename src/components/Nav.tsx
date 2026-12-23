@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { m } from 'framer-motion'
-import { ChevronDown, ChevronLeft, ChevronRight, Cloud, CloudAlert, CloudOff, Loader2, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Cloud, RefreshCw, X } from 'lucide-react'
 import { useApp, type View } from '../store/AppProvider'
 import { engine } from '../sync/engine'
 import { monthShort, periodLabel } from '../lib/format'
@@ -81,21 +81,34 @@ export function ScopeChips() {
   )
 }
 
-export function SyncChip({ onClick }: { onClick: () => void }) {
+/** Come in FM Coach: bottone tondo con la sola icona. Sincronizzato = nuvola con spunta verde; in corso = frecce che girano, gialle;
+    offline, errore o accesso scaduto = cerchio con punto esclamativo rosso; modifiche non ancora inviate = puntino giallo nell'angolo.
+    Al tocco: se l'accesso è scaduto si riconnette, altrimenti sincronizza subito (le frecce girano almeno 600 ms). Offline o in errore apre i dettagli in Impostazioni. */
+export function SyncChip({ onDetails }: { onDetails: () => void }) {
   const { sync } = useApp()
+  const [busy, setBusy] = useState(false)
   if (sync.status === 'off') return null
-  const cfg = {
-    synced: { icon: <Cloud size={16} />, cls: 'text-inc', label: t('Sincronizzato') },
-    syncing: { icon: <Loader2 size={16} className="animate-spin" />, cls: 'text-brand', label: t('Sync…') },
-    pending: { icon: <Cloud size={16} />, cls: 'text-brand', label: t('Da inviare') },
-    offline: { icon: <CloudOff size={16} />, cls: sync.dirty ? 'text-brand' : 'text-muted', label: sync.dirty ? t('Offline · da inviare') : t('Offline') },
-    auth: { icon: <CloudAlert size={16} />, cls: 'text-exp', label: t('Riconnetti') },
-    error: { icon: <CloudAlert size={16} />, cls: 'text-exp', label: t('Errore') },
-    off: { icon: null, cls: '', label: '' },
+  const spinning = busy || sync.status === 'syncing'
+  const label = {
+    synced: t('Sincronizzato'), syncing: t('Sync…'), pending: t('Da inviare'),
+    offline: sync.dirty ? t('Offline · da inviare') : t('Offline'), auth: t('Riconnetti'), error: t('Errore'), off: '',
   }[sync.status]
+  const alert = !spinning && (sync.status === 'offline' || sync.status === 'auth' || sync.status === 'error')
+  const dirty = sync.dirty || sync.status === 'pending'
+  const tap = async () => {
+    if (sync.status === 'auth') { await engine.signIn().catch(() => undefined); return }
+    if (sync.status === 'offline' || sync.status === 'error') { onDetails(); return }
+    if (busy) return
+    setBusy(true)
+    await Promise.all([engine.syncNow().catch(() => undefined), new Promise((r) => setTimeout(r, 600))])
+    setBusy(false)
+  }
   return (
-    <button onClick={sync.status === 'auth' ? () => void engine.signIn().catch(() => undefined) : onClick} className={`flex items-center gap-1.5 glass rounded-full px-3 py-1.5 text-xs font-semibold ${cfg.cls}`} aria-label={t('Stato sincronizzazione')}>
-      {cfg.icon}{cfg.label}
+    <button onClick={() => void tap()} className="tool-btn" aria-label={`${t('Stato sincronizzazione')}: ${label}`} title={label} data-testid="sync-btn" data-status={sync.status}>
+      {spinning ? <RefreshCw size={20} className="animate-spin text-warn" />
+        : alert ? <CircleAlert size={20} className="text-exp" />
+        : <span className="relative inline-flex"><Cloud size={20} /><Check size={11} strokeWidth={3.5} className="absolute -bottom-0.5 -right-1 text-inc" /></span>}
+      {dirty && !spinning && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-warn ring-2 ring-[rgb(var(--glass))]" aria-hidden="true" />}
     </button>
   )
 }

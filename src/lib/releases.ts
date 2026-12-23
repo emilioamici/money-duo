@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.0.3', date: '2026-12-23',
+    it: [
+      'In alto a sinistra nella Home ora ci sono Mochi e Zenitsu insieme.',
+      'Lo stato della sincronizzazione è diventato un bottone tondo accanto agli altri in alto a destra: nuvola con spunta verde se è tutto a posto, frecce gialle mentre sincronizza, avviso rosso se sei offline o c\'è un problema, puntino giallo se hai modifiche da inviare. Toccalo per sincronizzare subito.',
+    ],
+    en: [
+      'Mochi and Zenitsu now sit together in the top left of Home.',
+      'The sync status is now a round button next to the others at the top right: a cloud with a green tick when all is well, yellow arrows while syncing, a red alert when you are offline or something is wrong, a yellow dot when you have changes to send. Tap it to sync right away.',
+    ],
+  },
+  {
     version: '4.0.2', date: '2026-12-23',
     it: [
       'Più sicurezza sulle notifiche: solo chi può modificare la famiglia o il gruppo può mandare notifiche agli altri membri.',
