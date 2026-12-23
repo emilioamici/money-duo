@@ -47,7 +47,7 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
         <div className="flex items-center justify-between gap-2 pt-3">
           <MascotImg kind="pair" className="h-11 w-auto" />
           <div className="ml-auto flex items-center gap-2">
-            <SyncChip onClick={onOpenSync} />
+            <SyncChip onDetails={onOpenSync} />
             <div className="glass-group">
               <button className="tool-btn" aria-label={t('Cerca')} aria-expanded={search} onClick={() => setSearch(true)}><Search size={20} /></button>
               <button className="tool-btn" aria-label={t('Filtri')} onClick={() => setFiltering(true)}>
