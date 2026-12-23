@@ -35,6 +35,8 @@ const TABS: Array<{ id: Tab; label: string; icon: typeof Plus }> = [
   { id: 'groups', label: 'Gruppi', icon: Users },
   { id: 'settings', label: 'Impostazioni', icon: Settings },
 ]
+// sul telefono Impostazioni non è una scheda in basso: si apre dal pulsante con l'ingranaggio in alto a destra nelle Transazioni
+const BOTTOM_TABS = TABS.filter((x) => x.id !== 'settings')
 
 function Shell() {
   const { txForm, openTx, openSplit, closeTx, db, me } = useApp()
@@ -100,11 +102,11 @@ function Shell() {
       <main className="min-w-0 flex-1 pb-40 md:pb-10">
         <AnimatePresence mode="wait" initial={false}>
           <m.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
-            {tab === 'home' && <HomePage onOpenSync={goSync} />}
+            {tab === 'home' && <HomePage onOpenSync={goSync} onOpenSettings={() => setTab('settings')} />}
             {tab === 'stats' && <StatsPage />}
             {tab === 'accounts' && <AccountsPage />}
             {tab === 'groups' && <GroupsHome embedded top={<MemberBalances />} hideKeys={db.members.filter((x) => x.id !== me?.id && x.email).map((x) => x.email!.trim().toLowerCase())} />}
-            {tab === 'settings' && <SettingsPage syncRef={syncRef} openSync={syncReq} />}
+            {tab === 'settings' && <SettingsPage syncRef={syncRef} openSync={syncReq} onBack={() => setTab('home')} />}
           </m.div>
         </AnimatePresence>
       </main>
@@ -132,11 +134,11 @@ function Shell() {
       </div>
 
       {/* pillola di vetro flottante, solo icone (i nomi restano per i lettori di schermo); la voce attiva ha una «goccia» più chiara */}
-      <nav className="glass-bar tabbar fixed inset-x-4 bottom-4 z-40 grid grid-cols-5 gap-1 rounded-full p-1.5 md:hidden" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
+      <nav className="glass-bar tabbar fixed inset-x-4 bottom-4 z-40 grid grid-cols-4 gap-1 rounded-full p-1.5 md:hidden" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
         {/* la «goccia» è un solo elemento che scivola sotto la scheda scelta. È animata in CSS dentro la barra (non con le misure di Framer Motion):
             così resta fluida anche mentre la barra si restringe o si riallarga allo scorrimento */}
-        <span aria-hidden className="tab-drop glass-active pointer-events-none absolute bottom-1.5 left-1.5 top-1.5 rounded-full" style={{ ['--i' as string]: TABS.findIndex((x) => x.id === tab) }} />
-        {TABS.map((tb) => (
+        <span aria-hidden className={`tab-drop glass-active pointer-events-none absolute bottom-1.5 left-1.5 top-1.5 rounded-full ${tab === 'settings' ? 'opacity-0' : ''}`} style={{ ['--i' as string]: Math.max(0, BOTTOM_TABS.findIndex((x) => x.id === tab)) }} />
+        {BOTTOM_TABS.map((tb) => (
           <button key={tb.id} data-tour={`tab-${tb.id}`} onClick={() => setTab(tb.id)} aria-current={tab === tb.id ? 'page' : undefined} aria-label={t(tb.label)} title={t(tb.label)}
             className="relative flex h-12 items-center justify-center rounded-full transition-transform duration-500 [transition-timing-function:var(--spring)] active:scale-110 active:duration-200">
             <span className={`relative transition-colors duration-300 ${tab === tb.id ? 'text-brand' : 'text-muted'}`}><tb.icon size={24} strokeWidth={tab === tb.id ? 2.6 : 2} /></span>

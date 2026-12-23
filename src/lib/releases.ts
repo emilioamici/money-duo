@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.1', date: '2026-12-23',
+    it: [
+      'Impostazioni non è più una scheda nella barra in basso: la apri con il pulsante a ingranaggio in alto a destra nelle Transazioni, e torni indietro con la freccia in alto a sinistra.',
+    ],
+    en: [
+      'Settings is no longer a tab in the bottom bar: open it with the gear button at the top right of Transactions, and go back with the arrow at the top left.',
+    ],
+  },
+  {
     version: '4.1.0', date: '2026-12-23',
     it: [
       'Gruppi: un gruppo a cui ti invitano non entra più da solo nel tuo elenco. Compare in «Inviti da accettare» nella scheda Gruppi e lo accetti (o rifiuti) con un tocco; finché non accetti, non conta nei saldi e non viene toccato.',
