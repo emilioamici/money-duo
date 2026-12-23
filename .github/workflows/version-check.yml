@@ -32,7 +32,7 @@ jobs:
             const num = (v) => v.split(".").map(Number)
             const gt = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false }
             const errs = []
-            if (!/^\d+\.\d+\.0$/.test(pkg)) errs.push(`La versione ${pkg} deve essere MAGGIORE.MINORE.0`)
+            if (!/^\d+\.\d+\.\d+$/.test(pkg)) errs.push(`La versione ${pkg} deve essere nel formato 4.0.N (MAGGIORE.MINORE.PATCH)`)
             if (!gt(pkg, base)) errs.push(`package.json (${pkg}) deve essere maggiore della versione su main (${base})`)
             if (lock.version !== pkg || lock.packages[""].version !== pkg) errs.push(`package-lock.json (${lock.version} / ${lock.packages[""].version}) non coincide con package.json (${pkg})`)
             if (top !== pkg) errs.push(`La prima voce di RELEASES in src/lib/releases.ts (${top}) non coincide con package.json (${pkg})`)
