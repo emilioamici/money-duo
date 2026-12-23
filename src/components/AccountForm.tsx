@@ -91,12 +91,14 @@ export function AccountForm({ account, onClose }: { account?: Account; onClose: 
           <input className="input" inputMode="decimal" data-testid="account-balance" placeholder={t('0,00')} value={balance} onChange={(e) => setBalance(e.target.value)} />
         </Field>
       )}
+      <div className="form-list mb-4">
       {!everyone && ids.length === 1 && (
         <Toggle checked={split} onChange={setSplit} label={t('Conto Split')} hint={t('Il conto che si usa per dividere le spese: uno solo per persona, preselezionato quando paghi uno split. Il suo saldo è sempre zero, qualunque spesa ci finisca.')} />
       )}
       <Toggle checked={payments} onChange={setPayments} label={t('Disponibile per i pagamenti')} hint={t('Nelle nuove uscite compaiono solo i conti segnati così. Se non ne segni nessuno, compaiono tutti.')} />
       <Toggle checked={exclude} onChange={setExclude} label={t('Escludi dal totale liquidità')} hint={t('Per investimenti o fondi vincolati')} />
       <Toggle checked={hidden} onChange={setHidden} label={t('Nascondi conto')} hint={t('Lo storico resta salvato; riattivabile da Conti → Mostra nascosti')} />
+      </div>
       {used && account && <p className="text-xs text-muted">{t('Il conto ha transazioni collegate: non può essere eliminato, ma solo nascosto.')}</p>}
       {error && <p className="mt-2 text-sm font-medium text-exp">{error}</p>}
     </Sheet>

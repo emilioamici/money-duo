@@ -123,13 +123,13 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
         { value: 'expense', label: t('Uscita'), color: 'text-exp' }, { value: 'income', label: t('Entrata'), color: 'text-inc' }, { value: 'transfer', label: t('Trasferimento'), color: 'text-trf' },
       ]} />
 
-      <div className="relative my-4 rounded-2xl bg-bg p-4 text-center">
+      <div className="relative my-4 form-group p-4 text-center">
         <WalletTag tx={tx} />
         <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo in euro')}
           className={type === 'expense' ? 'text-exp' : type === 'income' ? 'text-inc' : 'text-trf'} />
       </div>
 
-      <div className="-mx-1">
+      <div className="form-list">
         <Row label={t('Data')}><input type="datetime-local" className={plain} value={date} onChange={(e) => setDate(e.target.value)} /></Row>
         {type !== 'transfer' && <CategoryRow type={type} value={categoryId} onChange={setCategoryId} />}
         {accounts.length === 0 ? (

@@ -154,12 +154,12 @@ export function SplitForm({ state, onClose }: { state: TxFormState; onClose: () 
           <TxFooterActions tx={tx} />
         </div>
       ) : undefined}>
-      <div className="relative mb-4 rounded-2xl bg-bg p-4 text-center">
+      <div className="relative mb-4 form-group p-4 text-center">
         <WalletTag tx={tx} />
         <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo totale della spesa, in euro')} className="text-exp" />
       </div>
 
-      <div className="-mx-1">
+      <div className="form-list">
         <Row label={t('Data')}><input type="datetime-local" className={plain} value={date} onChange={(e) => setDate(e.target.value)} /></Row>
         <CategoryRow type="expense" value={categoryId} onChange={setCategoryId} />
         <TitleRow value={title} onChange={setTitle} placeholder={t('Es. Cena di sabato')} />
@@ -172,7 +172,7 @@ export function SplitForm({ state, onClose }: { state: TxFormState; onClose: () 
         {rows.map((r) => {
           const list = eligible(r.member, r.accountId)
           return (
-            <div key={r.key} className="rounded-2xl bg-bg p-3" data-testid="payer">
+            <div key={r.key} className="form-group p-3" data-testid="payer">
               <div className="flex items-center gap-2">
                 <div className="flex-1"><SelectField ariaLabel={t('Chi ha pagato')} className={`${plain} font-semibold`} value={r.member} onChange={(v) => changePayer(r.key, v)} options={payerOptions} /></div>
                 {multi && <button type="button" aria-label={t('Rimuovi questo pagamento')} className="rounded-full p-1.5 text-muted hover:bg-line/60" onClick={() => setRows(rows.filter((x) => x.key !== r.key))}><X size={16} /></button>}
