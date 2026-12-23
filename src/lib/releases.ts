@@ -28,6 +28,17 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: '4.0.2', date: '2026-12-23',
+    it: [
+      'Più sicurezza sulle notifiche: solo chi può modificare la famiglia o il gruppo può mandare notifiche agli altri membri.',
+      'Il server rifiuta subito le richieste troppo grandi, invece di leggerle per intero prima di controllarle.',
+    ],
+    en: [
+      'Safer notifications: only people who can edit the family or group can send notifications to the other members.',
+      'The server now rejects oversized requests right away instead of reading them in full before checking them.',
+    ],
+  },
+  {
     version: '4.0.1', date: '2026-12-23',
     it: [
       'Mochi e Zenitsu non stanno più sopra le schede di Home, Conti, dettaglio del conto, saldi e Impostazioni: più spazio ai tuoi numeri, come chiedono le linee guida Apple.',
