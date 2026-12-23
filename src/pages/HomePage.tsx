@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronDown, ChevronLeft, ChevronRight, CircleX, Receipt, ScanBarcode, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, CircleX, Receipt, ScanBarcode, Search, Settings, SlidersHorizontal, X } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { ALL_TIME, countFilters, emptyFilters, filterTransactions, periodRange, summarize, countsInTotals, totalsViewer } from '../lib/calc'
 import { PeriodPicker, SyncChip } from '../components/Nav'
@@ -16,7 +16,7 @@ import { t } from '../i18n'
 
 const PAGE = 100
 
-export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
+export function HomePage({ onOpenSync, onOpenSettings }: { onOpenSync: () => void; onOpenSettings: () => void }) {
   const { db, view, setView, openTx, me } = useApp()
   const [search, setSearch] = useState(!!view.q)
   const [filtering, setFiltering] = useState(false)
@@ -59,6 +59,8 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
               <button className="tool-btn" aria-label={t('Carte fedeltà')} data-testid="loyalty-btn" onClick={() => setLoyalty(true)}><ScanBarcode size={20} /></button>
               <NotificationBell />
             </div>
+            {/* Impostazioni: primo pulsante a destra (sul computer resta nella barra laterale) */}
+            <button className="tool-btn md:hidden" aria-label={t('Impostazioni')} title={t('Impostazioni')} data-tour="tab-settings" data-testid="settings-btn" onClick={onOpenSettings}><Settings size={20} /></button>
           </div>
         </div>
         {search ? (

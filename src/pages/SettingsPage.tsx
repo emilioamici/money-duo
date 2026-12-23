@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { BellRing, ChevronRight, Lock, Cloud, Database, Download, Palette, RotateCcw, ShieldCheck, Tags, Upload, Users, Wallet } from 'lucide-react'
+import { BellRing, ChevronLeft, ChevronRight, Lock, Cloud, Database, Download, Palette, RotateCcw, ShieldCheck, Tags, Upload, Users, Wallet } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { NotificationBell } from '../components/Notifications'
 import { SyncCard, STATUS_LABEL } from '../components/SyncCard'
@@ -26,7 +26,7 @@ type Section = 'look' | 'family' | 'sync' | 'notif' | 'security' | 'wallet' | 'd
 const loadOpen = (): Partial<Record<Section, boolean>> => { try { return JSON.parse(localStorage.getItem(OPEN_KEY) ?? '{}') } catch { return {} } }
 
 /** Impostazioni a schede: ognuna si apre e si chiude (lo stato si ricorda su questo dispositivo). `openSync` aumenta quando si arriva dal pulsante di sincronizzazione. */
-export function SettingsPage({ syncRef, openSync = 0 }: { syncRef: React.RefObject<HTMLDivElement | null>; openSync?: number }) {
+export function SettingsPage({ syncRef, openSync = 0, onBack }: { syncRef: React.RefObject<HTMLDivElement | null>; openSync?: number; /** sul telefono: torna alle Transazioni */ onBack?: () => void }) {
   const { db, commit, resetLocal, sync, prefs, me } = useApp()
   const lock = useSyncExternalStore(subscribeLock, getLockState)
   const [open, setOpen] = useState(loadOpen)
@@ -69,7 +69,11 @@ export function SettingsPage({ syncRef, openSync = 0 }: { syncRef: React.RefObje
 
   return (
     <div>
-      <div className="px-4 pb-3 pt-safe"><div className="flex items-center justify-between pt-3"><h1 className="text-3xl font-extrabold tracking-tight">{t('Impostazioni')}</h1><NotificationBell /></div></div>
+      <div className="px-4 pb-3 pt-safe"><div className="flex items-center justify-between pt-3">
+        {/* sul telefono Impostazioni si apre dal pulsante in alto nelle Transazioni: qui c'è il tasto per tornare indietro */}
+        {onBack && <button className="tool-btn md:hidden" aria-label={t('Indietro')} data-testid="settings-back" onClick={onBack}><ChevronLeft size={22} /></button>}
+        <div className="ml-auto"><NotificationBell /></div>
+      </div><h1 className="mt-2 text-3xl font-extrabold tracking-tight">{t('Impostazioni')}</h1></div>
       <div className="space-y-3 px-4">
           <Accordion title={t('Aspetto')} icon={<Palette size={20} />} open={!!open.look} onToggle={() => flip('look')} summary={`${t(THEME_NAME[getTheme()])} · ${LANG_SHORT[getLangPref()]}`}>
             <AppearanceCard />
