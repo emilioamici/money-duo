@@ -58,7 +58,7 @@ export function AmountField({ value, onChange, autoFocus, className, hint, testI
         onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); close() } }}
-        className={`w-full bg-transparent text-center text-4xl font-bold outline-none placeholder:text-line ${className}`} />
+        className={`w-full bg-transparent text-center font-rounded text-4xl font-bold outline-none placeholder:text-line ${className}`} />
       <span className="block text-xs text-muted" data-testid="calc-preview">
         {preview !== null ? <>= <b className="tabular-nums">{centsToInput(preview)}</b></> : hasOperation(value) ? t('Operazione non valida') : hint}
       </span>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { m } from 'framer-motion'
 import { ChevronDown, ChevronLeft, ChevronRight, Cloud, CloudAlert, CloudOff, Loader2, X } from 'lucide-react'
 import { useApp, type View } from '../store/AppProvider'
 import { engine } from '../sync/engine'
@@ -36,27 +37,27 @@ export function PeriodPicker({ onClose }: { onClose: () => void }) {
   const pick = (patch: Partial<View>) => { setView(patch); onClose() }
   const now = new Date()
   return (
-    <div ref={ref} role="group" aria-label={t('Scegli il periodo')} className="absolute left-0 right-0 top-full z-30 mt-2 glass-strong overflow-hidden rounded-2xl">
-      <div className="flex items-center justify-between bg-brand/15 px-4 py-2.5 text-sm font-semibold">
+    <div ref={ref} role="group" aria-label={t('Scegli il periodo')} className="popover absolute left-0 right-0 top-full z-30 mt-2">
+      <div className="flex items-center justify-between px-4 pb-1 pt-3 text-sm font-semibold">
         <span>{t('Periodo')}</span>
         <span className="flex items-center gap-1">
-          <button className="rounded-lg px-2 py-1 hover:bg-line/60" onClick={() => pick({ month: new Date(now.getFullYear(), now.getMonth(), 1), period: 'month' })}>{t('Questo mese')}</button>
-          <button className="rounded-full p-1 hover:bg-line/60" onClick={onClose} aria-label={t('Chiudi')}><X size={18} /></button>
+          <button className="rounded-full px-3 py-1 text-brand hover:bg-ink/[.06]" onClick={() => pick({ month: new Date(now.getFullYear(), now.getMonth(), 1), period: 'month' })}>{t('Questo mese')}</button>
+          <button className="rounded-full p-1 hover:bg-ink/[.06]" onClick={onClose} aria-label={t('Chiudi')}><X size={18} /></button>
         </span>
       </div>
       <div className="flex items-center justify-between px-2 py-1">
-        <button className="rounded-full p-2 hover:bg-line/60" onClick={() => setY(y - 1)} aria-label={t('Anno precedente nel selettore')}><ChevronLeft size={18} /></button>
+        <button className="rounded-full p-2 hover:bg-ink/[.06]" onClick={() => setY(y - 1)} aria-label={t('Anno precedente nel selettore')}><ChevronLeft size={18} /></button>
         <button
-          className={`rounded-lg px-3 py-1 text-base font-bold ${view.period === 'year' && view.month.getFullYear() === y ? 'bg-brand text-onbrand' : 'hover:bg-line/60'}`}
+          className={`rounded-full px-3.5 py-1 text-base font-bold ${view.period === 'year' && view.month.getFullYear() === y ? 'bg-brand text-onbrand' : 'hover:bg-ink/[.06]'}`}
           onClick={() => pick({ month: new Date(y, view.month.getMonth(), 1), period: 'year' })} aria-label={t('Tutto il {y}', { y })} title={t('Seleziona l\'intero anno')}>{y}</button>
-        <button className="rounded-full p-2 hover:bg-line/60" onClick={() => setY(y + 1)} aria-label={t('Anno successivo nel selettore')}><ChevronRight size={18} /></button>
+        <button className="rounded-full p-2 hover:bg-ink/[.06]" onClick={() => setY(y + 1)} aria-label={t('Anno successivo nel selettore')}><ChevronRight size={18} /></button>
       </div>
       <div className="grid grid-cols-4 gap-1 p-2 pt-0">
         {Array.from({ length: 12 }, (_, i) => monthShort(i)).map((m, i) => {
           const on = view.period === 'month' && view.month.getFullYear() === y && view.month.getMonth() === i
           const cur = now.getFullYear() === y && now.getMonth() === i
           return <button key={m} onClick={() => pick({ month: new Date(y, i, 1), period: 'month' })} aria-pressed={on}
-            className={`rounded-xl py-3 text-sm font-medium ${on ? 'bg-brand text-onbrand' : cur ? 'text-brand hover:bg-line/60' : 'hover:bg-line/60'}`}>{m}</button>
+            className={`rounded-inner py-3 text-sm font-medium transition-colors ${on ? 'bg-brand text-onbrand' : cur ? 'text-brand hover:bg-ink/[.06]' : 'hover:bg-ink/[.06]'}`}>{m}</button>
         })}
       </div>
     </div>
@@ -67,11 +68,14 @@ export function ScopeChips() {
   const { view, setView, members } = useApp()
   const items: Array<[Scope, string]> = [['all', t('Tutti')], ['shared', t('Condivisi')], ...members.map((m): [Scope, string] => [m.id, m.name])]
   return (
-    // minimal: solo testo, con una sottolineatura sulla voce attiva (niente pillole)
-    <div role="tablist" className="no-scrollbar -mx-4 flex gap-5 overflow-x-auto border-b border-line px-4">
+    // controllo segmentato: binario leggero e una lente in rilievo che scivola sulla voce scelta (scorre di lato se le persone sono tante)
+    <div role="tablist" className="trough no-scrollbar flex gap-0.5 overflow-x-auto rounded-full p-1">
       {items.map(([k, l]) => (
         <button key={k} role="tab" aria-selected={view.scope === k} onClick={() => setView({ scope: k })}
-          className={`-mb-px shrink-0 whitespace-nowrap border-b-2 pb-2 text-sm transition ${view.scope === k ? 'border-brand font-semibold text-ink' : 'border-transparent font-medium text-muted'}`}>{l}</button>
+          className={`relative min-w-[4.5rem] flex-1 shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold transition-[color,transform] duration-300 [transition-timing-function:var(--spring)] active:scale-95 ${view.scope === k ? 'text-ink' : 'text-muted'}`}>
+          {view.scope === k && <m.span layoutId="scope-lens" className="lens absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 420, damping: 30 }} />}
+          <span className="relative">{l}</span>
+        </button>
       ))}
     </div>
   )

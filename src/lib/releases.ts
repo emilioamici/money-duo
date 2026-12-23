@@ -17,6 +17,23 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.0.0', date: '2026-12-23',
+    it: [
+      'Nuovo design Liquid Glass di iOS 27: il vetro resta solo su barre, pulsanti, fogli e menu, più leggibile e con un filo di luce e un bordo che lo staccano da qualsiasi sfondo; il contenuto sta su superfici pulite.',
+      'La barra delle schede si rimpicciolisce mentre scorri e torna piena quando risali; la barra in alto diventa vetro uniforme quando il contenuto le passa sotto.',
+      'Carattere di sistema SF Pro come nelle app Apple, con gli importi grandi in SF Pro Rounded; schede con angoli più ampi.',
+      'Filtri delle statistiche (Tutti, Condivisi, persone) e barra laterale su computer con una lente di vetro che scivola sulla voce scelta; selettore del mese in un menu di vetro.',
+      'Fogli che si aprono e si chiudono con la curva fluida di iOS, sfondo scurito con delicatezza; pulsanti che si schiacciano appena quando li tocchi.',
+    ],
+    en: [
+      'New iOS 27 Liquid Glass design: glass is kept for bars, buttons, sheets and menus, easier to read, with a rim of light and an edge that lift it off any background; content sits on clean surfaces.',
+      'The tab bar shrinks while you scroll and comes back when you scroll up; the top bar turns into uniform glass when content passes under it.',
+      'SF Pro system font like Apple apps, with large amounts in SF Pro Rounded; cards with wider corners.',
+      'Statistics filters (All, Shared, people) and the desktop sidebar have a glass lens that slides onto the chosen item; the month picker opens in a glass menu.',
+      'Sheets open and close with the fluid iOS curve over a gently dimmed background; buttons squeeze slightly when you tap them.',
+    ],
+  },
+  {
     version: '3.36.0', date: '2026-12-23',
     it: [
       'Moduli in stile iOS 27: le righe sono raccolte in gruppi di vetro chiaro con angoli ampi, i campi non hanno più il bordo netto e si illuminano nel colore del tema quando li tocchi.',

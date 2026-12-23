@@ -36,7 +36,7 @@ export function AccountDetail({ account, onBack, onEdit }: { account: Account; o
         <MascotPeek kind="zenitsu" side="left">
         <div className="card p-4">
           <p className="text-xs font-semibold uppercase text-muted">{t('Saldo')} · {t(GROUP_LABEL[account.group])}</p>
-          <p className={`text-3xl font-extrabold tabular-nums ${balance < 0 ? 'text-exp' : ''}`}>{formatMoney(balance)}</p>
+          <p className={`font-rounded text-3xl font-extrabold tabular-nums ${balance < 0 ? 'text-exp' : ''}`}>{formatMoney(balance)}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-muted">
             <MembersBadge ids={account.members} />
             {account.excludeFromTotal && <span>{t('fuori dal totale')}</span>}

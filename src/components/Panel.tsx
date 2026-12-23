@@ -21,7 +21,7 @@ export function Panel({ id, label, icon, headline, sub, quick, children }: { id:
         <span className="text-brand">{icon}</span>
         <span className="min-w-0 flex-1">
           <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</span>
-          <span className="block text-lg font-extrabold leading-snug tabular-nums">{headline}</span>
+          <span className="block font-rounded text-lg font-extrabold leading-snug tabular-nums">{headline}</span>
           {sub && <span className="block text-xs">{sub}</span>}
         </span>
         <ChevronDown size={20} className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
