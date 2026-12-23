@@ -23,6 +23,8 @@ export interface KnownGroup {
   people?: { key: string; name: string; amount: number }[]
   /** ISO dell'ultima attività, per ordinare l'elenco */
   lastAt?: string
+  /** invito ricevuto e non ancora accettato: il gruppo è stato letto una volta ma non si sincronizza né conta nei saldi finché non si accetta */
+  pending?: boolean
 }
 
 const KEY = 'moneyduo:groups'
@@ -44,6 +46,8 @@ function write(next: KnownGroup[]): void {
 }
 
 export const getGroups = (): KnownGroup[] => cache
+/** Gli inviti ricevuti e non ancora accettati. */
+export const isPending = (id: string): boolean => !!cache.find((x) => x.id === id)?.pending
 export const subscribeGroups = (l: () => void): (() => void) => { listeners.add(l); return () => { listeners.delete(l) } }
 
 export function addGroup(g: KnownGroup): void {
@@ -54,7 +58,7 @@ export function updateGroup(id: string, patch: Partial<Omit<KnownGroup, 'id'>>):
   const cur = cache.find((x) => x.id === id)
   if (!cur) return
   const next = { ...cur, ...patch }
-  if (next.name === cur.name && !!next.closed === !!cur.closed && next.owner === cur.owner && next.startsAt === cur.startsAt && next.endsAt === cur.endsAt && next.icon === cur.icon && !!next.pinned === !!cur.pinned && next.net === cur.net && JSON.stringify(next.people) === JSON.stringify(cur.people) && next.lastAt === cur.lastAt && !!next.archived === !!cur.archived) return
+  if (next.name === cur.name && !!next.closed === !!cur.closed && next.owner === cur.owner && next.startsAt === cur.startsAt && next.endsAt === cur.endsAt && next.icon === cur.icon && !!next.pinned === !!cur.pinned && next.net === cur.net && JSON.stringify(next.people) === JSON.stringify(cur.people) && next.lastAt === cur.lastAt && !!next.archived === !!cur.archived && !!next.pending === !!cur.pending) return
   write(cache.map((x) => (x.id === id ? next : x)))
 }
 export function removeGroup(id: string): void {

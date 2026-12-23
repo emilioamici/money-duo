@@ -21,28 +21,28 @@ export function groupCandidates(files: DriveFile[], houses: BridgeHouse[], known
   return [...direct, ...viaBridge].filter((g) => !known.has(g.id) && !left(g.id) && !seen.has(g.id) && !!seen.add(g.id)).slice(0, MAX_NEW)
 }
 
-/** Apre e registra i gruppi candidati; quelli che non si aprono si lasciano stare. Ritorna quanti ne ha aggiunti. */
+/** Apre e registra come «da accettare» i gruppi candidati; quelli che non si aprono si lasciano stare. Ritorna quanti ne ha aggiunti. */
 export async function addCandidates(list: GroupCandidate[]): Promise<number> {
   let added = 0
   for (const g of list) {
     try {
       if (g.bridged) setBridged(g.id, true)
       const { file, remote } = await engine.inspect(g.id)
-      rememberGroup(file, remote)
+      rememberGroup(file, remote, { pending: true }) // un gruppo trovato da solo è un invito: si accetta con un tocco
       added++
     } catch { if (g.bridged) setBridged(g.id, false) }
   }
   return added
 }
 
-const RECHECK_MS = 10 * 60 * 1000
+const RECHECK_MS = 60 * 1000
 let last = 0
 let busy: Promise<number> | null = null
 
 /**
  * Ritrova i gruppi condivisi con me che mancano dall'elenco di questo dispositivo (per esempio dopo essere usciti da Google,
  * su un telefono nuovo o se il browser ha cancellato i dati del sito). Si chiama all'apertura della sezione Gruppi;
- * senza `force` al massimo una volta ogni 10 minuti. Ritorna quanti gruppi ha aggiunto.
+ * senza `force` al massimo una volta al minuto. Ritorna quanti gruppi ha aggiunto.
  */
 export function discoverGroups(force = false): Promise<number> {
   if (!engine.currentToken()) return Promise.resolve(0)
@@ -51,7 +51,7 @@ export function discoverGroups(force = false): Promise<number> {
   busy ??= (async () => {
     try {
       const [files, houses] = await Promise.all([engine.listCandidates().catch(() => [] as DriveFile[]), engine.houses().catch(() => [] as BridgeHouse[])])
-      return await addCandidates(groupCandidates(files, houses, new Set(getGroups().map((g) => g.id)), hasLeft))
+      return await addCandidates(groupCandidates(files, houses, new Set(getGroups().map((g) => g.id)), force ? () => false : hasLeft)) // la ricerca a mano ripropone anche i gruppi lasciati o rifiutati
     } catch { return 0 } finally { busy = null }
   })()
   return busy

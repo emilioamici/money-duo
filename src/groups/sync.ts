@@ -8,7 +8,7 @@ import { DriveError, isBridged } from '../sync/drive'
 import { engine } from '../sync/engine'
 import { ensureRegistered } from '../sync/bridge'
 import { hasSession } from '../sync/auth'
-import { addGroup, getGroups, LOCAL, updateGroup } from './registry'
+import { addGroup, getGroups, isPending, LOCAL, updateGroup } from './registry'
 import { buildSettlement, createGroupDb, ensureMe, groupFileName, isGroupDb, lastActivity, memberByEmail, netOf, peopleOf } from './model'
 
 /**
@@ -114,6 +114,7 @@ export class GroupSync {
   }
 
   async syncNow(): Promise<void> {
+    if (isPending(this.id)) return // un invito non accettato non si tocca: sincronizzare aggiungerebbe me al gruppo
     if (this.running) { this.rerun = true; return }
     if (!navigator.onLine) return this.set({ status: 'offline' })
     let token = engine.currentToken()
@@ -207,7 +208,7 @@ let lastAll = 0
 export async function syncAllGroups(): Promise<void> {
   if (Date.now() - lastAll < 30_000) return
   lastAll = Date.now()
-  for (const g of getGroups()) if (!g.archived) { try { await groupSync(g.id).syncNow() } catch { /* un gruppo che non si sincronizza non ferma gli altri */ } }
+  for (const g of getGroups()) if (!g.archived && !g.pending) { try { await groupSync(g.id).syncNow() } catch { /* un gruppo che non si sincronizza non ferma gli altri */ } }
 }
 
 /** Apre (e tiene sincronizzato finché lo schermo è aperto) il gruppo `id`. */

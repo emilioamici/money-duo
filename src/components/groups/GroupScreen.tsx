@@ -1,11 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Archive, ArrowLeft, BarChart3, Camera, Check, Cloud, History, MessageCircle, Pencil, Wallet, Settings as GearIcon, Settings2, Users, CloudAlert, CloudOff, Copy, Loader2, LogOut, Plus, Trash2, UserPlus } from 'lucide-react'
+import { Archive, ArrowLeft, BarChart3, Camera, Cloud, History, MessageCircle, Pencil, Wallet, Settings as GearIcon, Settings2, Users, CloudAlert, CloudOff, Loader2, LogOut, Plus, Trash2, UserPlus } from 'lucide-react'
 import type { Db, Member, Transaction } from '../../types'
 import { dayKey, dayParts, formatMoney, parseAmount, centsToInput } from '../../lib/format'
 import { engine } from '../../sync/engine'
 import * as drive from '../../sync/drive'
 import { ensureRegistered, rotateJoinKey } from '../../sync/bridge'
-import { inviteLink } from '../../sync/invite'
+import { useAppIfAny } from '../../store/AppProvider'
 import { forgetGroupSync, useGroup, type GroupStatus } from '../../groups/sync'
 import { shrinkToGroupIcon } from '../../lib/groupIcon'
 import { getGroups, markLeft, removeGroup, updateGroup } from '../../groups/registry'
@@ -229,9 +229,10 @@ function Settings({ id, db, me, owner, commit, onGone }: { id: string; db: Db; m
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null)
-  const [copied, setCopied] = useState(false)
   const closed = isClosed(db)
-  const link = inviteLink(id)
+  // chi ha la famiglia può scegliere l'invitato tra i suoi membri
+  const family = useAppIfAny()
+  const familyPeople = (family?.db.members ?? []).filter((m) => m.active && m.email && m.id !== family?.me?.id && !memberByEmail(db, m.email))
 
   const invite = async () => {
     const e = email.trim()
@@ -241,7 +242,7 @@ function Settings({ id, db, me, owner, commit, onGone }: { id: string; db: Db; m
     if (!token) return setMsg({ text: t('Accedi con Google per invitare.'), bad: true })
     setBusy(true); setMsg(null)
     try {
-      await drive.shareFile(token, id, e, t('Ti ho invitato nel gruppo «{name}» su Money Duo: apri il link {link} e accedi con questo account Google.', { name: db.family.name, link }))
+      await drive.shareFile(token, id, e, t('Ti ho invitato nel gruppo «{name}» su Money Duo: apri l\'app, accedi con questo account Google e accetta l\'invito nella scheda Gruppi.', { name: db.family.name }))
       commit((d) => addPerson(d, e.split('@')[0], e, { guest: true }))
       void ensureRegistered(id, token, { owner: true, force: true })
       setEmail(''); setMsg({ text: t('Invitato: {email} riceve un\'email da Google con l\'accesso al gruppo.', { email: e }) })
@@ -254,7 +255,6 @@ function Settings({ id, db, me, owner, commit, onGone }: { id: string; db: Db; m
     if (token && m.email) { await drive.removeShare(token, id, m.email).catch(() => false); await rotateJoinKey(id, token) }
     commit((d) => removePerson(d, m.id))
   }
-  const copy = async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { setMsg({ text: link }) } }
   const toggleClosed = () => commit((d) => ({ ...d, group: closed ? { ...d.group, closed: undefined } : { ...d.group, closed: true } }))
   const [editing, setEditing] = useState(false)
   const archived = !!getGroups().find((g) => g.id === id)?.archived
@@ -269,7 +269,7 @@ function Settings({ id, db, me, owner, commit, onGone }: { id: string; db: Db; m
     forgetGroupSync(id); removeGroup(id); onGone()
   }
   const leave = async () => {
-    if (!(await ask({ title: t('Uscire dal gruppo?'), message: t('Lo togli da questo dispositivo. Le spese restano nel gruppo per gli altri e puoi rientrare con il codice.'), ok: t('Esci') }))) return
+    if (!(await ask({ title: t('Uscire dal gruppo?'), message: t('Lo togli da questo dispositivo. Le spese restano nel gruppo per gli altri e per rientrare chiedi un nuovo invito e usa «Cerca nuovi inviti».'), ok: t('Esci') }))) return
     markLeft(id); forgetGroupSync(id); removeGroup(id); onGone()
   }
 
@@ -293,16 +293,19 @@ function Settings({ id, db, me, owner, commit, onGone }: { id: string; db: Db; m
       </Accordion>
 
       {owner && !closed && (
-        <Accordion title={t('Invita')} icon={<UserPlus size={20} />} open={open.invite} onToggle={() => flip('invite')} summary={t('Con la loro email Google, un link o un codice')}>
+        <Accordion title={t('Invita')} icon={<UserPlus size={20} />} open={open.invite} onToggle={() => flip('invite')} summary={t('Con la loro email Google')}>
           <div className="space-y-3">
             <p className="text-xs text-muted">{t('Gli ospiti non hanno bisogno di una famiglia: entrano con il loro account Google e vedono solo questo gruppo.')}</p>
             <input className="input" type="email" inputMode="email" autoCapitalize="none" placeholder={t('email@gmail.com')} data-testid="gx-invite-email" value={email} onChange={(e) => { setEmail(e.target.value); setMsg(null) }} />
             <button className="btn-primary w-full" disabled={busy || !email.trim()} data-testid="gx-invite" onClick={() => void invite()}>{busy ? <Loader2 size={18} className="animate-spin" /> : <UserPlus size={18} />}{t('Invita')}</button>
-            <div className="rounded-xl bg-bg p-3 text-xs text-muted">
-              <p className="mb-1 font-semibold text-ink">{t('Oppure manda il link o il codice')}</p>
-              <p className="break-all font-mono" data-testid="gx-code">{id}</p>
-              <button className="btn-soft mt-2 !px-3 !py-1.5 !text-xs" onClick={() => void copy()}>{copied ? <Check size={14} /> : <Copy size={14} />}{copied ? t('Copiato') : t('Copia il link')}</button>
-            </div>
+            {familyPeople.length > 0 && (
+              <div className="rounded-xl bg-bg p-3 text-xs text-muted" data-testid="gx-invite-family">
+                <p className="mb-2 font-semibold text-ink">{t('Oppure scegli un membro della famiglia')}</p>
+                <div className="flex flex-wrap gap-2">
+                  {familyPeople.map((m) => <button key={m.id} className="btn-soft !px-3 !py-1.5 !text-xs" data-testid="gx-invite-pick" onClick={() => { setEmail(m.email ?? ''); setMsg(null) }}>{m.name}</button>)}
+                </div>
+              </div>
+            )}
           </div>
         </Accordion>
       )}
