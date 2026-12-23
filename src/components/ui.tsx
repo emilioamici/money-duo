@@ -52,16 +52,16 @@ export function Sheet({ open, onClose, title, children, footer, onSave, full = f
       <m.div className="absolute inset-0 bg-ink/30 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: closing ? 0 : 1 }} transition={{ duration: 0.2 }} onClick={close} />
       <m.div style={{ y: dragY }} className="relative flex w-full justify-center md:max-w-lg">
         <m.div role="dialog" aria-modal="true" aria-label={title} className={`glass-strong relative flex w-full flex-col md:max-h-[92dvh] md:rounded-2xl ${full ? 'h-[100dvh] max-h-[100dvh] rounded-none md:h-auto' : 'max-h-[92dvh] rounded-t-2xl'}`}
-          initial={{ y: 48, opacity: 0 }} animate={closing ? { y: '100%', opacity: 0 } : { y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 38 }}
+          style={{ transformOrigin: '50% 100%' }} initial={{ y: 60, scale: 0.94, opacity: 0 }} animate={closing ? { y: '100%', scale: 0.96, opacity: 0 } : { y: 0, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 340, damping: 28 }}
           onAnimationComplete={() => { if (closingRef.current) onClose() }}>
           <div className={`flex cursor-grab touch-none justify-center pb-1 ${full ? 'pt-safe md:pt-3' : 'pt-3'}`} data-testid="sheet-handle" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
             <div className="h-1.5 w-10 rounded-full bg-muted/50" />
           </div>
           {onSave ? (
             <div className="flex items-center justify-between gap-2 px-4 pb-2">
-              <button onClick={close} aria-label={t('Annulla')} data-testid="sheet-cancel" className="icon-btn shrink-0 bg-line/50"><X size={20} /></button>
+              <button onClick={close} aria-label={t('Annulla')} data-testid="sheet-cancel" className="tool-btn shrink-0"><X size={20} /></button>
               <h2 className="min-w-0 flex-1 truncate text-center text-base font-bold">{title}</h2>
-              <button onClick={onSave} aria-label={t('Salva')} data-testid="sheet-save" className="icon-btn shrink-0 bg-brand text-white"><Check size={20} /></button>
+              <button onClick={onSave} aria-label={t('Salva')} data-testid="sheet-save" className="btn-primary shrink-0 p-2.5"><Check size={20} /></button>
             </div>
           ) : (
             <div className="flex items-center justify-between px-5 pb-2">
@@ -96,7 +96,7 @@ export function Segmented<T extends string>({ value, onChange, options }: { valu
         <button key={o.value} type="button" data-testid={`seg-${o.value}`} onClick={() => onChange(o.value)}
           className="relative flex-1 whitespace-nowrap rounded-full px-2 py-1.5 text-sm font-semibold transition-transform duration-300 [transition-timing-function:var(--spring)] active:scale-95">
           {value === o.value && (
-            <m.span layoutId={group} className="lens absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 500, damping: 35 }} />
+            <m.span layoutId={group} className="lens absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 420, damping: 24 }} />
           )}
           <span className={`relative ${value === o.value ? (o.color ?? 'text-brand') : 'text-muted'}`}>{o.label}</span>
         </button>
