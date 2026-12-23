@@ -17,6 +17,19 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '3.36.0', date: '2026-12-23',
+    it: [
+      'Moduli in stile iOS 27: le righe sono raccolte in gruppi di vetro chiaro con angoli ampi, i campi non hanno più il bordo netto e si illuminano nel colore del tema quando li tocchi.',
+      'Fogli più morbidi: angoli più arrotondati, staccati dai bordi dello schermo quando non sono a tutto schermo, titolo al centro e ✕ in un cerchio di vetro.',
+      'Interruttori più larghi con il cursore bianco a pillola, che si allunga mentre lo tocchi; tasti della calcolatrice e categorie più chiari in modalità scura.',
+    ],
+    en: [
+      'iOS 27-style forms: rows are grouped in light glass sections with wide corners, fields no longer have a hard border and light up in the theme colour when you tap them.',
+      'Softer sheets: rounder corners, lifted off the screen edges when not full screen, centred title and ✕ in a glass circle.',
+      'Wider switches with a white pill knob that stretches while you touch it; calculator keys and categories are lighter in dark mode.',
+    ],
+  },
+  {
     version: '3.35.0', date: '2026-12-23',
     it: [
       'Pulsanti in stile Liquid Glass più fedele: vetro chiaro e trasparente, con un filo di luce sul bordo, anche in modalità scura.',
