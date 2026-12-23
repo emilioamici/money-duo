@@ -109,7 +109,7 @@ export function GroupsHome({ guest = false, embedded = false, onFamily, top, hid
 
       {active.length === 0 ? (
         <div className="py-8 text-center" data-testid="groups-empty">
-          <MascotImg kind="pair" className="mx-auto mb-3 w-36" />
+          <MascotImg kind="sleep" className="mx-auto mb-3 w-40" />
           <p className="font-bold">{old.length ? t('Nessun gruppo attivo') : t('Nessun gruppo')}</p>
           <p className="mx-auto mt-1 max-w-xs text-sm text-muted">{old.length ? t('I tuoi gruppi vecchi sono tra gli archiviati, qui sotto.') : t('Crea un gruppo per il prossimo viaggio, oppure entra con il codice che ti ha mandato un amico.')}</p>
         </div>

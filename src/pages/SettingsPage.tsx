@@ -5,7 +5,6 @@ import { NotificationBell } from '../components/Notifications'
 import { SyncCard, STATUS_LABEL } from '../components/SyncCard'
 import { Accordion } from '../components/ui'
 import { AppInfo } from '../components/AppInfo'
-import { MascotPeek } from '../components/Mascots'
 import { AppearanceCard } from '../components/AppearanceCard'
 import { THEME_NAME, getTheme } from '../lib/theme'
 import { getLangPref } from '../i18n'
@@ -72,11 +71,9 @@ export function SettingsPage({ syncRef, openSync = 0 }: { syncRef: React.RefObje
     <div>
       <div className="px-4 pb-3 pt-safe"><div className="flex items-center justify-between pt-3"><h1 className="text-3xl font-extrabold tracking-tight">{t('Impostazioni')}</h1><NotificationBell /></div></div>
       <div className="space-y-3 px-4">
-        <MascotPeek kind="pair">
           <Accordion title={t('Aspetto')} icon={<Palette size={20} />} open={!!open.look} onToggle={() => flip('look')} summary={`${t(THEME_NAME[getTheme()])} · ${LANG_SHORT[getLangPref()]}`}>
             <AppearanceCard />
           </Accordion>
-        </MascotPeek>
 
         <Accordion title={t('Famiglia')} icon={<Users size={20} />} open={!!open.family} onToggle={() => flip('family')}
           summary={`${db.family.name} · ${db.members.filter((m) => m.active).length === 1 ? t('1 membro') : t('{n} membri', { n: db.members.filter((m) => m.active).length })}`}>

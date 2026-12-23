@@ -67,7 +67,7 @@ function List({ onOpen, onScan, onManual, onFound }: { onOpen: (id: string) => v
       </div>
       {cards.length === 0 ? (
         <div className="py-6 text-center" data-testid="loyalty-empty">
-          <MascotImg kind="pair" className="mx-auto mb-3 w-36" />
+          <MascotImg kind="sleep" className="mx-auto mb-3 w-40" />
           <p className="font-bold">{t('Nessuna carta fedeltà')}</p>
           <p className="mx-auto mt-1 max-w-xs text-sm text-muted">{t('Inquadra una carta con la fotocamera e la tieni qui, per tutta la famiglia: alla cassa basta aprirla e mostrare il codice.')}</p>
         </div>

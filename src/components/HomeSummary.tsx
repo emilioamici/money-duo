@@ -3,7 +3,6 @@ import { AlertTriangle, ArrowDownLeft, ArrowUpRight, ChevronRight, Handshake, Tr
 import { useApp } from '../store/AppProvider'
 import { countsInTotals, familyBalances, filterTransactions, periodRange, summarize, totalsViewer, ALL_TIME } from '../lib/calc'
 import { formatMoney } from '../lib/format'
-import { MascotPeek } from './Mascots'
 import { locale, t } from '../i18n'
 
 const monthName = (d: Date): string => new Intl.DateTimeFormat(locale(), { month: 'long' }).format(d)
@@ -44,7 +43,6 @@ export function HomeSummary({ sum, searching = false }: { sum: { income: number;
   return (
     <div className="space-y-4">
       {/* contenuto, quindi niente vetro: una sezione piena con angoli ampi, numeri grandi, colore solo dove dice qualcosa */}
-      <MascotPeek kind="mochi">
         <section className="section px-5 pb-4 pt-4" data-testid="home-summary">
           <h2 className="text-[15px] font-semibold text-muted">{label}</h2>
           <p className={`mt-0.5 font-rounded text-[40px] font-bold leading-none tracking-tight tabular-nums ${sum.balance < 0 ? 'text-exp' : ''}`}>{formatMoney(sum.balance)}</p>
@@ -60,7 +58,6 @@ export function HomeSummary({ sum, searching = false }: { sum: { income: number;
             <div className="flex items-center gap-2.5 border-l border-line pl-4"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-exp/15 text-exp"><ArrowUpRight size={17} strokeWidth={2.6} /></span><div><p className="text-[13px] text-muted">{t('Uscite')}</p><p className="text-[17px] font-semibold tabular-nums">{formatMoney(sum.expense)}</p></div></div>
           </div>
         </section>
-      </MascotPeek>
 
       {todo && (
         <section className="section">

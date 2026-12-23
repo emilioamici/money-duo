@@ -133,12 +133,13 @@ function Shell() {
 
       {/* pillola di vetro flottante, solo icone (i nomi restano per i lettori di schermo); la voce attiva ha una «goccia» più chiara */}
       <nav className="glass-bar tabbar fixed inset-x-4 bottom-4 z-40 grid grid-cols-5 gap-1 rounded-full p-1.5 md:hidden" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
+        {/* la «goccia» è un solo elemento che scivola sotto la scheda scelta. È animata in CSS dentro la barra (non con le misure di Framer Motion):
+            così resta fluida anche mentre la barra si restringe o si riallarga allo scorrimento */}
+        <span aria-hidden className="tab-drop glass-active pointer-events-none absolute bottom-1.5 left-1.5 top-1.5 rounded-full" style={{ ['--i' as string]: TABS.findIndex((x) => x.id === tab) }} />
         {TABS.map((tb) => (
           <button key={tb.id} data-tour={`tab-${tb.id}`} onClick={() => setTab(tb.id)} aria-current={tab === tb.id ? 'page' : undefined} aria-label={t(tb.label)} title={t(tb.label)}
             className="relative flex h-12 items-center justify-center rounded-full transition-transform duration-500 [transition-timing-function:var(--spring)] active:scale-110 active:duration-200">
-            {/* la «goccia» è un solo elemento che passa da una scheda all'altra: Framer Motion la anima con una molla */}
-            {tab === tb.id && <m.span layoutId="nav-drop" className="glass-active absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 360, damping: 22, mass: 0.9 }} />}
-            <span className={`relative transition ${tab === tb.id ? 'text-brand' : 'text-muted'}`}><tb.icon size={24} strokeWidth={tab === tb.id ? 2.6 : 2} /></span>
+            <span className={`relative transition-colors duration-300 ${tab === tb.id ? 'text-brand' : 'text-muted'}`}><tb.icon size={24} strokeWidth={tab === tb.id ? 2.6 : 2} /></span>
             <span className="sr-only">{t(tb.label)}</span>
           </button>
         ))}
