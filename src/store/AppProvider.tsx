@@ -327,6 +327,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
+/** Come `useApp`, ma senza errore fuori da AppProvider (chi usa solo i gruppi non ha una famiglia). */
+export function useAppIfAny(): AppCtx | null { return useContext(Ctx) }
+
 export function useApp(): AppCtx {
   const c = useContext(Ctx)
   if (!c) throw new Error('useApp fuori da AppProvider')

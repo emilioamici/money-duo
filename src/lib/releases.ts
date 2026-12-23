@@ -17,6 +17,19 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.0', date: '2026-12-23',
+    it: [
+      'Gruppi: un gruppo a cui ti invitano non entra più da solo nel tuo elenco. Compare in «Inviti da accettare» nella scheda Gruppi e lo accetti (o rifiuti) con un tocco; finché non accetti, non conta nei saldi e non viene toccato.',
+      'Per invitare qualcuno in un gruppo scrivi la sua email Google, oppure scegli un membro della tua famiglia: il codice e il link d\'invito dei gruppi non ci sono più.',
+      'Entrando nella scheda Gruppi, gli inviti e i gruppi accettati si aggiornano da soli, così anche i saldi in alto sono quelli giusti.',
+    ],
+    en: [
+      'Groups: a group you are invited to no longer lands in your list on its own. It shows up under “Invites to accept” in the Groups tab and you accept or decline it with a tap; until you accept, it does not count in the balances and is left untouched.',
+      'To invite someone to a group, type their Google email or pick a member of your family: groups no longer have an invite code or link.',
+      'When you open the Groups tab, invites and accepted groups refresh by themselves, so the balances at the top are up to date too.',
+    ],
+  },
+  {
     version: '4.0.2', date: '2026-12-23',
     it: [
       'Più sicurezza sulle notifiche: solo chi può modificare la famiglia o il gruppo può mandare notifiche agli altri membri.',
