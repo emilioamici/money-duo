@@ -58,7 +58,7 @@ export function SplitEditor({ state, onChange, members, cents, payerIds, chipMem
   const fmt = (v: number) => (mode === 'percent' ? `${pctToInput(Math.abs(v))}%` : formatMoney(Math.abs(v)))
 
   return (
-    <div className="rounded-2xl bg-bg p-3">
+    <div className="form-group p-3">
       <Segmented<SplitMode> value={mode} onChange={changeMode} options={[
         { value: 'equal', label: t('Parti uguali') }, { value: 'amount', label: t('Importi') }, { value: 'percent', label: t('Percentuali') },
       ]} />

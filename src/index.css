@@ -30,6 +30,9 @@
   --glass-hi: 255 255 255 / 0.55;
   /* pulsanti dentro un foglio (niente vetro su vetro): velo chiaro, non grigio */
   --glass-fill: 255 255 255 / 0.6;
+  /* campi e gruppi dei moduli (iOS 27: sezioni raggruppate piene di vetro chiaro) e tasti sopra di essi */
+  --field: 255 255 255 / 0.66;
+  --key: 255 255 255 / 0.92;
   /* macchie di colore dietro a tutto: il vetro le sfoca e le rifrange (stessa palette) */
   --blob-a: 255 150 70 / 0.55;
   --blob-b: 255 195 130 / 0.65;
@@ -61,6 +64,10 @@
     --glass-shade: 0 0 0 / 0.36;
     --glass-hi: 255 255 255 / 0.1;
     --glass-fill: 255 255 255 / 0.1;
+  --field: 255 255 255 / 0.07;
+  --key: 255 255 255 / 0.11;
+    --field: 255 255 255 / 0.07;
+    --key: 255 255 255 / 0.11;
     --glass-lum: 1.1;
     --blob-a: 230 187 120 / 0.34;
     --blob-b: 124 140 190 / 0.38;
@@ -89,6 +96,8 @@
   --glass-shade: 0 0 0 / 0.36;
   --glass-hi: 255 255 255 / 0.1;
   --glass-fill: 255 255 255 / 0.1;
+  --field: 255 255 255 / 0.07;
+  --key: 255 255 255 / 0.11;
   --glass-lum: 1.1;
   --blob-a: 230 187 120 / 0.34;
   --blob-b: 124 140 190 / 0.38;
@@ -175,7 +184,7 @@ button { @apply select-none; }
   }
   .btn-primary { @apply btn; }
   /* tasti della calcolatrice del campo importo: piatti dentro il foglio, operazioni nel colore del tema, «OK» come azione principale */
-  .calc-key { @apply btn h-12 rounded-xl px-0 py-0 text-xl tabular-nums text-ink; background-color: rgb(var(--glass-fill)); box-shadow: inset 0 1px 0.5px rgb(var(--glass-edge-soft)); }
+  .calc-key { @apply btn h-12 rounded-xl px-0 py-0 text-xl tabular-nums text-ink; background-color: rgb(var(--key)); box-shadow: inset 0 1px 0.5px rgb(var(--glass-edge-soft)), 0 1px 2px rgb(var(--glass-shade)); }
   .calc-op { color: rgb(var(--brand)); background-color: rgb(var(--brand) / 0.12); }
   .calc-ok { @apply text-base; background-color: rgb(var(--brand) / 0.94); color: rgb(var(--onbrand)); }
   .chip-on, .pill-on { -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -200,17 +209,27 @@ button { @apply select-none; }
   .section-row + .section-row::before { content: ''; position: absolute; top: 0; right: 0; left: 3.75rem; border-top: 1px solid rgb(var(--line)); }
 
   /* campi: contenuto, quindi piatti */
-  .input { @apply w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-[15px] outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/25; }
+  /* campi (iOS 27): pieni di vetro chiaro, senza bordo netto; con il fuoco un alone morbido nel colore del tema */
+  .input { @apply w-full rounded-[14px] px-3.5 py-2.5 text-[15px] outline-none placeholder:text-muted/70; background-color: rgb(var(--field)); border: 1px solid rgb(var(--glass-edge-soft));
+    box-shadow: inset 0 1px 0.5px rgb(var(--glass-edge-soft)); transition: box-shadow .3s ease, border-color .3s ease, background-color .3s ease; }
+  .input:focus { border-color: rgb(var(--brand) / 0.55); box-shadow: 0 0 0 4px rgb(var(--brand) / 0.16); }
+  /* gruppo di un modulo (elenco raggruppato iOS): righe con separatore rientrato, angoli ampi */
+  .form-group { @apply rounded-[22px]; background-color: rgb(var(--field)); border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0.5px rgb(var(--glass-edge-soft)); }
+  .form-list { @apply form-group px-4; }
+  .form-row { @apply flex w-full items-start gap-3 py-1.5 text-left; }
+  .form-list > [role='switch'] { @apply mb-0 py-3; }
+  .form-row + .form-row, .form-list > * + * { border-top: 0.5px solid rgb(var(--ink) / 0.12); }
   /* date e ore su iPhone: il campo non ha una larghezza sua e sbordava dal modulo (o restava vuoto e stretto) */
   .input[type='date'], .input[type='datetime-local'], .input[type='time'] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 2.9rem; text-align: left; }
   .input[type='date']::-webkit-date-and-time-value, .input[type='datetime-local']::-webkit-date-and-time-value, .input[type='time']::-webkit-date-and-time-value { text-align: left; min-height: 1.2em; }
-  .label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted; }
+  /* titolo di sezione (iOS 27): minuscolo, rientrato come il contenuto del gruppo */
+  .label { @apply mb-1.5 block px-1 text-[13px] font-semibold text-muted; }
 
   /* voce attiva della barra delle schede e del selettore: una «lente» di vetro che si sposta da una voce all'altra */
   .glass-active { background-color: rgb(var(--glass-fill)); background-image: linear-gradient(180deg, rgb(var(--glass-hi)), transparent 70%);
     border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0.5px rgb(var(--glass-edge)), 0 3px 10px -5px rgb(var(--glass-shade)); }
   .lens { background-color: rgb(var(--lens)); border: 1px solid rgb(var(--glass-edge-soft)); box-shadow: inset 0 1px 0.5px rgb(var(--glass-edge)), 0 2px 8px -2px rgb(var(--glass-shade)); }
-  .trough { background-color: rgb(var(--ink) / 0.06); box-shadow: inset 0 0.5px 1.5px rgb(var(--glass-shade)); }
+  .trough { background-color: rgb(var(--ink) / 0.12); box-shadow: inset 0 0.5px 1.5px rgb(var(--glass-shade)); }
 
   /* effetto bordo di scorrimento: il contenuto si sfoca e sfuma sotto la barra in alto (quando la pagina è scorsa) e sotto la barra delle schede */
   .edge-top, .edge-bottom { position: fixed; left: 0; right: 0; z-index: 15; pointer-events: none; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }

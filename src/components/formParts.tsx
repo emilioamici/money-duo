@@ -6,7 +6,7 @@ import { allTags, childCategories, normalizeTag, titleSuggestions, topCategories
 import { CatBubble, Sheet } from './ui'
 import { lang, t } from '../i18n'
 
-/** Riga del form in stile elenco: etichetta a sinistra, valore a destra, linea sottile sotto. */
+/** Riga del form in stile elenco iOS (dentro un `.form-list`): etichetta a sinistra, valore a destra, separatore sottile tra le righe. */
 export function Row({ label, children, onClick }: { label: string; children: ReactNode; onClick?: () => void }) {
   const inner = (
     <>
@@ -14,7 +14,7 @@ export function Row({ label, children, onClick }: { label: string; children: Rea
       <div className="min-w-0 flex-1 py-1">{children}</div>
     </>
   )
-  const cls = 'flex w-full items-start gap-3 border-b border-line/70 px-1 py-1.5 text-left'
+  const cls = 'form-row'
   return onClick ? <button type="button" className={cls} onClick={onClick}>{inner}</button> : <div className={cls}>{inner}</div>
 }
 export const plain = 'w-full bg-transparent py-1.5 text-[15px] outline-none placeholder:text-muted/70'
@@ -50,7 +50,7 @@ export function CategoryPicker({ type, value, onChange }: { type: 'expense' | 'i
     nodes.push(
       <button key={c.id} type="button" data-testid="cat-top" aria-expanded={subs.length ? exp === c.id : undefined}
         onClick={() => (subs.length ? setExp(exp === c.id ? null : c.id) : onChange(c.id))}
-        className={`${cell} rounded-xl ${exp === c.id ? 'bg-line/40' : 'bg-surface'} ${on ? 'font-semibold text-brand' : ''}`}>
+        className={`${cell} rounded-xl ${exp === c.id ? 'bg-line/40' : 'bg-[rgb(var(--key))]'} ${on ? 'font-semibold text-brand' : ''}`}>
         <span aria-hidden>{c.icon}</span><span className="truncate">{c.name}</span>
         {subs.length > 0 && <ChevronDown size={14} className={`shrink-0 text-muted transition ${exp === c.id ? 'rotate-180' : ''}`} />}
       </button>,
@@ -177,7 +177,7 @@ export function TitleRow({ value, onChange, placeholder }: { value: string; onCh
       <input className={plain} placeholder={placeholder} value={value} autoComplete="off" autoCapitalize="sentences" role="combobox" aria-expanded={list.length > 0} aria-autocomplete="list" aria-label={t('Titolo')}
         onChange={(e) => { onChange(e.target.value); setFocus(true) }} onFocus={() => { clearTimeout(closeTimer.current); setFocus(true) }} onBlur={() => { closeTimer.current = setTimeout(() => setFocus(false), 250) }} />
       {list.length > 0 && (
-        <ul role="listbox" aria-label={t('Titoli già usati')} className="mt-1 overflow-hidden rounded-xl border border-line bg-bg">
+        <ul role="listbox" aria-label={t('Titoli già usati')} className="glass-strong mt-1 overflow-hidden rounded-2xl">
           {list.map((t) => (
             <li key={t} role="option" aria-selected={false}>
               <button type="button" className="block w-full truncate px-3 py-2 text-left text-[15px] hover:bg-line/50 active:bg-line/70"

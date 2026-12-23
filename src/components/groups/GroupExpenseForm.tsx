@@ -105,7 +105,7 @@ export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDel
   return (
     <Sheet open onClose={onClose} title={tx ? t('Modifica spesa') : t('Nuova spesa')} onSave={save} footer={
       tx && onDelete ? <button className="btn-danger w-full" aria-label={t('Elimina')} onClick={() => void remove()}><Trash2 size={18} /></button> : undefined}>
-      <div className="relative my-3 rounded-2xl bg-bg p-4 text-center">
+      <div className="relative my-3 form-group p-4 text-center">
         <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo in euro')} testId="gx-amount" className="text-exp" />
       </div>
       <Field label={t('Titolo')}><input className="input" data-testid="gx-title" placeholder={t('Es. Cena al ristorante')} value={title} onChange={(e) => { setTitle(e.target.value); setError('') }} /></Field>

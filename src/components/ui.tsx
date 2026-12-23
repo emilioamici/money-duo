@@ -50,8 +50,8 @@ export function Sheet({ open, onClose, title, children, footer, onSave, full = f
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center">
       <m.div className="absolute inset-0 bg-ink/30 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: closing ? 0 : 1 }} transition={{ duration: 0.2 }} onClick={close} />
-      <m.div style={{ y: dragY }} className="relative flex w-full justify-center md:max-w-lg">
-        <m.div role="dialog" aria-modal="true" aria-label={title} className={`glass-strong relative flex w-full flex-col md:max-h-[92dvh] md:rounded-2xl ${full ? 'h-[100dvh] max-h-[100dvh] rounded-none md:h-auto' : 'max-h-[92dvh] rounded-t-2xl'}`}
+      <m.div style={{ y: dragY }} className={`relative flex w-full justify-center md:max-w-lg ${full ? '' : 'px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:p-0'}`}>
+        <m.div role="dialog" aria-modal="true" aria-label={title} className={`glass-strong relative flex w-full flex-col md:max-h-[92dvh] md:rounded-[32px] ${full ? 'h-[100dvh] max-h-[100dvh] rounded-none md:h-auto' : 'max-h-[calc(92dvh-0.5rem)] rounded-[32px]'}`}
           style={{ transformOrigin: '50% 100%' }} initial={{ y: 60, scale: 0.94, opacity: 0 }} animate={closing ? { y: '100%', scale: 0.96, opacity: 0 } : { y: 0, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 340, damping: 28 }}
           onAnimationComplete={() => { if (closingRef.current) onClose() }}>
           <div className={`flex cursor-grab touch-none justify-center pb-1 ${full ? 'pt-safe md:pt-3' : 'pt-3'}`} data-testid="sheet-handle" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
@@ -64,13 +64,14 @@ export function Sheet({ open, onClose, title, children, footer, onSave, full = f
               <button onClick={onSave} aria-label={t('Salva')} data-testid="sheet-save" className="btn-primary shrink-0 p-2.5"><Check size={20} /></button>
             </div>
           ) : (
-            <div className="flex items-center justify-between px-5 pb-2">
-              <h2 className="text-lg font-bold">{title}</h2>
-              <button onClick={close} aria-label={t('Chiudi')} className="icon-btn text-muted"><X size={20} /></button>
+            <div className="flex items-center justify-between gap-2 px-4 pb-2">
+              <span className="w-10 shrink-0" aria-hidden />
+              <h2 className="min-w-0 flex-1 truncate text-center text-base font-bold">{title}</h2>
+              <button onClick={close} aria-label={t('Chiudi')} className="tool-btn shrink-0"><X size={20} /></button>
             </div>
           )}
           <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">{children}</div>
-          {footer && <div className="pb-safe border-t border-line/70 px-5 py-3">{footer}</div>}
+          {footer && <div className={`border-t border-ink/10 px-5 py-3 ${full ? 'pb-safe' : ''}`}>{footer}</div>}
         </m.div>
       </m.div>
     </div>,
@@ -113,8 +114,8 @@ export function Toggle({ checked, onChange, label, hint, testId }: { checked: bo
         {hint && <span className="block text-xs text-muted">{hint}</span>}
       </span>
       {/* il cursore è di vetro (lente) e si allarga mentre lo tocchi: il controllo «prende» il vetro quando è attivo */}
-      <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-300 ${checked ? 'bg-brand' : 'trough'}`}>
-        <span className={`lens absolute top-0.5 h-5 rounded-full transition-all duration-300 [transition-timing-function:var(--spring)] group-active:w-6 ${checked ? 'left-[22px] w-5 group-active:left-[18px]' : 'left-0.5 w-5'}`} />
+      <span className={`relative h-7 w-[3.25rem] shrink-0 rounded-full transition-colors duration-300 ${checked ? 'bg-brand' : 'trough'}`}>
+        <span className={`lens absolute top-0.5 h-6 !bg-white rounded-full transition-all duration-500 [transition-timing-function:var(--spring)] group-active:scale-110 group-active:w-9 ${checked ? 'left-[1.375rem] w-7 group-active:left-[0.875rem]' : 'left-0.5 w-7'}`} />
       </span>
     </button>
   )
