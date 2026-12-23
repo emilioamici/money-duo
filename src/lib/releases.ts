@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.0.3', date: '2026-12-23',
+    it: [
+      'In alto a sinistra nella Home ora ci sono Mochi e Zenitsu insieme.',
+      'Lo stato della sincronizzazione è diventato un bottone tondo con la sola nuvoletta, accanto agli altri in alto a destra: il colore dice se è tutto a posto, toccalo per i dettagli.',
+    ],
+    en: [
+      'Mochi and Zenitsu now sit together in the top left of Home.',
+      'The sync status is now a round button with just the cloud icon, next to the others at the top right: its colour tells you if everything is fine, tap it for details.',
+    ],
+  },
+  {
     version: '4.0.1', date: '2026-12-23',
     it: [
       'Mochi e Zenitsu non stanno più sopra le schede di Home, Conti, dettaglio del conto, saldi e Impostazioni: più spazio ai tuoi numeri, come chiedono le linee guida Apple.',

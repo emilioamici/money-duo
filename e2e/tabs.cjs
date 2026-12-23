@@ -11,7 +11,8 @@ run(async (b) => {
   const nav = p.getByRole('navigation')
   await nav.waitFor({ timeout: 10000 })
   ok(await nav.getByRole('button').count() === 5, 'telefono: la barra in basso ha 5 schede')
-  ok(await p.getByText('Offline').first().isVisible(), 'senza rete l’app si apre con i dati sul dispositivo e lo dice («Offline»)')
+  ok(await p.getByRole('button', { name: /Stato sincronizzazione: Offline/ }).first().isVisible(), 'senza rete l’app si apre con i dati sul dispositivo e lo dice (bottone sync «Offline»)')
+  ok(await p.locator('img[data-mascot="pair"]').first().isVisible(), 'in alto a sinistra ci sono Mochi e Zenitsu')
   for (const name of TABS.slice(1)) {
     await nav.getByRole('button', { name, exact: true }).click()
     const h = p.getByRole('heading', { level: 1, name, exact: true })

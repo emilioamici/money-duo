@@ -85,17 +85,18 @@ export function SyncChip({ onClick }: { onClick: () => void }) {
   const { sync } = useApp()
   if (sync.status === 'off') return null
   const cfg = {
-    synced: { icon: <Cloud size={16} />, cls: 'text-inc', label: t('Sincronizzato') },
-    syncing: { icon: <Loader2 size={16} className="animate-spin" />, cls: 'text-brand', label: t('Sync…') },
-    pending: { icon: <Cloud size={16} />, cls: 'text-brand', label: t('Da inviare') },
-    offline: { icon: <CloudOff size={16} />, cls: sync.dirty ? 'text-brand' : 'text-muted', label: sync.dirty ? t('Offline · da inviare') : t('Offline') },
-    auth: { icon: <CloudAlert size={16} />, cls: 'text-exp', label: t('Riconnetti') },
-    error: { icon: <CloudAlert size={16} />, cls: 'text-exp', label: t('Errore') },
+    synced: { icon: <Cloud size={20} />, cls: 'text-inc', label: t('Sincronizzato') },
+    syncing: { icon: <Loader2 size={20} className="animate-spin" />, cls: 'text-brand', label: t('Sync…') },
+    pending: { icon: <Cloud size={20} />, cls: 'text-brand', label: t('Da inviare') },
+    offline: { icon: <CloudOff size={20} />, cls: sync.dirty ? 'text-brand' : 'text-muted', label: sync.dirty ? t('Offline · da inviare') : t('Offline') },
+    auth: { icon: <CloudAlert size={20} />, cls: 'text-exp', label: t('Riconnetti') },
+    error: { icon: <CloudAlert size={20} />, cls: 'text-exp', label: t('Errore') },
     off: { icon: null, cls: '', label: '' },
   }[sync.status]
+  // come in fm-coach: un bottone tondo di vetro con dentro solo l'icona; lo stato resta nel nome per VoiceOver e nel suggerimento
   return (
-    <button onClick={sync.status === 'auth' ? () => void engine.signIn().catch(() => undefined) : onClick} className={`flex items-center gap-1.5 glass rounded-full px-3 py-1.5 text-xs font-semibold ${cfg.cls}`} aria-label={t('Stato sincronizzazione')}>
-      {cfg.icon}{cfg.label}
+    <button onClick={sync.status === 'auth' ? () => void engine.signIn().catch(() => undefined) : onClick} className={`tool-btn ${cfg.cls}`} aria-label={`${t('Stato sincronizzazione')}: ${cfg.label}`} title={cfg.label} data-testid="sync-btn" data-status={sync.status}>
+      {cfg.icon}
     </button>
   )
 }
