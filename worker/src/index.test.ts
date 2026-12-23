@@ -23,7 +23,7 @@ function device(host = 'fcm.googleapis.com') {
 }
 
 let env: Env, kv: MemKV
-let tokens: Record<string, { email: string; files: string[] }>
+let tokens: Record<string, { email: string; files: string[]; readOnly?: boolean }>
 let pushed: Array<{ url: string; headers: Record<string, string>; body: Uint8Array }>
 let pushStatus: Record<string, number>
 
@@ -44,7 +44,7 @@ beforeEach(async () => {
       if (!t) return new Response('{}', { status: 401 })
       if (url.includes('/about')) return Response.json({ user: { emailAddress: t.email } })
       const id = /files\/([^?]+)/.exec(url)![1]
-      return t.files.includes(id) ? Response.json({ id }) : new Response('{}', { status: 404 })
+      return t.files.includes(id) ? Response.json({ id, capabilities: { canEdit: !t.readOnly } }) : new Response('{}', { status: 404 })
     }
     pushed.push({ url, headers: init!.headers as Record<string, string>, body: init!.body as Uint8Array })
     return new Response(null, { status: pushStatus[url] ?? 201 })
@@ -129,6 +129,17 @@ describe('/notify', () => {
     const r = await call('/notify', { fileId: FILE, recipients: ['anna@example.com'], title: 'T', body: 'B' })
     expect((await r.json() as { sent: number }).sent).toBe(0)
     expect(pushed).toHaveLength(0)
+  })
+  it('chi può solo leggere il file non può far inviare notifiche', async () => {
+    tokens['tok-lettore'] = { email: 'lettore@example.com', files: [FILE], readOnly: true }
+    await sub('tok-anna', device())
+    expect((await call('/notify', { fileId: FILE, recipients: ['anna@example.com'], title: 'Finto avviso', body: 'Paga qui' }, 'tok-lettore')).status).toBe(403)
+    expect(pushed).toHaveLength(0)
+  })
+  it('un corpo più grande del limite si interrompe anche senza Content-Length', async () => {
+    const big = new ReadableStream<Uint8Array>({ pull(c) { c.enqueue(new TextEncoder().encode('x'.repeat(4000))) } })
+    const r = await worker.fetch(new Request('https://push.example.workers.dev/notify', { method: 'POST', headers: { Origin: ORIGIN, Authorization: 'Bearer tok-emilio' }, body: big, duplex: 'half' } as RequestInit), env)
+    expect(r.status).toBe(413)
   })
   it('chi non ha accesso al file non può far inviare notifiche', async () => {
     await sub('tok-anna', device())
