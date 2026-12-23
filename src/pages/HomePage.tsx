@@ -3,6 +3,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, CircleX, Receipt, ScanBarcode, 
 import { useApp } from '../store/AppProvider'
 import { ALL_TIME, countFilters, emptyFilters, filterTransactions, periodRange, summarize, countsInTotals, totalsViewer } from '../lib/calc'
 import { PeriodPicker, SyncChip } from '../components/Nav'
+import { MascotImg } from '../components/Mascots'
 import type { Scope } from '../lib/calc'
 import { monthLabel } from '../lib/format'
 import { TxGroups } from '../components/TxGroups'
@@ -44,8 +45,9 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
       {/* strato di navigazione (vetro): gruppi di simboli in alto, titolo grande, ricerca che si apre al posto del titolo */}
       <div className="space-y-3 px-4 pb-4 pt-safe">
         <div className="flex items-center justify-between gap-2 pt-3">
-          <SyncChip onClick={onOpenSync} />
+          <MascotImg kind="pair" className="h-11 w-auto" />
           <div className="ml-auto flex items-center gap-2">
+            <SyncChip onDetails={onOpenSync} />
             <div className="glass-group">
               <button className="tool-btn" aria-label={t('Cerca')} aria-expanded={search} onClick={() => setSearch(true)}><Search size={20} /></button>
               <button className="tool-btn" aria-label={t('Filtri')} onClick={() => setFiltering(true)}>
