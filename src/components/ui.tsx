@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { Check, ChevronDown, X } from 'lucide-react'
 import type { Member } from '../types'
 import { useApp } from '../store/AppProvider'
-import { MascotImg } from './Mascots'
+import { MascotImg, type Mascot } from './Mascots'
 import { t } from '../i18n'
 import { isGroupIcon } from '../lib/groupIcon'
 
@@ -177,10 +177,10 @@ export function MembersBadge({ ids }: { ids: string[] }) {
   return <span className={`max-w-[12rem] truncate rounded-full px-2 py-0.5 text-[11px] font-semibold ${shared ? 'bg-inc/15 text-inc' : 'bg-trf/15 text-trf'}`}>{text}</span>
 }
 
-export function EmptyState({ title, text, action }: { icon?: ReactNode; title: string; text?: string; action?: ReactNode }) {
+export function EmptyState({ title, text, action, mascot = 'sleep' }: { icon?: ReactNode; title: string; text?: string; action?: ReactNode; /** posa dei gattini: dormono se non c'è nulla, cercano con la lente se una ricerca non trova nulla */ mascot?: Mascot }) {
   return (
     <div className="flex flex-col items-center px-6 py-10 text-center">
-      <MascotImg kind="pair" className="mb-3 w-36" />
+      <MascotImg kind={mascot} className="mb-3 w-40" />
       <p className="font-semibold">{title}</p>
       {text && <p className="mt-1 max-w-xs text-sm text-muted">{text}</p>}
       {action && <div className="mt-4">{action}</div>}

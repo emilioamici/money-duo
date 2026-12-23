@@ -75,7 +75,7 @@ export function MemberBalances() {
         quick={head && head.tone === 'debit' && payTo(head.debt.creditor)
           ? <button className="btn-soft w-full" onClick={() => payPaypal(head.debt)} aria-label={t('Paga {name} con PayPal', { name: nameOf(head.debt.creditor) })}><Wallet size={18} />{t('Paga {name} con PayPal', { name: nameOf(head.debt.creditor) })} · {formatMoney(head.debt.amount)}</button>
           // conti saldati: è il momento in cui festeggiano i due gattini (HIG Branding: il marchio solo dove aggiunge qualcosa)
-          : !head ? <div className="flex justify-center" data-testid="debts-settled-mascot"><MascotImg kind="pair" className="h-16 w-auto" /></div> : undefined}
+          : !head ? <div className="flex justify-center" data-testid="debts-settled-mascot"><MascotImg kind="party" className="h-24 w-auto" /></div> : undefined}
         sub={others > 0 ? <span className="text-muted">{others === 1 ? t('+ 1 altro saldo') : t('+ {n} altri saldi', { n: others })}</span> : undefined}>
         <DebtList list={totalDebts} actions />
         {groupRows.length > 0 && (

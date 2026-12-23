@@ -44,7 +44,7 @@ export function AppLock() {
   const detach = () => { forgetLock(); void engine.signOut(); resetLocal() }
   return (
     <div role="dialog" aria-modal="true" aria-label={t('App bloccata')} data-testid="app-lock" className="fixed inset-0 z-[110] flex flex-col items-center justify-center overflow-y-auto bg-bg px-6 py-10 text-center">
-      <MascotImg kind="pair" className="mx-auto mb-4 w-44" />
+      <MascotImg kind="lock" className="mx-auto mb-4 w-48" />
       <h1 className="text-3xl font-extrabold tracking-tight">Money <span className="text-brand">Duo</span></h1>
       <p className="mt-2 text-sm text-muted">{t('App bloccata')}</p>
       <div className="glass-strong mt-8 w-full max-w-sm space-y-3 p-5">

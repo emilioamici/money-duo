@@ -84,7 +84,7 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
         )}
 
         {txs.length === 0 ? (
-          <div className="card"><EmptyState icon={<Receipt size={28} />} title={t('Nessuna transazione')} text={view.q || nFilters ? t('Nessun risultato per questa ricerca o questi filtri.') : t('Non ci sono movimenti in questo periodo.')}
+          <div className="card"><EmptyState icon={<Receipt size={28} />} mascot={view.q || nFilters ? 'search' : 'sleep'} title={t('Nessuna transazione')} text={view.q || nFilters ? t('Nessun risultato per questa ricerca o questi filtri.') : t('Non ci sono movimenti in questo periodo.')}
             action={<button className="btn-primary" onClick={() => openTx()}>{t('Aggiungi transazione')}</button>} /></div>
         ) : (
           <>
