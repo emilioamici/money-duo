@@ -12,6 +12,8 @@ import { ask } from './dialogs'
 import { useTxActions } from './txActions'
 import { SwipeRow } from './SwipeRow'
 import { WalletMark } from './WalletBadge'
+import { AccountBadge } from './AccountBadge'
+import { hasAccountIcon } from '../lib/accountIcon'
 
 /**
  * Riga della lista: scorrendola verso sinistra compaiono «Modifica», «Copia» ed «Elimina».
@@ -34,9 +36,8 @@ export function TransactionRow({ tx, onPick, pickDisabled }: { tx: Transaction; 
 
   const title = tx.title || (tx.type === 'transfer' ? t('Trasferimento') : cat?.name ?? (tx.type === 'income' ? t('Entrata') : t('Uscita')))
   const accName = (a?: typeof from) => (!a ? '?' : visibleTo(db, a, me?.id ?? null) ? a.name : t('Conto privato'))
-  const sub = tx.type === 'transfer'
-    ? `${accName(from)} → ${accName(to)}`
-    : [parent ? `${parent.name} › ${cat?.name}` : cat?.name, accName(from) + (extraAccounts > 0 ? ` +${extraAccounts}` : '')].filter(Boolean).join(' · ')
+  // con un logo o un'icona scelti, al posto del nome del conto c'è il suo badge (il nome resta come etichetta per chi legge lo schermo)
+  const accLabel = (a?: typeof from) => (a && visibleTo(db, a, me?.id ?? null) && hasAccountIcon(a) ? <AccountBadge account={a} size={18} /> : accName(a))
   const badge = isSplit(tx)
     ? `${t('Split')} · ${tx.participants.length}${payerIds.length ? ` · ${payerIds.map(nameOf).join(' + ')}` : ''}`
     : tx.type !== 'transfer' && tx.paidBy && !(from?.members.length === 1 && from.members[0] === tx.paidBy) ? t('Pagato da {name}', { name: nameOf(tx.paidBy) }) : ''
@@ -62,7 +63,9 @@ export function TransactionRow({ tx, onPick, pickDisabled }: { tx: Transaction; 
           {tx.pending && <AlertTriangle size={15} className="shrink-0 text-warn" aria-label={t(tx.pending === 'complete' ? 'Da completare' : 'Da approvare')} />}
           <span className="truncate">{title}</span>
         </span>
-        <span className="block truncate text-xs text-muted">{timeLabel(tx.date)} · {tx.type === 'transfer' ? sub : accName(from) + (extraAccounts > 0 ? ` +${extraAccounts}` : '')}</span>
+        <span className="block truncate text-xs text-muted">{timeLabel(tx.date)} · {tx.type === 'transfer'
+          ? <span className="inline-flex items-center gap-1 align-middle">{accLabel(from)} → {accLabel(to)}</span>
+          : <span className="inline-flex items-center gap-1 align-middle">{accLabel(from)}{extraAccounts > 0 && ` +${extraAccounts}`}</span>}</span>
         {tx.pending && <span data-testid="pending-chip" className="mt-0.5 inline-block rounded-lg bg-warn/20 px-2 py-0.5 text-[11px] font-bold leading-tight text-warn">{t(tx.pending === 'complete' ? 'Da completare' : 'Da approvare')}</span>}
       </span>
       <span className="flex max-w-[52%] shrink-0 flex-col items-end gap-1">

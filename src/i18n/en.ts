@@ -1,5 +1,11 @@
 /** Traduzioni in inglese. La chiave è il testo italiano usato nel codice con `t('…')`; i segnaposto {nome} e i <b>…</b> devono coincidere. */
 export const EN: Record<string, string> = {
+  "Non trovo il logo di «{name}»: carica un logo oppure scegli colore e icona.": "I cannot find the logo of «{name}»: upload a logo or pick a colour and icon.",
+  "Non riesco a contattare il servizio dei loghi (rete assente o servizio occupato): riprova più tardi, oppure carica un logo o scegli colore e icona.": "I cannot reach the logo service (no network or service busy): try again later, or upload a logo or pick a colour and icon.",
+  "Non riesco a leggere questa immagine.": "I cannot read this image.",
+  "Logo o icona": "Logo or icon",
+  "Carica logo": "Upload logo",
+  "Tocca il logo giusto.": "Tap the right logo.",
   "Navigazione": "Navigation",
   "Sblocco annullato o non riuscito: riprova.": "Unlock cancelled or failed: try again.",
   "Non riesco a sbloccare con questo dispositivo.": "I cannot unlock with this device.",
