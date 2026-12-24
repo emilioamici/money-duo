@@ -17,6 +17,19 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.5', date: '2026-12-24',
+    it: [
+      'La ricerca del logo di un conto (e di una carta) ora cerca anche le singole parole del nome, non solo il nome completo.',
+      'Oltre al logo ufficiale, trova l\'icona dell\'app collegata (dall\'App Store), di solito più aggiornata.',
+      'Più risultati tra cui scegliere, con il nome sotto a ognuno.',
+    ],
+    en: [
+      'Looking up the logo of an account (or a card) now also searches the single words of the name, not just the full name.',
+      'Besides the official logo, it finds the related app icon (from the App Store), which is usually more up to date.',
+      'More results to choose from, with the name under each one.',
+    ],
+  },
+  {
     version: '4.1.4', date: '2026-12-24',
     it: [
       'Ogni conto può avere un logo: quando lo crei o lo modifichi lo cerchi online con il nome, oppure carichi un\'immagine.',

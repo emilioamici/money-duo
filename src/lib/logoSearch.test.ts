@@ -1,7 +1,26 @@
 import { describe, expect, it } from 'vitest'
-import { parseLogoFile, parseSearch, parseThumbs } from './logoSearch'
+import { parseAppStore, parseLogoFile, parseSearch, parseThumbs, searchTerms } from './logoSearch'
 import { parseDb } from './merge'
 import { createFamilyDb } from './defaults'
+
+describe('ricerca del logo: testi e App Store', () => {
+  it('cerca il nome completo e le singole parole utili, senza parole generiche', () => {
+    expect(searchTerms('Conto Revolut Personale')).toEqual(['Conto Revolut Personale', 'revolut'])
+    expect(searchTerms('Banca Sella  Risparmio')).toEqual(['Banca Sella Risparmio', 'sella'])
+    expect(searchTerms('N26')).toEqual(['N26'])
+    expect(searchTerms('Intesa Sanpaolo')).toEqual(['Intesa Sanpaolo', 'intesa', 'sanpaolo'])
+    expect(searchTerms(' x ')).toEqual([])
+  })
+  it('legge le app e le loro icone, solo da server di Apple', () => {
+    const hits = parseAppStore({ results: [
+      { trackId: 1, trackName: 'Revolut', sellerName: 'Revolut Ltd', artworkUrl512: 'https://is1-ssl.mzstatic.com/image/thumb/x/512x512bb.jpg', artworkUrl100: 'https://is1-ssl.mzstatic.com/y.jpg' },
+      { trackId: 2, trackName: 'Falsa', artworkUrl512: 'https://example.com/evil.png' },
+      { trackName: 'Senza icona' }, null,
+    ] })
+    expect(hits).toEqual([{ id: '1', label: 'Revolut', description: 'Revolut Ltd', icon: 'https://is1-ssl.mzstatic.com/image/thumb/x/512x512bb.jpg' }])
+    expect(parseAppStore(undefined)).toEqual([])
+  })
+})
 
 describe('ricerca del logo: risposte di Wikidata e Commons', () => {
   it('legge i candidati della ricerca e scarta voci senza id valido', () => {
