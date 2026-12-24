@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
@@ -14,9 +14,18 @@ const stampServiceWorker = (): Plugin => ({
   },
 })
 
+/** GitHub Pages serve 404.html per gli indirizzi sconosciuti: con una copia di index.html l'app si apre comunque. */
+const copyIndexTo404 = (): Plugin => ({
+  name: 'copy-index-to-404',
+  apply: 'build',
+  closeBundle() {
+    if (existsSync('dist/index.html')) copyFileSync('dist/index.html', 'dist/404.html')
+  },
+})
+
 // base relativa: funziona su GitHub Pages (/nome-repo/) e in locale senza configurazione.
 export default defineConfig({
   base: './',
-  plugins: [react(), stampServiceWorker()],
+  plugins: [react(), stampServiceWorker(), copyIndexTo404()],
   test: { environment: 'node' },
 })

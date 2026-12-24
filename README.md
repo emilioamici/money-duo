@@ -62,6 +62,9 @@ Scope: con il Selettore di Google configurato (`VITE_GOOGLE_API_KEY` e `VITE_GOO
 2. *Settings → Secrets and variables → Actions → Variables*: crea `VITE_GOOGLE_CLIENT_ID`.
 3. Il push su `main` esegue test + build + deploy (`.github/workflows/deploy.yml`). L'app usa percorsi relativi, quindi funziona in `https://<utente>.github.io/money-duo/` senza altre impostazioni.
 
+### Dominio personalizzato (money-duo.duoapps.it)
+DNS su Cloudflare (CNAME `money-duo` → `<utente>.github.io`, solo DNS), poi *Settings → Pages → Custom domain* e **Enforce HTTPS**. Non serve un file `CNAME` nel repo (la pubblicazione è con GitHub Actions) e l'app, con percorsi relativi, funziona alla radice. La build copia `index.html` in `404.html`. Pagine pubbliche per la verifica Google: `/info.html`, `/privacy.html`, `/termini.html`. In Google Cloud aggiungi la nuova origine **senza togliere la vecchia** finché l'accesso non è provato, e aggiorna `ALLOWED_ORIGINS` del Worker (vedi `worker/wrangler.example.toml`).
+
 > `localStorage` è condiviso da tutte le pagine della stessa origine `<utente>.github.io`. Se pubblichi altri siti sullo stesso account, valuta un dominio dedicato.
 
 ## Uso in famiglia

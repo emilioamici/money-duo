@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.7', date: '2026-12-24',
+    it: [
+      'Nuove pagine pubbliche «Che cos\'è Money Duo» e «Termini di utilizzo», raggiungibili dalla schermata di accesso.',
+    ],
+    en: [
+      'New public pages "What Money Duo is" and "Terms of use", reachable from the sign-in screen.',
+    ],
+  },
+  {
     version: '4.1.6', date: '2026-12-24',
     it: [
       'Nell\'elenco dei conti il logo (o l\'icona) del conto sta a sinistra del nome.',

@@ -352,6 +352,8 @@ export const EN: Record<string, string> = {
   "I tuoi dati vivono in questo browser e nel file su Google Drive della famiglia, e nessun dato è nel repository del codice. Se attivi le funzioni del server (notifiche, accesso persistente, ingresso con codice, Apple Wallet), un servizio Cloudflare gestito da chi ha installato l'app fa solo da tramite: non legge né conserva i dati della famiglia.": "Your data lives in this browser and in the family's file on Google Drive, and no data is in the code repository. If you turn on the server features (notifications, persistent login, joining with a code, Apple Wallet), a Cloudflare service run by whoever installed the app only acts as an intermediary: it does not read or keep the family's data.",
   "I dati restano nel Drive del capofamiglia e in questo browser. Niente pubblicità, statistiche o cookie di profilazione.": "Data stays in the head of the family's Drive and in this browser. No ads, analytics or profiling cookies.",
   "Informativa sulla privacy e sui cookie": "Privacy and cookie notice",
+  "Che cos'è Money Duo": "What Money Duo is",
+  "Termini di utilizzo": "Terms of use",
   "Non riesco a copiare: tieni premuto sul testo e copialo a mano.": "I cannot copy: press and hold the text and copy it by hand.",
   "Entra nella famiglia «{name}» su Money Duo: apri il link e accedi con il tuo account Google.": "Join the family “{name}” on Money Duo: open the link and sign in with your Google account.",
   "Link d'invito copiato.": "Invitation link copied.",

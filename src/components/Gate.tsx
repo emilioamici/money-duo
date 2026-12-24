@@ -233,6 +233,7 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
       </div>
       <p className="mt-6 text-center text-xs text-muted">{t('I dati restano nel Drive del capofamiglia e in questo browser. Niente pubblicità, statistiche o cookie di profilazione.')}</p>
       <p className="mt-2 text-center text-xs"><a className="font-semibold text-brand" href="./privacy.html" target="_blank" rel="noopener" data-testid="gate-privacy-link">{t('Informativa sulla privacy e sui cookie')}</a></p>
+      <p className="mt-1 text-center text-xs text-muted"><a className="underline" href="./info.html" target="_blank" rel="noopener" data-testid="gate-info-link">{t('Che cos\'è Money Duo')}</a> · <a className="underline" href="./termini.html" target="_blank" rel="noopener" data-testid="gate-terms-link">{t('Termini di utilizzo')}</a></p>
       {picking && <FolderPicker onClose={() => setPicking(false)} onPick={(f) => { setFolder(f); setPicking(false) }} />}
     </div>
   )
