@@ -10,6 +10,7 @@ import { moveAccount, setAccountExcluded, setAccountHidden } from '../lib/mutati
 import { AccountForm, GROUP_LABEL } from '../components/AccountForm'
 import { EmptyState, MembersBadge, Toggle } from '../components/ui'
 import { SwipeRow } from '../components/SwipeRow'
+import { AccountBadge } from '../components/AccountBadge'
 import { AccountDetail } from '../components/AccountDetail'
 import { Panel } from '../components/Panel'
 import type { Account, AccountGroup } from '../types'
@@ -94,11 +95,15 @@ export function AccountsPage() {
                 { label: a.excludeFromTotal ? 'Includi' : 'Escludi', ariaLabel: a.excludeFromTotal ? 'Includi nel totale' : 'Escludi dal totale', icon: a.excludeFromTotal ? <CircleCheck size={18} /> : <CircleSlash size={18} />, className: 'bg-trf', onClick: () => commit((d) => setAccountExcluded(d, a.id, !a.excludeFromTotal)) },
                 { label: a.hidden ? 'Mostra' : 'Nascondi', ariaLabel: a.hidden ? 'Mostra conto' : 'Nascondi conto', icon: a.hidden ? <Eye size={18} /> : <EyeOff size={18} />, className: 'bg-exp', onClick: () => commit((d) => setAccountHidden(d, a.id, !a.hidden)) },
               ]}>
+              <AccountBadge account={a} size={36} />
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 break-words font-semibold">{a.name}</span>
-                <span className="mt-0.5 flex flex-wrap items-center gap-1.5"><MembersBadge ids={a.members} />{a.forPayments && <span className="rounded-full bg-line px-2 py-0.5 text-[11px] font-semibold text-muted">{t('Pagamenti')}</span>}{a.splitAccount && <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-semibold text-brand">{t('Conto Split')}</span>}{a.excludeFromTotal && <span className="inline-flex items-center rounded-full bg-line p-0.5 text-muted" role="img" aria-label={t('fuori dal totale')} title={t('fuori dal totale')}><CircleSlash size={12} /></span>}</span>
+                <span className="mt-0.5 flex flex-wrap items-center gap-1.5"><MembersBadge ids={a.members} />{a.forPayments && <span className="rounded-full bg-line px-2 py-0.5 text-[11px] font-semibold text-muted">{t('Pagamenti')}</span>}{a.splitAccount && <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-semibold text-brand">{t('Conto Split')}</span>}</span>
               </span>
-              <span className={`shrink-0 font-bold tabular-nums ${(bal[a.id] ?? 0) < 0 ? 'text-exp' : ''}`}>{formatMoney(bal[a.id] ?? 0)}</span>
+              <span className="flex shrink-0 flex-col items-end gap-0.5">
+                {a.excludeFromTotal && <span className="inline-flex items-center rounded-full bg-line p-0.5 text-muted" role="img" aria-label={t('fuori dal totale')} title={t('fuori dal totale')}><CircleSlash size={12} /></span>}
+                <span className={`font-bold tabular-nums ${(bal[a.id] ?? 0) < 0 ? 'text-exp' : ''}`}>{formatMoney(bal[a.id] ?? 0)}</span>
+              </span>
             </SwipeRow>
           )
           return (
