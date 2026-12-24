@@ -17,7 +17,7 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
-    version: '4.1.3', date: '2026-12-24',
+    version: '4.1.4', date: '2026-12-24',
     it: [
       'Ogni conto può avere un logo: quando lo crei o lo modifichi lo cerchi online con il nome, oppure carichi un\'immagine.',
       'In alternativa scegli un colore e un\'icona per il conto, nello stesso stile di FM Coach.',
