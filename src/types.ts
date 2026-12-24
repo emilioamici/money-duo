@@ -79,6 +79,11 @@ export interface Account {
    * (chi non ne ha segnato nessuno li vede tutti). Assente = non segnato.
    */
   forPayments?: boolean
+  /** logo del conto: immagine piccola (data URL), cercata online o caricata. Ha la precedenza su colore e icona */
+  logo?: string
+  /** in alternativa al logo: colore (chiave di ACCOUNT_COLORS) e icona (chiave di ACCOUNT_GLYPH_KEYS) del badge */
+  color?: string
+  icon?: string
   hidden: boolean
   order: number
   /** membro che ha creato / modificato per ultimo il conto (serve alle notifiche) */

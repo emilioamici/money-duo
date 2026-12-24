@@ -4,6 +4,7 @@ import { nowIso, uid } from './ids'
 import { MEMBER_COLORS } from './defaults'
 import { t as tr } from '../i18n'
 import { isDataImage, isGroupIcon, RECEIPT_MAX_CHARS } from './groupIcon'
+import { isAccountColor, isAccountGlyph, isAccountLogo } from './accountIcon'
 
 type Rec = { id: string; updatedAt: string }
 const EPOCH = '1970-01-01T00:00:00.000Z'
@@ -219,6 +220,9 @@ export function parseDb(input: unknown): Db {
     ...(x.splitAccount === true ? { splitAccount: true } : {}),
     ...(strArr(x.settleFrom).length ? { settleFrom: strArr(x.settleFrom) } : {}),
     ...(x.forPayments === true ? { forPayments: true } : {}),
+    ...(isAccountLogo(x.logo) ? { logo: x.logo } : {}),
+    ...(isAccountColor(x.color) ? { color: x.color } : {}),
+    ...(isAccountGlyph(x.icon) ? { icon: x.icon } : {}),
     hidden: bool(x.hidden),
     order: num(x.order, i),
     by: typeof x.by === 'string' ? x.by : null,

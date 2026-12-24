@@ -17,6 +17,19 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.3', date: '2026-12-24',
+    it: [
+      'Ogni conto può avere un logo: quando lo crei o lo modifichi lo cerchi online con il nome, oppure carichi un\'immagine.',
+      'In alternativa scegli un colore e un\'icona per il conto, nello stesso stile di FM Coach.',
+      'Nelle transazioni, al posto del nome del conto compare il suo badge con il logo o l\'icona (i conti senza logo né icona mostrano ancora il nome).',
+    ],
+    en: [
+      'Every account can have a logo: when you create or edit it, look it up online by name or upload an image.',
+      'Alternatively, pick a colour and an icon for the account, in the same style as FM Coach.',
+      'In transactions, the account name is replaced by its badge with the logo or icon (accounts with no logo or icon still show the name).',
+    ],
+  },
+  {
     version: '4.1.2', date: '2026-12-24',
     it: [
       'Nuovo aspetto in stile Material 3 Expressive: colori generati dall\'arancio di Mochi, carattere Google Sans Flex, angoli e animazioni più morbidi.',

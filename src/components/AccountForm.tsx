@@ -6,6 +6,7 @@ import { nowIso, uid } from '../lib/ids'
 import { accountInUse, deleteAccount, nextOrder, saveAccount, saveTransaction } from '../lib/mutations'
 import { accountBalances, sortedAccounts, visibleTo } from '../lib/calc'
 import { Field, MemberChips, Sheet, Toggle } from './ui'
+import { AccountIconPicker } from './AccountBadge'
 import { ask } from './dialogs'
 import { t } from '../i18n'
 
@@ -22,6 +23,7 @@ export function AccountForm({ account, onClose }: { account?: Account; onClose: 
   // «Modifica saldo attuale»: si scrive il saldo reale e l'app registra la differenza come «Rettifica saldo»
   const currentBalance = useMemo(() => (account ? accountBalances(db)[account.id] ?? 0 : 0), [db, account])
   const [balance, setBalance] = useState(account ? centsToInput(currentBalance) : '')
+  const [look, setLook] = useState<{ logo?: string; color?: string; icon?: string }>({ logo: account?.logo, color: account?.color, icon: account?.icon })
   const [exclude, setExclude] = useState(account?.excludeFromTotal ?? false)
   const [hidden, setHidden] = useState(account?.hidden ?? false)
   const [split, setSplit] = useState(account?.splitAccount ?? false)
@@ -41,7 +43,7 @@ export function AccountForm({ account, onClose }: { account?: Account; onClose: 
     const accId = account?.id ?? uid()
     commit((d) => {
       const withAcc = saveAccount(d, {
-      id: accId, name: name.trim(), group, members: everyone ? [] : ids, initialBalance: account?.initialBalance ?? 0, excludeFromTotal: exclude, splitAccount: split && !everyone && ids.length === 1, ...(payments ? { forPayments: true } : {}), ...(group === 'credit' && settleFrom.length ? { settleFrom } : {}), hidden,
+      id: accId, name: name.trim(), group, members: everyone ? [] : ids, initialBalance: account?.initialBalance ?? 0, excludeFromTotal: exclude, splitAccount: split && !everyone && ids.length === 1, ...(payments ? { forPayments: true } : {}), ...(look.logo ? { logo: look.logo } : { ...(look.color ? { color: look.color } : {}), ...(look.icon ? { icon: look.icon } : {}) }), ...(group === 'credit' && settleFrom.length ? { settleFrom } : {}), hidden,
       order: account?.order ?? nextOrder(d.accounts), by: me?.id ?? null, createdAt: account?.createdAt ?? now, updatedAt: now,
       })
       if (diff === 0) return withAcc
@@ -67,6 +69,7 @@ export function AccountForm({ account, onClose }: { account?: Account; onClose: 
       account && !used ? <button className="btn-danger w-full" onClick={remove}>{t('Elimina')}</button> : undefined
     }>
       <Field label={t('Nome')}><input className="input" autoFocus={!account} placeholder={t('Es. Conto corrente')} value={name} onChange={(e) => setName(e.target.value)} /></Field>
+      <AccountIconPicker name={name} group={group} {...look} onChange={setLook} />
       <Field label={t('Gruppo / tipologia')}>
         <select className="input" value={group} onChange={(e) => { const g = e.target.value as AccountGroup; setGroup(g); if (!account && g === 'investment') setExclude(true) }}>
           {Object.entries(GROUP_LABEL).map(([k, v]) => <option key={k} value={k}>{t(v)}</option>)}
