@@ -4,10 +4,12 @@ main = "src/index.ts"
 compatibility_date = "2025-01-01"
 
 [vars]
-# Origine del sito (solo schema + dominio, senza /money-duo). Più origini separate da virgola.
-ALLOWED_ORIGINS = "https://<utente>.github.io,http://localhost:5173"
+# Origine del sito (solo schema + dominio, senza percorso). Più origini separate da virgola: tieni sia quella nuova
+# (https://money-duo.duoapps.it) sia la vecchia finché l'accesso sul nuovo indirizzo non è provato, e riportale qui
+# (non solo nel pannello Cloudflare), altrimenti si perdono al deploy successivo.
+ALLOWED_ORIGINS = "https://money-duo.duoapps.it,https://<utente>.github.io,http://localhost:5173"
 # Contatto inviato ai servizi di push: l'indirizzo del sito va benissimo
-VAPID_SUBJECT = "https://<utente>.github.io/money-duo/"
+VAPID_SUBJECT = "https://money-duo.duoapps.it/"
 
 # Solo per l'accesso persistente (facoltativo): ID del client OAuth di Google Cloud (è un identificativo pubblico).
 # Il client secret e SESSION_KEY NON vanno qui: si impostano con `npx wrangler secret put` (vedi README).
