@@ -38,7 +38,7 @@ export function FolderPicker({ title, onPick, onClose }: { title?: string; onPic
         {trail.map((f, i) => (
           <span key={f.id} className="flex shrink-0 items-center gap-1">
             {i > 0 && <ChevronRight size={14} className="text-muted" />}
-            <button className={`rounded-lg px-2 py-1 ${i === trail.length - 1 ? 'bg-brand/10 font-semibold text-brand' : 'text-muted hover:bg-line/50'}`} onClick={() => setTrail(trail.slice(0, i + 1))}>{f.id === 'root' ? t('Il mio Drive') : f.name}</button>
+            <button className={`rounded-lg px-2 py-1 ${i === trail.length - 1 ? 'bg-brand/10 font-semibold text-brand' : 'text-muted state-layer'}`} onClick={() => setTrail(trail.slice(0, i + 1))}>{f.id === 'root' ? t('Il mio Drive') : f.name}</button>
           </span>
         ))}
       </nav>

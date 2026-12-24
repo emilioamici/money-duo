@@ -45,7 +45,7 @@ export function AccountsPage() {
 
   return (
     <div>
-      <div className="px-4 pb-3 pt-safe"><div className="flex items-center justify-between pt-3"><h1 className="text-3xl font-extrabold tracking-tight">{t('Conti')}</h1><NotificationBell /></div></div>
+      <div className="top-app-bar px-4 pb-3 pt-safe"><div className="flex min-h-[48px] items-center justify-between pt-1"><h1 className="text-headline-medium font-semibold">{t('Conti')}</h1><NotificationBell /></div></div>
       <div className="space-y-3 px-4">
           <Panel id="accounts-liquidity" label={t('Liquidità')} icon={<Wallet size={22} />}
             headline={<span className={total < 0 ? 'text-exp' : ''}>{formatMoney(total)}</span>}
@@ -73,7 +73,7 @@ export function AccountsPage() {
           if (!items.length) return null
           return (
             <section key={g}>
-              <h2 className="mb-1.5 px-1 text-xs font-bold uppercase tracking-wide text-muted">{t(GROUP_LABEL[g])}</h2>
+              <h2 className="mb-1.5 px-1 text-xs font-bold text-muted">{t(GROUP_LABEL[g])}</h2>
               <div className="card divide-y divide-line/50 overflow-hidden">
                 {items.map((a) => (
                   <SwipeRow key={a.id} testId="account-row" className={a.hidden ? 'opacity-55' : ''} actionWidth={76}

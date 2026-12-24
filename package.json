@@ -1,7 +1,7 @@
 {
   "name": "money-duo",
   "private": true,
-  "version": "4.1.1",
+  "version": "4.1.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/google-sans-flex": "^5.3.5",
     "@zxing/browser": "0.2.1",
     "@zxing/library": "0.23.0",
     "framer-motion": "^15.0.3",

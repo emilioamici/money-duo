@@ -17,6 +17,21 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.2', date: '2026-12-24',
+    it: [
+      'Nuovo aspetto in stile Material 3 Expressive: colori generati dall\'arancio di Mochi, carattere Google Sans Flex, angoli e animazioni più morbidi.',
+      'Tema scuro neutro, tra il nero e l\'antracite, senza dominanti di colore.',
+      'Navigazione che si adatta allo schermo: barra in basso con le etichette sul telefono, barra laterale stretta sul tablet e menu laterale sul computer.',
+      'Bottoni, campi con l\'etichetta che sale quando scrivi, interruttori e selettori nuovi, con l\'onda al tocco; le conferme ora sono finestre centrate e gli avvisi compaiono in basso.',
+    ],
+    en: [
+      'New Material 3 Expressive look: colours generated from Mochi\'s orange, Google Sans Flex typeface, softer corners and animations.',
+      'Neutral dark theme, between black and anthracite, with no colour cast.',
+      'Navigation that adapts to the screen: bottom bar with labels on phones, a slim side rail on tablets and a side menu on computers.',
+      'New buttons, text fields with a label that floats up as you type, switches and selectors, with a ripple on tap; confirmations are now centred dialogs and notices appear at the bottom.',
+    ],
+  },
+  {
     version: '4.1.1', date: '2026-12-23',
     it: [
       'Impostazioni non è più una scheda nella barra in basso: la apri con il pulsante a ingranaggio in alto a destra nelle Transazioni, e torni indietro con la freccia in alto a sinistra.',

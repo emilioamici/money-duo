@@ -83,13 +83,13 @@ export function TransactionRow({ tx, onPick, pickDisabled }: { tx: Transaction; 
   if (onPick) {
     return (
       <button type="button" data-testid="pick-row" disabled={pickDisabled} onClick={() => onPick(tx)}
-        className={`flex w-full items-center gap-3 px-4 py-2 text-left transition hover:bg-line/30 active:bg-line/50 disabled:opacity-40 ${tx.pending ? 'bg-warn/10' : ''}`}>
+        className={`flex w-full items-center gap-3 px-4 py-2 text-left transition state-layer disabled:opacity-40 ${tx.pending ? 'bg-warn/10' : ''}`}>
         {content}
       </button>
     )
   }
   return (
-    <SwipeRow testId="tx-row" onTap={() => openTx({ tx })} buttonClass={`flex w-full items-center gap-3 px-4 py-2 text-left transition hover:bg-line/30 active:bg-line/50 ${tx.pending ? 'bg-warn/10' : ''}`}
+    <SwipeRow testId="tx-row" onTap={() => openTx({ tx })} buttonClass={`flex w-full items-center gap-3 px-4 py-2 text-left transition state-layer ${tx.pending ? 'bg-warn/10' : ''}`}
       actions={[
         ...(tx.pending ? [{ label: 'Approva', icon: <Check size={18} />, className: 'bg-inc', onClick: () => commit((d) => approveTransaction(d, tx.id, nowIso())) }] : []),
         { label: 'Modifica', icon: <Pencil size={18} />, className: 'bg-brand', onClick: () => openTx({ tx }) },

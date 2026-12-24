@@ -132,7 +132,7 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
     <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-5 py-10">
       <div className="mb-8 text-center">
         <MascotImg kind={reconnect ? 'offline' : 'hello'} className="mx-auto mb-3 w-48" />
-        <h1 className="text-3xl font-extrabold tracking-tight">Money <span className="text-brand">Duo</span></h1>
+        <h1 className="text-headline-medium font-semibold">Money <span className="text-brand">Duo</span></h1>
         <p className="mt-2 text-sm text-muted">{t('Spese personali e conti di famiglia, nel tuo Google Drive.')}</p>
       </div>
 
@@ -197,7 +197,7 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
               <p className="text-xs text-muted">{t('Il database sarà un file nel tuo Drive: tu sei il capofamiglia e inviti gli altri membri dalle Impostazioni.')}</p>
               <input className="input" placeholder={t('Nome della famiglia')} value={familyName} onChange={(e) => setFamilyName(e.target.value)} />
               <input className="input" placeholder={t('Il tuo nome')} value={myName} onChange={(e) => setMyName(e.target.value)} />
-              <button type="button" className="flex w-full items-center gap-3 rounded-xl border border-line px-3 py-2.5 text-left text-sm hover:bg-line/40" onClick={() => (pickerConfigured() ? void pickFolderNow() : setPicking(true))}>
+              <button type="button" className="flex w-full items-center gap-3 rounded-xl border border-line px-3 py-2.5 text-left text-sm state-layer" onClick={() => (pickerConfigured() ? void pickFolderNow() : setPicking(true))}>
                 <Folder size={18} className="shrink-0 text-brand" />
                 <span className="min-w-0 flex-1"><span className="block text-xs text-muted">{t('Cartella del database')}</span><span className="block truncate font-semibold">{folder.id === 'root' ? t('Il mio Drive') : folder.name}</span></span>
                 <span className="text-xs font-semibold text-brand">{t('Cambia')}</span>
@@ -242,7 +242,7 @@ function FileList({ files, busy, onPick }: { files: DriveFile[]; busy: boolean; 
   return (
     <div className="space-y-2">
       {files.map((f) => (
-        <button key={f.id} disabled={busy} onClick={() => onPick(f.id)} className="w-full rounded-xl border border-line p-3 text-left text-sm hover:bg-line/40">
+        <button key={f.id} disabled={busy} onClick={() => onPick(f.id)} className="w-full rounded-xl border border-line p-3 text-left text-sm state-layer">
           <p className="font-semibold">{f.name}</p>
           <p className="text-xs text-muted">{f.ownedByMe ? t('Creato da te') : t('Capofamiglia: {email}', { email: f.owners?.[0]?.emailAddress ?? t('altro account') })} · {dateTimeLabel(f.modifiedTime)}</p>
         </button>

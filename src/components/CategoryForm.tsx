@@ -59,7 +59,7 @@ export function CategoryForm({ category, type, parentId, onClose }: { category?:
       </Field>
       <Field label={t('Icona')}>
         <div className="grid grid-cols-9 gap-1">
-          {ICONS.map((i) => <button key={i} type="button" onClick={() => setIcon(i)} className={`rounded-lg p-1.5 text-xl ${icon === i ? 'bg-brand/20 ring-2 ring-brand' : 'hover:bg-line/50'}`}>{i}</button>)}
+          {ICONS.map((i) => <button key={i} type="button" onClick={() => setIcon(i)} className={`rounded-lg p-1.5 text-xl ${icon === i ? 'bg-brand/20 ring-2 ring-brand' : ' state-layer'}`}>{i}</button>)}
         </div>
       </Field>
       <Field label={t('Colore')}>

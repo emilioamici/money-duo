@@ -69,11 +69,11 @@ export function SettingsPage({ syncRef, openSync = 0, onBack }: { syncRef: React
 
   return (
     <div>
-      <div className="px-4 pb-3 pt-safe"><div className="flex items-center justify-between pt-3">
+      <div className="top-app-bar px-4 pb-3 pt-safe"><div className="flex min-h-[48px] items-center justify-between pt-1">
         {/* sul telefono Impostazioni si apre dal pulsante in alto nelle Transazioni: qui c'è il tasto per tornare indietro */}
         {onBack && <button className="tool-btn md:hidden" aria-label={t('Indietro')} data-testid="settings-back" onClick={onBack}><ChevronLeft size={22} /></button>}
         <div className="ml-auto"><NotificationBell /></div>
-      </div><h1 className="mt-2 text-3xl font-extrabold tracking-tight">{t('Impostazioni')}</h1></div>
+      </div><h1 className="mt-2 text-headline-medium font-semibold">{t('Impostazioni')}</h1></div>
       <div className="space-y-3 px-4">
           <Accordion title={t('Aspetto')} icon={<Palette size={20} />} open={!!open.look} onToggle={() => flip('look')} summary={`${t(THEME_NAME[getTheme()])} · ${LANG_SHORT[getLangPref()]}`}>
             <AppearanceCard />
@@ -109,12 +109,12 @@ export function SettingsPage({ syncRef, openSync = 0, onBack }: { syncRef: React
         )}
 
         <button className="card flex w-full items-center gap-3 p-4 text-left" onClick={() => setSub('cats')}>
-          <Tags className="text-brand" /><span className="flex-1"><span className="block font-bold">{t('Categorie e sottocategorie')}</span><span className="text-xs text-muted">{t('Aggiungi, modifica, nascondi o mostra')}</span></span><ChevronRight className="text-muted" />
+          <Tags className="text-brand" /><span className="flex-1"><span className="block text-title-medium">{t('Categorie e sottocategorie')}</span><span className="text-xs text-muted">{t('Aggiungi, modifica, nascondi o mostra')}</span></span><ChevronRight className="text-muted" />
         </button>
 
 
         <a className="card flex w-full items-center gap-3 p-4 text-left" href="./privacy.html" target="_blank" rel="noopener" data-testid="privacy-link">
-          <ShieldCheck className="text-brand" /><span className="flex-1"><span className="block font-bold">{t('Privacy e contatti')}</span><span className="text-xs text-muted">{t('Dove stanno i tuoi dati e come scriverci')}</span></span><ChevronRight className="text-muted" />
+          <ShieldCheck className="text-brand" /><span className="flex-1"><span className="block text-title-medium">{t('Privacy e contatti')}</span><span className="text-xs text-muted">{t('Dove stanno i tuoi dati e come scriverci')}</span></span><ChevronRight className="text-muted" />
         </a>
 
         <Accordion title={t('Backup e dati')} icon={<Database size={20} />} open={!!open.data} onToggle={() => flip('data')}

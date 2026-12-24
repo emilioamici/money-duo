@@ -58,7 +58,7 @@ export function GroupsHome({ guest = false, embedded = false, onFamily, top, hid
   const old = sorted.filter((g) => g.archived && !g.pending)
   const item = (g: (typeof groups)[number]) => (
     <li key={g.id} className="card overflow-hidden" data-testid="group-item" data-pinned={g.pinned ? '1' : undefined}>
-      <SwipeRow testId="group-open" onTap={() => setOpenId(g.id)} buttonClass="flex w-full min-w-0 items-center gap-3 p-4 text-left active:bg-line/30" actionWidth={76}
+      <SwipeRow testId="group-open" onTap={() => setOpenId(g.id)} buttonClass="flex w-full min-w-0 items-center gap-3 p-4 text-left state-layer" actionWidth={76}
         actions={[
           { label: g.pinned ? 'Stacca' : 'Fissa', ariaLabel: g.pinned ? 'Togli dai fissati' : 'Fissa in alto', icon: g.pinned ? <PinOff size={18} /> : <Pin size={18} />, className: 'bg-brand', onClick: () => updateGroup(g.id, { pinned: !g.pinned }) },
           { label: g.archived ? 'Ripristina' : 'Archivia', ariaLabel: g.archived ? 'Togli dall\'archivio' : 'Archivia il gruppo', icon: g.archived ? <ArchiveRestore size={18} /> : <Archive size={18} />, className: 'bg-trf', onClick: () => updateGroup(g.id, { archived: !g.archived }) },
@@ -79,14 +79,14 @@ export function GroupsHome({ guest = false, embedded = false, onFamily, top, hid
   return (
     <div className={`mx-auto flex max-w-lg flex-col px-4 pt-safe ${embedded ? 'pb-4' : 'min-h-dvh pb-10'}`}>
       <div className="flex items-center gap-2 pt-3">
-        <h1 className="min-w-0 flex-1 text-3xl font-extrabold tracking-tight" data-testid="groups-title">{t('Gruppi')}</h1>
+        <h1 className="min-w-0 flex-1 text-headline-medium font-semibold" data-testid="groups-title">{t('Gruppi')}</h1>
       </div>
       {top && <div className="mt-3" data-testid="groups-top">{top}</div>}
       {people.length > 0 && (
         <div className="card mt-3 space-y-3 p-4" data-testid="groups-people">
           {([[owedToMe, 'Ti devono', 'text-inc'], [iOwe, 'Devi a', 'text-exp']] as const).map(([list, title, tone]) => list.length > 0 && (
             <div key={title}>
-              <p className="text-xs font-bold uppercase tracking-wide text-muted">{title === 'Ti devono' ? t('Ti devono') : t('Devi a')}</p>
+              <p className="text-xs font-bold text-muted">{title === 'Ti devono' ? t('Ti devono') : t('Devi a')}</p>
               <ul className="mt-1 space-y-1">{list.map((p) => <li key={p.key} className="flex items-center justify-between gap-2 text-sm" data-testid="groups-person"><span className="truncate font-semibold">{p.name}</span><b className={`tabular-nums ${tone}`}>{formatMoney(Math.abs(p.amount))}</b></li>)}</ul>
             </div>
           ))}

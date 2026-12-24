@@ -12,7 +12,7 @@ export function NotificationBell() {
   return (
     <button className="tool-btn" aria-label={unread ? t('Notifiche ({n} non lette)', { n: unread }) : t('Notifiche')} onClick={() => setCenterOpen(true)}>
       <Bell size={20} />
-      {unread > 0 && <span className="absolute right-0.5 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-exp px-1 text-[10px] font-bold text-white">{unread > 9 ? '9+' : unread}</span>}
+      {unread > 0 && <span className="badge">{unread > 9 ? '9+' : unread}</span>}
     </button>
   )
 }
@@ -59,7 +59,7 @@ export function NotificationCenter({ onOpenAccounts }: { onOpenAccounts: () => v
         <ul className="-mx-2 divide-y divide-line/50">
           {notifications.map((n) => (
             <li key={n.id}>
-              <button className="flex w-full items-start gap-3 rounded-xl px-2 py-3 text-left hover:bg-line/30" onClick={() => open(n)}>
+              <button className="flex w-full items-start gap-3 rounded-xl px-2 py-3 text-left state-layer" onClick={() => open(n)}>
                 <Icon n={n} />
                 <span className="min-w-0 flex-1">
                   <span className={`block text-sm ${n.read ? 'font-medium' : 'font-bold'}`}>{n.title}</span>
@@ -82,14 +82,15 @@ export function NotificationToast() {
   return (
     <AnimatePresence>
       {toast && (
-    <m.div key={toast.id} className="pt-safe fixed inset-x-0 top-0 z-[65] flex justify-center px-3 pt-3" role="status" aria-live="polite"
-      initial={{ opacity: 0, y: -20, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -20, scale: 0.95 }} transition={{ type: 'spring', stiffness: 380, damping: 32 }}>
-      <div className="flex w-full max-w-md items-start gap-3 glass-strong rounded-2xl p-3">
-        <button className="flex min-w-0 flex-1 items-start gap-3 text-left" onClick={() => { dismissToast(); setCenterOpen(true) }}>
+    // snackbar M3 a due righe: in basso, sopra la barra di navigazione; tocca per aprire le notifiche
+    <m.div key={toast.id} className="snackbar-host" role="status" aria-live="polite"
+      initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.3, ease: [0.05, 0.7, 0.1, 1] } }} exit={{ opacity: 0, y: 12, transition: { duration: 0.15, ease: [0.3, 0, 0.8, 0.15] } }}>
+      <div className="snackbar">
+        <button className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left" onClick={() => { dismissToast(); setCenterOpen(true) }}>
           <Icon n={toast} />
-          <span className="min-w-0"><span className="block text-sm font-bold">{toast.title}</span><span className="block truncate text-xs text-muted">{toast.body}</span></span>
+          <span className="min-w-0"><span className="block font-medium">{toast.title}</span><span className="block truncate opacity-80">{toast.body}</span></span>
         </button>
-        <button className="rounded-full p-1 text-muted hover:bg-line/60" aria-label={t('Chiudi')} onClick={dismissToast}><X size={16} /></button>
+        <button className="icon-btn" aria-label={t('Chiudi')} onClick={dismissToast}><X size={20} /></button>
       </div>
     </m.div>
       )}

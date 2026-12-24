@@ -32,9 +32,9 @@ run(async (b) => {
   // computer: barra laterale con le stesse schede e i tasti per aggiungere
   const dctx = await offlineContext(b, { width: 1280, height: 800 })
   const d = await openPage(dctx)
-  const side = d.p.locator('aside')
+  const side = d.p.locator('aside:visible')
   await side.waitFor({ timeout: 10000 })
-  ok((await side.getByRole('button').allInnerTexts()).map((x) => x.trim()).slice(0, 5).join('|') === TABS.join('|'), 'computer: la barra laterale ha ' + TABS.join(' · '))
+  ok((await side.locator('[data-tour^="tab-"]').allInnerTexts()).map((x) => x.trim()).slice(0, 5).join('|') === TABS.join('|'), 'computer: la barra laterale ha ' + TABS.join(' · '))
   ok(await side.getByRole('button', { name: 'Nuova transazione' }).isVisible(), 'computer: c’è il tasto «Nuova transazione»')
   ok(!(await d.p.getByRole('navigation').isVisible()), 'computer: la barra in basso del telefono è nascosta')
   ok(d.errs.length === 0, 'computer: nessun errore JavaScript ' + d.errs.join(' | '))
