@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.6', date: '2026-12-24',
+    it: [
+      'Nell\'elenco dei conti il logo (o l\'icona) del conto sta a sinistra del nome.',
+      'Il badge «fuori dal totale» ora sta sopra al saldo del conto.',
+    ],
+    en: [
+      'In the accounts list, the account\'s logo (or icon) now sits to the left of its name.',
+      'The "outside the total" badge now sits above the account balance.',
+    ],
+  },
+  {
     version: '4.1.5', date: '2026-12-24',
     it: [
       'La ricerca del logo di un conto (e di una carta) ora cerca anche le singole parole del nome, non solo il nome completo.',
