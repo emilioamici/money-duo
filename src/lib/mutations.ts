@@ -163,3 +163,12 @@ export function saveLoyaltyCard(db: Db, card: LoyaltyCard): Db {
 export function deleteLoyaltyCard(db: Db, id: string): Db {
   return { ...db, loyaltyCards: db.loyaltyCards.filter((x) => x.id !== id), deleted: { ...db.deleted, [id]: nowIso() } }
 }
+
+/** Riordina i conti: `id` prende il posto di `targetId` (scambio dei due `order`). */
+export function moveAccount(db: Db, id: string, targetId: string): Db {
+  const a = db.accounts.find((x) => x.id === id)
+  const b = db.accounts.find((x) => x.id === targetId)
+  if (!a || !b) return db
+  const t = nowIso()
+  return { ...db, accounts: db.accounts.map((x) => (x.id === id ? { ...x, order: b.order, updatedAt: t } : x.id === targetId ? { ...x, order: a.order, updatedAt: t } : x)) }
+}

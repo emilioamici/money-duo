@@ -17,6 +17,23 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.3', date: '2026-12-24',
+    it: [
+      'Conti: il tasto + per aggiungere un conto ora è in alto, vicino alle notifiche.',
+      'Puoi riordinare i conti dentro ogni gruppo con il tasto in alto (frecce su e giù).',
+      'In ogni gruppo i conti personali stanno in alto e i comuni sotto, in una sezione che si può chiudere.',
+      '«Fuori dal totale» ora è un piccolo badge con solo il simbolo.',
+      'I nomi lunghi dei conti ora si leggono su due righe.',
+    ],
+    en: [
+      'Accounts: the + button to add an account is now at the top, next to notifications.',
+      'You can reorder accounts within each group with the button at the top (up and down arrows).',
+      'In each group, personal accounts come first and shared ones below, in a collapsible section.',
+      '"Outside the total" is now a small badge with just the symbol.',
+      'Long account names are now readable on two lines.',
+    ],
+  },
+  {
     version: '4.1.2', date: '2026-12-24',
     it: [
       'Nuovo aspetto in stile Material 3 Expressive: colori generati dall\'arancio di Mochi, carattere Google Sans Flex, angoli e animazioni più morbidi.',

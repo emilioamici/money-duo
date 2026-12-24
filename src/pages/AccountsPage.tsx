@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import { CircleSlash, CircleCheck, Eye, EyeOff, HandCoins, Pencil, Plus, Wallet } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, CircleSlash, CircleCheck, Eye, EyeOff, HandCoins, Pencil, Plus, Wallet, ArrowUpDown, Check } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { NotificationBell } from '../components/Notifications'
 import { accountBalances, isSharedAccount, liquiditySeries, sortedAccounts, totalLiquidity, visibleTo } from '../lib/calc'
 import { formatMoney, formatSigned } from '../lib/format'
 import { SettleCard } from '../components/SettleCard'
 import { LiquidityChart } from '../components/LiquidityChart'
-import { setAccountExcluded, setAccountHidden } from '../lib/mutations'
+import { moveAccount, setAccountExcluded, setAccountHidden } from '../lib/mutations'
 import { AccountForm, GROUP_LABEL } from '../components/AccountForm'
 import { EmptyState, MembersBadge, Toggle } from '../components/ui'
 import { SwipeRow } from '../components/SwipeRow'
@@ -23,6 +23,8 @@ export function AccountsPage() {
   const [form, setForm] = useState<{ account?: Account } | null>(null)
   const [settleCard, setSettleCard] = useState<Account | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
+  const [reorder, setReorder] = useState(false)
+  const [sharedClosed, setSharedClosed] = useState<Record<string, boolean>>({})
   const bal = useMemo(() => accountBalances(db), [db])
   const mine = (a: Account) => visibleTo(db, a, me?.id ?? null)
   const total = totalLiquidity(db, bal, mine)
@@ -45,7 +47,10 @@ export function AccountsPage() {
 
   return (
     <div>
-      <div className="top-app-bar px-4 pb-3 pt-safe"><div className="flex min-h-[48px] items-center justify-between pt-1"><h1 className="text-headline-medium font-semibold">{t('Conti')}</h1><NotificationBell /></div></div>
+      <div className="top-app-bar px-4 pb-3 pt-safe"><div className="flex min-h-[48px] items-center justify-between pt-1"><h1 className="text-headline-medium font-semibold">{t('Conti')}</h1><div className="flex items-center gap-1">
+        <button className="tool-btn" aria-label={reorder ? t('Fine riordino') : t('Riordina conti')} aria-pressed={reorder} onClick={() => setReorder(!reorder)}>{reorder ? <Check size={20} /> : <ArrowUpDown size={20} />}</button>
+        <button className="tool-btn" aria-label={t('Aggiungi conto')} data-testid="add-account-btn" onClick={() => setForm({})}><Plus size={20} /></button>
+        <NotificationBell /></div></div></div>
       <div className="space-y-3 px-4">
           <Panel id="accounts-liquidity" label={t('Liquidità')} icon={<Wallet size={22} />}
             headline={<span className={total < 0 ? 'text-exp' : ''}>{formatMoney(total)}</span>}
@@ -71,33 +76,50 @@ export function AccountsPage() {
         {GROUP_ORDER.map((g) => {
           const items = list.filter((a) => a.group === g)
           if (!items.length) return null
+          const personal = items.filter((a) => !isSharedAccount(db, a))
+          const shared = items.filter((a) => isSharedAccount(db, a))
+          const closed = !!sharedClosed[g] && !reorder
+          const renderRow = (a: Account, i: number, arr: Account[]) => reorder ? (
+            <div key={a.id} data-testid="account-row" className={`flex items-center gap-2 px-4 py-2 ${a.hidden ? 'opacity-55' : ''}`}>
+              <span className="min-w-0 flex-1 break-words font-semibold">{a.name}</span>
+              <button className="tool-btn" aria-label={t('Sposta su')} disabled={i === 0} onClick={() => commit((d) => moveAccount(d, a.id, arr[i - 1].id))}><ArrowUp size={18} /></button>
+              <button className="tool-btn" aria-label={t('Sposta giù')} disabled={i === arr.length - 1} onClick={() => commit((d) => moveAccount(d, a.id, arr[i + 1].id))}><ArrowDown size={18} /></button>
+            </div>
+          ) : (
+            <SwipeRow key={a.id} testId="account-row" className={a.hidden ? 'opacity-55' : ''} actionWidth={76}
+              onTap={() => setSelected(a.id)} buttonClass="flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left"
+              actions={[
+                ...(a.group === 'credit' ? [{ label: 'Pareggia', ariaLabel: 'Pareggia carta', icon: <HandCoins size={18} />, className: 'bg-inc', onClick: () => setSettleCard(a) }] : []),
+                { label: 'Modifica', ariaLabel: 'Modifica conto', icon: <Pencil size={18} />, className: 'bg-brand', onClick: () => setForm({ account: a }) },
+                { label: a.excludeFromTotal ? 'Includi' : 'Escludi', ariaLabel: a.excludeFromTotal ? 'Includi nel totale' : 'Escludi dal totale', icon: a.excludeFromTotal ? <CircleCheck size={18} /> : <CircleSlash size={18} />, className: 'bg-trf', onClick: () => commit((d) => setAccountExcluded(d, a.id, !a.excludeFromTotal)) },
+                { label: a.hidden ? 'Mostra' : 'Nascondi', ariaLabel: a.hidden ? 'Mostra conto' : 'Nascondi conto', icon: a.hidden ? <Eye size={18} /> : <EyeOff size={18} />, className: 'bg-exp', onClick: () => commit((d) => setAccountHidden(d, a.id, !a.hidden)) },
+              ]}>
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-2 break-words font-semibold">{a.name}</span>
+                <span className="mt-0.5 flex flex-wrap items-center gap-1.5"><MembersBadge ids={a.members} />{a.forPayments && <span className="rounded-full bg-line px-2 py-0.5 text-[11px] font-semibold text-muted">{t('Pagamenti')}</span>}{a.splitAccount && <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-semibold text-brand">{t('Conto Split')}</span>}{a.excludeFromTotal && <span className="inline-flex items-center rounded-full bg-line p-0.5 text-muted" role="img" aria-label={t('fuori dal totale')} title={t('fuori dal totale')}><CircleSlash size={12} /></span>}</span>
+              </span>
+              <span className={`shrink-0 font-bold tabular-nums ${(bal[a.id] ?? 0) < 0 ? 'text-exp' : ''}`}>{formatMoney(bal[a.id] ?? 0)}</span>
+            </SwipeRow>
+          )
           return (
             <section key={g}>
               <h2 className="mb-1.5 px-1 text-xs font-bold text-muted">{t(GROUP_LABEL[g])}</h2>
               <div className="card divide-y divide-line/50 overflow-hidden">
-                {items.map((a) => (
-                  <SwipeRow key={a.id} testId="account-row" className={a.hidden ? 'opacity-55' : ''} actionWidth={76}
-                    onTap={() => setSelected(a.id)} buttonClass="flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left"
-                    actions={[
-                      ...(a.group === 'credit' ? [{ label: 'Pareggia', ariaLabel: 'Pareggia carta', icon: <HandCoins size={18} />, className: 'bg-inc', onClick: () => setSettleCard(a) }] : []),
-                      { label: 'Modifica', ariaLabel: 'Modifica conto', icon: <Pencil size={18} />, className: 'bg-brand', onClick: () => setForm({ account: a }) },
-                      { label: a.excludeFromTotal ? 'Includi' : 'Escludi', ariaLabel: a.excludeFromTotal ? 'Includi nel totale' : 'Escludi dal totale', icon: a.excludeFromTotal ? <CircleCheck size={18} /> : <CircleSlash size={18} />, className: 'bg-trf', onClick: () => commit((d) => setAccountExcluded(d, a.id, !a.excludeFromTotal)) },
-                      { label: a.hidden ? 'Mostra' : 'Nascondi', ariaLabel: a.hidden ? 'Mostra conto' : 'Nascondi conto', icon: a.hidden ? <Eye size={18} /> : <EyeOff size={18} />, className: 'bg-exp', onClick: () => commit((d) => setAccountHidden(d, a.id, !a.hidden)) },
-                    ]}>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">{a.name}</span>
-                      <span className="mt-0.5 flex items-center gap-1.5"><MembersBadge ids={a.members} />{a.forPayments && <span className="rounded-full bg-line px-2 py-0.5 text-[11px] font-semibold text-muted">{t('Pagamenti')}</span>}{a.splitAccount && <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-semibold text-brand">{t('Conto Split')}</span>}{a.excludeFromTotal && <span className="text-[11px] text-muted">{t('fuori dal totale')}</span>}</span>
-                    </span>
-                    <span className={`font-bold tabular-nums ${(bal[a.id] ?? 0) < 0 ? 'text-exp' : ''}`}>{formatMoney(bal[a.id] ?? 0)}</span>
-                  </SwipeRow>
-                ))}
+                {personal.map((a, i) => renderRow(a, i, personal))}
+                {shared.length > 0 && (
+                  <>
+                    <button className="flex w-full items-center justify-between px-4 py-2 text-xs font-bold text-muted" aria-expanded={!closed} onClick={() => setSharedClosed({ ...sharedClosed, [g]: !sharedClosed[g] })}>
+                      <span>{t('Comuni ({n})', { n: shared.length })}</span><ChevronDown size={16} className={closed ? '-rotate-90' : ''} />
+                    </button>
+                    {!closed && shared.map((a, i) => renderRow(a, i, shared))}
+                  </>
+                )}
               </div>
             </section>
           )
         })}
 
         {list.length > 0 && <p className="px-1 text-xs text-muted">{t('Tocca un conto per vedere i suoi movimenti. Scorrilo verso sinistra per modificarlo, escluderlo dal totale o nasconderlo.')}</p>}
-        <button className="btn-soft w-full" onClick={() => setForm({})}><Plus size={18} />{t('Aggiungi conto')}</button>
         {hiddenCount > 0 && <div className="card px-4 pt-3"><Toggle checked={showHidden} onChange={setShowHidden} label={t('Mostra conti nascosti ({n})', { n: hiddenCount })} /></div>}
       </div>
       {form && <AccountForm account={form.account} onClose={() => setForm(null)} />}
