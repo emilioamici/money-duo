@@ -85,23 +85,33 @@ function Shell() {
   useEffect(() => { document.documentElement.removeAttribute('data-minimized') }, [tab])
 
   return (
-    <div className="mx-auto flex min-h-full max-w-5xl">
-      <aside className="glass-bar sticky top-3 m-3 hidden h-[calc(100dvh-1.5rem)] w-56 shrink-0 flex-col gap-1 rounded-[28px] p-3 md:flex">
-        <p className="mb-4 px-3 text-xl font-extrabold tracking-tight">Money <span className="text-brand">Duo</span></p>
+    <div className="mx-auto flex min-h-full max-w-[1440px]">
+      {/* navigazione adattiva M3: drawer sugli schermi larghi (≥ 1024 px), rail su quelli medi (≥ 768 px), barra in basso sul telefono */}
+      <aside className="nav-drawer" aria-label={t('Navigazione')}>
+        <p className="drawer-headline !text-title-large !text-on-surface">Money <span className="text-primary">Duo</span></p>
+        <button className="fab fab-extended mb-4 ml-1 self-start" data-tour="add" onClick={() => openTx()}><Plus size={24} />{t('Nuova transazione')}</button>
         {TABS.map((tb) => (
-          <button key={tb.id} data-tour={`tab-${tb.id}`} onClick={() => setTab(tb.id)} className={`relative flex items-center gap-3 rounded-full px-3 py-2.5 text-sm font-semibold transition-colors ${tab === tb.id ? 'text-brand' : 'text-muted hover:bg-ink/[.05]'}`}>
-            {tab === tb.id && <m.span layoutId="side-drop" className="glass-active absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
-            <tb.icon size={20} className="relative" /><span className="relative">{t(tb.label)}</span></button>
+          <button key={tb.id} data-tour={`tab-${tb.id}`} onClick={() => setTab(tb.id)} aria-current={tab === tb.id ? 'page' : undefined} className="drawer-item">
+            <tb.icon size={24} />{t(tb.label)}</button>
         ))}
-        <button className="btn-primary mt-4" data-tour="add" onClick={() => openTx()}><Plus size={18} />{t('Nuova transazione')}</button>
-        <button className="btn-soft" onClick={() => openSplit()}><Users size={18} />{t('Nuovo split')}</button>
-        <button className="btn-soft" onClick={() => setFavOpen(true)}><Star size={18} />{t('Preferiti')}</button>
+        <hr className="mx-4 my-2 border-outline-variant" />
+        <button className="drawer-item" onClick={() => openSplit()}><Users size={24} />{t('Nuovo split')}</button>
+        <button className="drawer-item" onClick={() => setFavOpen(true)}><Star size={24} />{t('Preferiti')}</button>
+      </aside>
+      <aside className="nav-rail" aria-label={t('Navigazione')}>
+        <button className="fab mb-2" data-tour="add" aria-label={t('Nuova transazione')} title={t('Nuova transazione')} onClick={() => openTx()}><Plus size={24} /></button>
+        <button className="tool-btn" aria-label={t('Nuovo split')} title={t('Nuovo split')} onClick={() => openSplit()}><Users size={22} /></button>
+        <button className="tool-btn mb-6" aria-label={t('Preferiti')} title={t('Preferiti')} onClick={() => setFavOpen(true)}><Star size={22} /></button>
+        {TABS.map((tb) => (
+          <button key={tb.id} data-tour={`tab-${tb.id}`} onClick={() => setTab(tb.id)} aria-current={tab === tb.id ? 'page' : undefined} className="nav-item">
+            <span className="nav-indicator"><tb.icon size={24} /></span>{t(tb.label)}</button>
+        ))}
       </aside>
 
       <div aria-hidden className="edge-top" /><div aria-hidden className="edge-bottom" />
-      <main className="min-w-0 flex-1 pb-40 md:pb-10">
+      <main className="min-w-0 flex-1 pb-44 md:pb-10">
         <AnimatePresence mode="wait" initial={false}>
-          <m.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
+          <m.div key={tab} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.3, ease: [0.05, 0.7, 0.1, 1] } }} exit={{ opacity: 0, transition: { duration: 0.1, ease: [0.3, 0, 0.8, 0.15] } }}>
             {tab === 'home' && <HomePage onOpenSync={goSync} onOpenSettings={() => setTab('settings')} />}
             {tab === 'stats' && <StatsPage />}
             {tab === 'accounts' && <AccountsPage />}
@@ -111,38 +121,33 @@ function Shell() {
         </AnimatePresence>
       </main>
 
-      {fabOpen && <div className="fixed inset-0 z-20 animate-fade bg-[rgb(var(--dim))] md:hidden" onClick={() => setFabOpen(false)} />}
-      <div className={`fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] fab-stack right-5 z-30 flex-col items-end gap-3 md:hidden ${tab === 'groups' ? 'hidden' : 'flex'}`}>
+      {fabOpen && <div className="md-scrim fixed inset-0 z-20 animate-fade md:hidden" onClick={() => setFabOpen(false)} />}
+      {/* FAB menu (M3 Expressive): le voci a capsula escono dal FAB, che diventa il bottone tondo di chiusura */}
+      <div className={`fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] fab-stack right-4 z-30 flex-col items-end gap-2 md:hidden ${tab === 'groups' ? 'hidden' : 'flex'}`}>
         <AnimatePresence>
           {fabOpen && ([
-            [t('Preferiti'), <Star size={18} className="text-brand" />, () => setFavOpen(true)],
-            [t('Nuovo split'), <Users size={18} className="text-brand" />, () => openSplit()],
-            [t('Nuova transazione'), <Receipt size={18} className="text-brand" />, () => openTx()],
+            [t('Preferiti'), <Star size={24} />, () => setFavOpen(true)],
+            [t('Nuovo split'), <Users size={24} />, () => openSplit()],
+            [t('Nuova transazione'), <Receipt size={24} />, () => openTx()],
           ] as const).map(([label, icon, run], i) => (
-            // le voci escono dal tasto «+» con una molla (si «staccano» dal vetro) e vi rientrano chiudendo
-            <m.button key={label} onClick={() => { setFabOpen(false); run() }} className="glass flex items-center gap-2 rounded-full py-3 pl-4 pr-5 text-sm font-semibold text-ink"
-              style={{ transformOrigin: 'bottom right' }} initial={{ opacity: 0, scale: 0.4, y: 28, filter: 'blur(6px)' }} animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.5, y: 18, filter: 'blur(6px)' }}
-              transition={{ type: 'spring', stiffness: 420, damping: 22, delay: (2 - i) * 0.04 }}>
+            <m.button key={label} onClick={() => { setFabOpen(false); run() }} className="fab-menu-item"
+              style={{ transformOrigin: 'right center' }} initial={{ opacity: 0, scale: 0.6, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.8, y: 12, transition: { duration: 0.15, ease: [0.3, 0, 0.8, 0.15] } }}
+              transition={{ type: 'spring', stiffness: 520, damping: 30, delay: (2 - i) * 0.03 }}>
               {icon}{label}
             </m.button>
           ))}
         </AnimatePresence>
-        <m.button whileTap={{ scale: 1.12 }} transition={{ type: 'spring', stiffness: 420, damping: 16 }} data-tour="add" onClick={() => setFabOpen((o) => !o)} aria-label={fabOpen ? t('Chiudi') : t('Aggiungi')} aria-expanded={fabOpen}
-          className="fab">
-          <m.span animate={{ rotate: fabOpen ? 135 : 0 }} transition={{ type: 'spring', stiffness: 420, damping: 24 }} className="flex"><Plus size={28} /></m.span>
-        </m.button>
+        <button data-tour="add" onClick={() => setFabOpen((o) => !o)} aria-label={fabOpen ? t('Chiudi') : t('Aggiungi')} aria-expanded={fabOpen} className="fab mt-2">
+          <m.span animate={{ rotate: fabOpen ? 135 : 0 }} transition={{ type: 'spring', stiffness: 520, damping: 30 }} className="flex"><Plus size={24} /></m.span>
+        </button>
       </div>
 
-      {/* pillola di vetro flottante, solo icone (i nomi restano per i lettori di schermo); la voce attiva ha una «goccia» più chiara */}
-      <nav className="glass-bar tabbar fixed inset-x-4 bottom-4 z-40 grid grid-cols-4 gap-1 rounded-full p-1.5 md:hidden" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
-        {/* la «goccia» è un solo elemento che scivola sotto la scheda scelta. È animata in CSS dentro la barra (non con le misure di Framer Motion):
-            così resta fluida anche mentre la barra si restringe o si riallarga allo scorrimento */}
-        <span aria-hidden className={`tab-drop glass-active pointer-events-none absolute bottom-1.5 left-1.5 top-1.5 rounded-full ${tab === 'settings' ? 'opacity-0' : ''}`} style={{ ['--i' as string]: Math.max(0, BOTTOM_TABS.findIndex((x) => x.id === tab)) }} />
+      {/* Navigation bar M3: icona nell'indicatore a capsula ed etichetta sotto */}
+      <nav className="nav-bar tabbar" aria-label={t('Navigazione')}>
         {BOTTOM_TABS.map((tb) => (
-          <button key={tb.id} data-tour={`tab-${tb.id}`} onClick={() => setTab(tb.id)} aria-current={tab === tb.id ? 'page' : undefined} aria-label={t(tb.label)} title={t(tb.label)}
-            className="relative flex h-12 items-center justify-center rounded-full transition-transform duration-500 [transition-timing-function:var(--spring)] active:scale-110 active:duration-200">
-            <span className={`relative transition-colors duration-300 ${tab === tb.id ? 'text-brand' : 'text-muted'}`}><tb.icon size={24} strokeWidth={tab === tb.id ? 2.6 : 2} /></span>
-            <span className="sr-only">{t(tb.label)}</span>
+          <button key={tb.id} data-tour={`tab-${tb.id}`} onClick={() => setTab(tb.id)} aria-current={tab === tb.id ? 'page' : undefined} aria-label={t(tb.label)} className="nav-item">
+            <span className="nav-indicator"><tb.icon size={24} /></span>
+            <span className="max-w-full truncate px-1">{t(tb.label)}</span>
           </button>
         ))}
       </nav>
@@ -169,7 +174,7 @@ function Root() {
   useInviteToGroup(!!sync.fileId && sync.signedIn)
   // senza famiglia ma con dei gruppi (un ospite): l'app è l'elenco dei gruppi; da lì si può passare a usare anche le proprie spese
   if (!sync.fileId && groups.length > 0 && !family) return <><GroupsHome guest onFamily={() => setFamily(true)} /><DialogHost /></>
-  if (!sync.fileId) return <><Gate />{groups.length > 0 && <button className="fixed left-3 top-3 z-50 rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-brand shadow" onClick={() => setFamily(false)}>{t('← Gruppi')}</button>}<DialogHost /></>
+  if (!sync.fileId) return <><Gate />{groups.length > 0 && <button className="btn-elevated fixed left-3 top-3 z-50" onClick={() => setFamily(false)}>{t('← Gruppi')}</button>}<DialogHost /></>
   // sessione scaduta (e online): la schermata di accesso copre tutto e i dati non si vedono. L'app resta montata sotto, inerte,
   // così quello che stavi scrivendo non si perde e dopo l'accesso si riprende da dove si era.
   const locked = sync.status === 'auth'

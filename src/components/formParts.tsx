@@ -42,7 +42,7 @@ export function CategoryPicker({ type, value, onChange }: { type: 'expense' | 'i
   const tops = topCategories(db, type)
   // se la categoria corrente è nascosta la mostriamo comunque, così la modifica non la perde
   const list = cur && !tops.some((t) => t.id === curParent) ? [...tops, db.categories.find((c) => c.id === curParent)!].filter(Boolean) : tops
-  const cell = 'flex min-h-[3rem] items-center justify-center gap-1.5 px-1.5 py-2 text-center text-sm transition active:bg-line/60'
+  const cell = 'flex min-h-[3rem] items-center justify-center gap-1.5 px-1.5 py-2 text-center text-sm transition state-layer'
   const nodes: ReactNode[] = []
   list.forEach((c, i) => {
     const subs = childCategories(db, c.id).concat(cur && cur.parentId === c.id && cur.hidden ? [cur] : [])
@@ -50,7 +50,7 @@ export function CategoryPicker({ type, value, onChange }: { type: 'expense' | 'i
     nodes.push(
       <button key={c.id} type="button" data-testid="cat-top" aria-expanded={subs.length ? exp === c.id : undefined}
         onClick={() => (subs.length ? setExp(exp === c.id ? null : c.id) : onChange(c.id))}
-        className={`${cell} rounded-xl ${exp === c.id ? 'bg-line/40' : 'bg-[rgb(var(--key))]'} ${on ? 'font-semibold text-brand' : ''}`}>
+        className={`${cell} rounded-xl ${exp === c.id ? 'bg-line/40' : 'bg-[var(--md-sys-color-surface-container-highest)]'} ${on ? 'font-semibold text-brand' : ''}`}>
         <span aria-hidden>{c.icon}</span><span className="truncate">{c.name}</span>
         {subs.length > 0 && <ChevronDown size={14} className={`shrink-0 text-muted transition ${exp === c.id ? 'rotate-180' : ''}`} />}
       </button>,
@@ -140,7 +140,7 @@ export function TagsRow({ value, onChange }: { value: string[]; onChange: (tags:
       </div>
       {suggestions.length > 0 && (
         <div className="flex flex-wrap gap-1.5 pb-1">
-          {suggestions.map((g) => <button key={g} type="button" className="rounded-full border border-line px-2.5 py-0.5 text-xs text-muted hover:bg-line/40" onMouseDown={(e) => e.preventDefault()} onClick={() => add(g)}>#{g}</button>)}
+          {suggestions.map((g) => <button key={g} type="button" className="rounded-full border border-line px-2.5 py-0.5 text-xs text-muted state-layer" onMouseDown={(e) => e.preventDefault()} onClick={() => add(g)}>#{g}</button>)}
         </div>
       )}
     </Row>
@@ -180,7 +180,7 @@ export function TitleRow({ value, onChange, placeholder }: { value: string; onCh
         <ul role="listbox" aria-label={t('Titoli già usati')} className="glass-strong mt-1 overflow-hidden rounded-2xl">
           {list.map((t) => (
             <li key={t} role="option" aria-selected={false}>
-              <button type="button" className="block w-full truncate px-3 py-2 text-left text-[15px] hover:bg-line/50 active:bg-line/70"
+              <button type="button" className="block w-full truncate px-3 py-2 text-left text-[15px] state-layer"
                 onMouseDown={(e) => e.preventDefault()} onClick={() => { clearTimeout(closeTimer.current); onChange(t); setFocus(false) }}>{t}</button>
             </li>
           ))}

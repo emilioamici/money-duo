@@ -1,5 +1,6 @@
 /** Traduzioni in inglese. La chiave è il testo italiano usato nel codice con `t('…')`; i segnaposto {nome} e i <b>…</b> devono coincidere. */
 export const EN: Record<string, string> = {
+  "Navigazione": "Navigation",
   "Sblocco annullato o non riuscito: riprova.": "Unlock cancelled or failed: try again.",
   "Non riesco a sbloccare con questo dispositivo.": "I cannot unlock with this device.",
   "App bloccata": "App locked",

@@ -22,18 +22,20 @@ export function AccountDetail({ account, onBack, onEdit }: { account: Account; o
 
   return (
     <div>
-      <div className="space-y-3 px-4 pb-3 pt-safe">
-        <div className="flex items-center gap-2 pt-3">
+      <div className="top-app-bar px-4 pb-2 pt-safe">
+        <div className="flex min-h-[48px] items-center gap-2 pt-1">
           <button className="tool-btn" onClick={onBack} aria-label={t('Torna ai conti')}><ArrowLeft size={22} /></button>
-          <h1 className="min-w-0 flex-1 truncate text-2xl font-extrabold tracking-tight">{account.name}</h1>
+          <h1 className="min-w-0 flex-1 truncate text-headline-small font-semibold">{account.name}</h1>
           {account.group === 'credit' && <button className="btn-soft !px-3 !py-1.5 !text-xs" data-testid="card-settle" onClick={() => setSettle(true)}><HandCoins size={16} />{t('Pareggia')}</button>}
           <button className="tool-btn" onClick={onEdit} aria-label={t('Modifica conto')}><Pencil size={20} /></button>
         </div>
+      </div>
+      <div className="space-y-3 px-4 pb-3">
         <MonthNav />
       </div>
       <div className="space-y-3 px-4">
         <div className="card p-4">
-          <p className="text-xs font-semibold uppercase text-muted">{t('Saldo')} · {t(GROUP_LABEL[account.group])}</p>
+          <p className="text-xs font-semibold text-muted">{t('Saldo')} · {t(GROUP_LABEL[account.group])}</p>
           <p className={`font-rounded text-3xl font-extrabold tabular-nums ${balance < 0 ? 'text-exp' : ''}`}>{formatMoney(balance)}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-muted">
             <MembersBadge ids={account.members} />
@@ -42,9 +44,9 @@ export function AccountDetail({ account, onBack, onEdit }: { account: Account; o
           </div>
         </div>
         <div className="card grid grid-cols-3 divide-x divide-line/70 py-3 text-center">
-          <div><p className="text-[11px] font-semibold uppercase text-muted">{t('Entrate')}</p><p className="font-bold text-inc tabular-nums">{formatMoney(sum.income)}</p></div>
-          <div><p className="text-[11px] font-semibold uppercase text-muted">{t('Uscite')}</p><p className="font-bold text-exp tabular-nums">{formatMoney(sum.expense)}</p></div>
-          <div><p className="text-[11px] font-semibold uppercase text-muted">{t('Bilancio')}</p><p className={`font-bold tabular-nums ${sum.balance < 0 ? 'text-exp' : ''}`}>{formatMoney(sum.balance)}</p></div>
+          <div><p className="text-[11px] font-semibold text-muted">{t('Entrate')}</p><p className="font-bold text-inc tabular-nums">{formatMoney(sum.income)}</p></div>
+          <div><p className="text-[11px] font-semibold text-muted">{t('Uscite')}</p><p className="font-bold text-exp tabular-nums">{formatMoney(sum.expense)}</p></div>
+          <div><p className="text-[11px] font-semibold text-muted">{t('Bilancio')}</p><p className={`font-bold tabular-nums ${sum.balance < 0 ? 'text-exp' : ''}`}>{formatMoney(sum.balance)}</p></div>
         </div>
         {txs.length === 0
           ? <div className="card"><EmptyState icon={<Receipt size={28} />} title={t('Nessun movimento')} text={t('Non ci sono movimenti su questo conto nel periodo scelto.')} action={<button className="btn-primary" onClick={() => openTx({ initial: { accountId: account.id } })}>{t('Aggiungi transazione')}</button>} /></div>

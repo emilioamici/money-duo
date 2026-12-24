@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Camera, Link2, MessageCircle, Send, Trash2, X } from 'lucide-react'
+import { Camera, Check, Link2, MessageCircle, Send, Trash2, X } from 'lucide-react'
 import type { Db, GroupComment, Member, Transaction } from '../../types'
 import { useApp } from '../../store/AppProvider'
 import { payableAccounts, sortedAccounts, visibleTo } from '../../lib/calc'
@@ -140,7 +140,7 @@ export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDel
             <>
               <button type="button" role="switch" aria-checked={onMyAccount} data-testid="gx-on-account" className="flex w-full items-center justify-between gap-3 text-left" onClick={() => setOnMyAccount((v) => !v)}>
                 <span className="text-sm">{t('Registrala anche sul mio conto')}</span>
-                <span className={`relative h-6 w-11 shrink-0 rounded-full transition ${onMyAccount ? 'bg-brand' : 'bg-line'}`}><span className={`absolute top-0.5 h-5 w-5 rounded-full bg-surface shadow transition-all ${onMyAccount ? 'left-[22px]' : 'left-0.5'}`} /></span>
+                <span className="md-switch" aria-hidden><span className="md-switch-handle"><Check strokeWidth={3} /></span></span>
               </button>
               {onMyAccount && <SelectField ariaLabel={t('Conto da cui hai pagato')} value={accountId} onChange={setAccountId} className="input" options={myAccounts.map((a) => ({ value: a.id, label: accountLabel(a, family.nameOf) }))} />}
               <button type="button" className="btn-soft w-full !text-sm" data-testid="gx-pick" onClick={() => setPicking(true)}>{t('Scegli da una spesa dei miei conti')}</button>

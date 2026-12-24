@@ -42,7 +42,7 @@ export function FavoritesSheet({ onClose }: { onClose: () => void }) {
             const title = f.title || (f.type === 'transfer' ? t('Trasferimento') : cat?.name ?? (f.type === 'income' ? t('Entrata') : t('Uscita')))
             return (
               <li key={f.id} className="flex items-center gap-1">
-                <button type="button" onClick={() => use(f)} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-3 text-left hover:bg-line/30 active:bg-line/50" aria-label={t('Usa il preferito {title}', { title })}>
+                <button type="button" onClick={() => use(f)} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-3 text-left state-layer" aria-label={t('Usa il preferito {title}', { title })}>
                   {f.type === 'transfer'
                     ? <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-trf/15 text-trf"><ArrowLeftRight size={18} /></span>
                     : <CatBubble icon={cat?.icon ?? '❔'} color={cat?.color ?? '#94a3b8'} />}
@@ -52,7 +52,7 @@ export function FavoritesSheet({ onClose }: { onClose: () => void }) {
                   </span>
                   <span className={`shrink-0 font-bold tabular-nums ${f.type === 'income' ? 'text-inc' : f.type === 'expense' ? 'text-exp' : 'text-trf'}`}>{formatMoney(f.amount)}</span>
                 </button>
-                <button type="button" onClick={() => void remove(f)} className="rounded-full p-2 text-muted hover:bg-line/60" aria-label={t('Rimuovi {title} dai preferiti', { title })}><Trash2 size={17} /></button>
+                <button type="button" onClick={() => void remove(f)} className="rounded-full p-2 text-muted state-layer" aria-label={t('Rimuovi {title} dai preferiti', { title })}><Trash2 size={17} /></button>
               </li>
             )
           })}

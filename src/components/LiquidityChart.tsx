@@ -78,8 +78,8 @@ export function LiquidityChart({ embedded = false }: { embedded?: boolean }) {
       <div className="mb-1 flex items-center justify-between">
         <h2 className="text-sm font-semibold tabular-nums">{year}</h2>
         <div className="flex items-center">
-          <button className="rounded-full p-1.5 hover:bg-line/60" aria-label={t('Anno precedente')} onClick={() => goYear(-1)}><ChevronLeft size={18} /></button>
-          <button className="rounded-full p-1.5 hover:bg-line/60" aria-label={t('Anno successivo')} onClick={() => goYear(1)}><ChevronRight size={18} /></button>
+          <button className="rounded-full p-1.5 state-layer" aria-label={t('Anno precedente')} onClick={() => goYear(-1)}><ChevronLeft size={18} /></button>
+          <button className="rounded-full p-1.5 state-layer" aria-label={t('Anno successivo')} onClick={() => goYear(1)}><ChevronRight size={18} /></button>
         </div>
       </div>
 
@@ -89,27 +89,27 @@ export function LiquidityChart({ embedded = false }: { embedded?: boolean }) {
           {/* griglia e asse Y: tratto sottile pieno, in secondo piano */}
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="rgb(var(--line))" strokeWidth="1" />
-              <text x={PAD.l - 6} y={y(t) + 3} textAnchor="end" fontSize="9" fill="rgb(var(--muted))">{compact(t)}</text>
+              <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeWidth="1" />
+              <text x={PAD.l - 6} y={y(t) + 3} textAnchor="end" fontSize="9" fill="var(--muted)">{compact(t)}</text>
             </g>
           ))}
-          {Array.from({ length: 12 }, (_, i) => monthShort(i)).map((m, i) => <text key={i} x={x(i)} y={H - 6} textAnchor="middle" fontSize="9" fill="rgb(var(--muted))">{m.charAt(0)}</text>)}
+          {Array.from({ length: 12 }, (_, i) => monthShort(i)).map((m, i) => <text key={i} x={x(i)} y={H - 6} textAnchor="middle" fontSize="9" fill="var(--muted)">{m.charAt(0)}</text>)}
 
-          {area && <path d={area} fill="rgb(var(--chart-line) / 0.1)" />}
-          {filled.length > 1 && <path d={line} fill="none" stroke="rgb(var(--chart-line))" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />}
+          {area && <path d={area} fill="color-mix(in srgb, var(--chart-line) 10%, transparent)" />}
+          {filled.length > 1 && <path d={line} fill="none" stroke="var(--chart-line)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />}
 
           {/* mirino sul mese selezionato */}
-          {shown && <line x1={x(shown.month)} x2={x(shown.month)} y1={PAD.t} y2={H - PAD.b} stroke="rgb(var(--muted))" strokeWidth="1" />}
+          {shown && <line x1={x(shown.month)} x2={x(shown.month)} y1={PAD.t} y2={H - PAD.b} stroke="var(--muted)" strokeWidth="1" />}
           {/* punto finale: >= 8px con anello del colore dello sfondo; l'etichetta del valore va nel titolo, non sul punto */}
-          {last && <circle cx={x(last.month)} cy={y(last.value)} r="4.5" fill="rgb(var(--chart-line))" stroke="rgb(var(--surface))" strokeWidth="2" />}
-          {shown && shown.month !== last?.month && <circle cx={x(shown.month)} cy={y(shown.value)} r="4.5" fill="rgb(var(--chart-line))" stroke="rgb(var(--surface))" strokeWidth="2" />}
+          {last && <circle cx={x(last.month)} cy={y(last.value)} r="4.5" fill="var(--chart-line)" stroke="var(--surface)" strokeWidth="2" />}
+          {shown && shown.month !== last?.month && <circle cx={x(shown.month)} cy={y(shown.value)} r="4.5" fill="var(--chart-line)" stroke="var(--surface)" strokeWidth="2" />}
         </svg>
 
         {shown && (
           <div className="pointer-events-none absolute top-0 z-10 w-40 rounded-xl border border-line bg-surface p-2.5 text-xs shadow-lg"
             style={{ left: `${Math.min(Math.max((x(shown.month) / W) * 100, 24), 76)}%`, transform: 'translateX(-50%)' }} role="status">
             <p className="text-muted">{monthLong(shown.month)} {year}{shown.month === last?.month && year === new Date().getFullYear() ? ' ' + t('(oggi)') : ''}</p>
-            <p className="mt-0.5 flex items-center gap-1.5"><span className="inline-block h-0.5 w-3 rounded-full" style={{ background: 'rgb(var(--chart-line))' }} /><b className="text-sm tabular-nums">{formatMoney(shown.value)}</b></p>
+            <p className="mt-0.5 flex items-center gap-1.5"><span className="inline-block h-0.5 w-3 rounded-full" style={{ background: 'var(--chart-line)' }} /><b className="text-sm tabular-nums">{formatMoney(shown.value)}</b></p>
             <p className="mt-0.5 text-muted">{formatSigned(shown.value - prevValue)} {t('nel mese')}</p>
           </div>
         )}

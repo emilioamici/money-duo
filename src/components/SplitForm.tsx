@@ -175,7 +175,7 @@ export function SplitForm({ state, onClose }: { state: TxFormState; onClose: () 
             <div key={r.key} className="form-group p-3" data-testid="payer">
               <div className="flex items-center gap-2">
                 <div className="flex-1"><SelectField ariaLabel={t('Chi ha pagato')} className={`${plain} font-semibold`} value={r.member} onChange={(v) => changePayer(r.key, v)} options={payerOptions} /></div>
-                {multi && <button type="button" aria-label={t('Rimuovi questo pagamento')} className="rounded-full p-1.5 text-muted hover:bg-line/60" onClick={() => setRows(rows.filter((x) => x.key !== r.key))}><X size={16} /></button>}
+                {multi && <button type="button" aria-label={t('Rimuovi questo pagamento')} className="rounded-full p-1.5 text-muted state-layer" onClick={() => setRows(rows.filter((x) => x.key !== r.key))}><X size={16} /></button>}
               </div>
               <div className="flex items-center gap-2 border-t border-line/60 pt-1">
                 <span className="shrink-0 text-xs text-muted">{t('dal conto')}</span>

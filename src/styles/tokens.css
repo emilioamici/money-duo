@@ -1,106 +1,175 @@
-/* ── Design token di Money Duo (Liquid Glass, Apple HIG · iOS 27) ─────────────────────────────────────────────────
-   Un solo posto per colori semantici, materiali, bordi speculari, ombre, raggi e movimento, in chiaro e in scuro.
-   Due temi, ognuno con i colori di un gattino dell'icona:
-   - Mochi (chiaro): il gatto bianco e arancione, crema e arancio bruciato
-   - Zenitsu (scuro): il gatto grigio scuro, ardesia con il dorato del campanello
-   Senza scelta esplicita («Automatico») si segue il dispositivo. Il testo rispetta il contrasto 4,5:1 (WCAG 2.2 AA).
-   I colori sono terne RGB, così Tailwind e i componenti possono aggiungere l'opacità: rgb(var(--ink) / 0.5). */
+/* ── Design token di Money Duo · Material Design 3 Expressive ─────────────────────────────────────────────────────
+   Un solo posto per i System Token di M3 (https://m3.material.io/foundations/design-tokens): colori, tipografia, forme,
+   elevazione, stati e movimento. I componenti non usano mai colori scritti a mano, solo questi token.
+
+   Colori: palette tonali generate con la libreria ufficiale di Google (material-color-utilities) dal seed #B0520F,
+   l'arancio di Mochi: primary e tertiary con lo schema «Fidelity» (il container primario resta il colore del brand),
+   secondary e neutral con lo schema «Tonal spot». Contrasto testo/fondo ≥ 4,5:1 (WCAG 2.2 AA) su tutte le coppie on-*.
+   Tema scuro: superfici neutre senza tinta, dal quasi nero (#0E0E0E) all'antracite scuro (#353535).
+   Senza scelta esplicita («Automatico») si segue il dispositivo (prefers-color-scheme). */
 :root {
-  /* colori semantici: sfondo, superfici del contenuto (piene), testo, separatori, tinta, entrate/uscite/trasferimenti */
-  --bg: 255 247 238;
-  --surface: 255 253 249;
-  --ink: 67 50 42;
-  --muted: 125 106 93;
-  --line: 240 225 209;
-  --brand: 176 82 15;
-  --onbrand: 255 255 255;
-  --inc: 35 118 75;
-  --exp: 192 40 63;
-  --trf: 42 107 153;
-  --warn: 133 77 14;
-  --chart-line: 176 82 15;
+  /* ── Colore · tema chiaro ── */
+  --md-sys-color-primary: #8d3d00;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #b0520f;
+  --md-sys-color-on-primary-container: #ffede5;
+  --md-sys-color-inverse-primary: #ffb68f;
+  --md-sys-color-secondary: #765848;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #ffdbca;
+  --md-sys-color-on-secondary-container: #5c4132;
+  --md-sys-color-tertiary: #005891;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #0071b8;
+  --md-sys-color-on-tertiary-container: #e8f1ff;
+  --md-sys-color-error: #ba1a1a;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #ffdad6;
+  --md-sys-color-on-error-container: #93000a;
+  --md-sys-color-background: #fff8f6;
+  --md-sys-color-on-background: #231914;
+  --md-sys-color-surface: #fff8f6;
+  --md-sys-color-on-surface: #231914;
+  --md-sys-color-surface-variant: #f4ded4;
+  --md-sys-color-on-surface-variant: #564339;
+  --md-sys-color-surface-dim: #e9d6ce;
+  --md-sys-color-surface-bright: #fff8f6;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #fff1eb;
+  --md-sys-color-surface-container: #feeae1;
+  --md-sys-color-surface-container-high: #f8e4dc;
+  --md-sys-color-surface-container-highest: #f2dfd6;
+  --md-sys-color-outline: #897267;
+  --md-sys-color-outline-variant: #dcc1b4;
+  --md-sys-color-inverse-surface: #392e28;
+  --md-sys-color-inverse-on-surface: #ffede5;
+  --md-sys-color-scrim: #000000;
+  --md-sys-color-shadow: #000000;
+  --md-sys-color-surface-tint: #8d3d00;
+  /* colori personalizzati (M3 «custom colors», armonizzati col seed): entrate, trasferimenti, avvisi.
+     Le uscite usano il ruolo error. */
+  --md-sys-color-income: #156c42;
+  --md-sys-color-income-container: #a2f4bf;
+  --md-sys-color-transfer: #1f6391;
+  --md-sys-color-transfer-container: #cce5ff;
+  --md-sys-color-warning: #8a5112;
+  --md-sys-color-warning-container: #ffdcc0;
 
-  /* Liquid Glass «regular» (HIG Materials): sfoca e regola la luminosità di ciò che scorre sotto, per barre e controlli.
-     Il vetro è solo lo strato di navigazione e comandi; il contenuto resta su superfici piene. */
-  --glass: 255 255 255 / 0.6;
-  --glass-blur: 20px;
-  --glass-sat: 180%;
-  --glass-lum: 1.06;
-  /* vetro spesso: fogli, avvisi, popover e menu (tanto testo, serve più opacità) */
-  --glass-strong: 255 253 249 / 0.78;
-  --glass-strong-blur: 36px;
-  /* luce speculare sul bordo (filo chiaro in alto) e riflesso interno */
-  --glass-edge: 255 255 255 / 0.9;
-  --glass-edge-soft: 255 255 255 / 0.45;
-  --glass-hi: 255 255 255 / 0.6;
-  /* iOS 27: bordo esterno appena scuro che stacca il vetro da qualsiasi sfondo */
-  --glass-rim: 67 50 42 / 0.08;
-  --glass-shade: 67 50 42 / 0.12;
-  /* selezione in rilievo (segmenti, interruttori, voce attiva): lente chiara e luminosa */
-  --lens: 255 255 255;
-  /* controlli dentro un foglio (niente vetro su vetro): velo chiaro, non grigio */
-  --glass-fill: 255 255 255 / 0.62;
-  /* campi e gruppi dei moduli e tasti sopra di essi */
-  --field: 255 255 255 / 0.68;
-  --key: 255 255 255 / 0.92;
-  /* oscuramento delicato dietro fogli e menu */
-  --dim: 30 20 12 / 0.22;
-  /* macchie di colore dietro a tutto: il vetro le sfoca e le rifrange */
-  --blob-a: 255 150 70 / 0.5;
-  --blob-b: 255 195 130 / 0.6;
-  --blob-c: 240 120 100 / 0.38;
+  /* ── Tipografia (Type scale M3): Google Sans Flex, con Roboto e il sans-serif di sistema come riserva ── */
+  --md-ref-typeface-brand: 'Google Sans Flex Variable', 'Google Sans Flex', Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --md-ref-typeface-plain: 'Google Sans Flex Variable', 'Google Sans Flex', Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --md-ref-typeface-weight-regular: 400;
+  --md-ref-typeface-weight-medium: 500;
+  --md-ref-typeface-weight-bold: 700;
+  /* ruolo: dimensione / interlinea / spaziatura / peso */
+  --md-sys-typescale-display-large-size: 57px;  --md-sys-typescale-display-large-line-height: 64px;  --md-sys-typescale-display-large-tracking: -0.25px; --md-sys-typescale-display-large-weight: 400;
+  --md-sys-typescale-display-medium-size: 45px; --md-sys-typescale-display-medium-line-height: 52px; --md-sys-typescale-display-medium-tracking: 0px;    --md-sys-typescale-display-medium-weight: 400;
+  --md-sys-typescale-display-small-size: 36px;  --md-sys-typescale-display-small-line-height: 44px;  --md-sys-typescale-display-small-tracking: 0px;     --md-sys-typescale-display-small-weight: 400;
+  --md-sys-typescale-headline-large-size: 32px;  --md-sys-typescale-headline-large-line-height: 40px;  --md-sys-typescale-headline-large-tracking: 0px;  --md-sys-typescale-headline-large-weight: 400;
+  --md-sys-typescale-headline-medium-size: 28px; --md-sys-typescale-headline-medium-line-height: 36px; --md-sys-typescale-headline-medium-tracking: 0px; --md-sys-typescale-headline-medium-weight: 400;
+  --md-sys-typescale-headline-small-size: 24px;  --md-sys-typescale-headline-small-line-height: 32px;  --md-sys-typescale-headline-small-tracking: 0px;  --md-sys-typescale-headline-small-weight: 400;
+  --md-sys-typescale-title-large-size: 22px;  --md-sys-typescale-title-large-line-height: 28px;  --md-sys-typescale-title-large-tracking: 0px;     --md-sys-typescale-title-large-weight: 400;
+  --md-sys-typescale-title-medium-size: 16px; --md-sys-typescale-title-medium-line-height: 24px; --md-sys-typescale-title-medium-tracking: 0.15px; --md-sys-typescale-title-medium-weight: 500;
+  --md-sys-typescale-title-small-size: 14px;  --md-sys-typescale-title-small-line-height: 20px;  --md-sys-typescale-title-small-tracking: 0.1px;   --md-sys-typescale-title-small-weight: 500;
+  --md-sys-typescale-body-large-size: 16px;  --md-sys-typescale-body-large-line-height: 24px;  --md-sys-typescale-body-large-tracking: 0.5px;  --md-sys-typescale-body-large-weight: 400;
+  --md-sys-typescale-body-medium-size: 14px; --md-sys-typescale-body-medium-line-height: 20px; --md-sys-typescale-body-medium-tracking: 0.25px; --md-sys-typescale-body-medium-weight: 400;
+  --md-sys-typescale-body-small-size: 12px;  --md-sys-typescale-body-small-line-height: 16px;  --md-sys-typescale-body-small-tracking: 0.4px;  --md-sys-typescale-body-small-weight: 400;
+  --md-sys-typescale-label-large-size: 14px;  --md-sys-typescale-label-large-line-height: 20px;  --md-sys-typescale-label-large-tracking: 0.1px; --md-sys-typescale-label-large-weight: 500;
+  --md-sys-typescale-label-medium-size: 12px; --md-sys-typescale-label-medium-line-height: 16px; --md-sys-typescale-label-medium-tracking: 0.5px; --md-sys-typescale-label-medium-weight: 500;
+  --md-sys-typescale-label-small-size: 11px;  --md-sys-typescale-label-small-line-height: 16px;  --md-sys-typescale-label-small-tracking: 0.5px; --md-sys-typescale-label-small-weight: 500;
 
-  /* ombre: morbide e diffuse, il vetro galleggia senza pesare */
-  --shadow-card: 0 1px 2px rgb(var(--glass-shade)), 0 8px 24px -16px rgb(var(--glass-shade));
-  --shadow-float: 0 0 0 0.5px rgb(var(--glass-rim)), 0 2px 6px -2px rgb(var(--glass-shade)), 0 12px 32px -14px rgb(var(--glass-shade));
-  --shadow-overlay: 0 0 0 0.5px rgb(var(--glass-rim)), 0 24px 60px -20px rgb(var(--glass-shade) / 0.5), 0 8px 20px -12px rgb(var(--glass-shade));
-  --specular: inset 0 1px 0 rgb(var(--glass-edge)), inset 0 -0.5px 0 rgb(var(--glass-edge-soft));
+  /* ── Forme (Shape scale M3) ── */
+  --md-sys-shape-corner-none: 0px;
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-full: 9999px;
 
-  /* raggi concentrici: interno = esterno − margine. Capsule per barre, pulsanti e selettori */
-  --r-pill: 9999px;
-  --r-sheet: 34px;
-  --r-card: 24px;
-  --r-group: 22px;
-  --r-popover: 26px;
-  --r-inner: 18px;
-  --r-field: 14px;
+  /* ── Elevazione: preferiamo la tonal elevation (surface-container-*); ombre morbide solo per FAB, menu e dialog ── */
+  --md-sys-elevation-level0: none;
+  --md-sys-elevation-level1: 0 1px 2px 0 rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
+  --md-sys-elevation-level2: 0 1px 2px 0 rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
+  --md-sys-elevation-level3: 0 1px 3px 0 rgb(0 0 0 / 0.3), 0 4px 8px 3px rgb(0 0 0 / 0.15);
+  --md-sys-elevation-level4: 0 2px 3px 0 rgb(0 0 0 / 0.3), 0 6px 10px 4px rgb(0 0 0 / 0.15);
+  --md-sys-elevation-level5: 0 4px 4px 0 rgb(0 0 0 / 0.3), 0 8px 12px 6px rgb(0 0 0 / 0.15);
 
-  /* movimento (HIG Motion): entrate morbide, fogli alla iOS, molla elastica per la pressione */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
-  --spring: cubic-bezier(.3, 1.45, .5, 1);
+  /* ── State layer: opacità dell'overlay del colore on-* sopra il container ── */
+  --md-sys-state-hover-state-layer-opacity: 0.08;
+  --md-sys-state-focus-state-layer-opacity: 0.1;
+  --md-sys-state-pressed-state-layer-opacity: 0.1;
+  --md-sys-state-dragged-state-layer-opacity: 0.16;
+  --md-sys-state-disabled-container-opacity: 0.12;
+  --md-sys-state-disabled-content-opacity: 0.38;
 
-  /* tipografia: SF Pro di sistema; SF Pro Rounded solo per gli importi grandi */
-  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif;
-  --font-rounded: ui-rounded, "SF Pro Rounded", "Nunito", var(--font-text);
+  /* ── Movimento (Motion M3 / M3 Expressive) ── */
+  --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+  --md-sys-motion-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  /* molla «expressive» (fast spatial): supera appena il bersaglio e si ferma */
+  --md-sys-motion-spring-fast-spatial: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  --md-sys-motion-duration-short2: 100ms;
+  --md-sys-motion-duration-short4: 200ms;
+  --md-sys-motion-duration-medium2: 300ms;
+  --md-sys-motion-duration-medium4: 400ms;
+  --md-sys-motion-duration-long2: 500ms;
+  --md-sys-motion-duration-long4: 600ms;
+
+  /* ── Alias per il codice esistente (Tailwind: bg, surface, ink, muted, line, brand…): puntano ai ruoli M3 ── */
+  --bg: var(--md-sys-color-surface);
+  --surface: var(--md-sys-color-surface-container-low);
+  --ink: var(--md-sys-color-on-surface);
+  --muted: var(--md-sys-color-on-surface-variant);
+  --line: var(--md-sys-color-outline-variant);
+  --brand: var(--md-sys-color-primary);
+  --onbrand: var(--md-sys-color-on-primary);
+  --inc: var(--md-sys-color-income);
+  --exp: var(--md-sys-color-error);
+  --trf: var(--md-sys-color-transfer);
+  --warn: var(--md-sys-color-warning);
+  --chart-line: var(--md-sys-color-primary);
+  --dim: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+  /* sfondo dei campi (la floating label degli outlined text field taglia il bordo con questo colore) */
+  --tf-bg: var(--md-sys-color-surface);
+
+  --font-text: var(--md-ref-typeface-plain);
+  --font-rounded: var(--md-ref-typeface-brand);
 
   color-scheme: light dark;
 }
 :root[data-theme='light'] { color-scheme: light; }
 
-/* Zenitsu (scuro): stesso blocco per «Automatico» con il dispositivo in scuro e per la scelta esplicita */
+/* Tema scuro: stesso blocco per «Automatico» con il dispositivo in scuro e per la scelta esplicita.
+   Superfici neutre (croma 0): tra il nero e l'antracite scuro, nessuna dominante di colore. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: 22 24 29; --surface: 33 36 43; --ink: 236 238 242; --muted: 163 169 181; --line: 53 58 68;
-    --brand: 230 187 120; --onbrand: 28 23 16; --inc: 111 214 163; --exp: 244 144 154; --trf: 124 196 234; --warn: 246 196 83; --chart-line: 230 187 120;
-    --glass: 40 43 51 / 0.6; --glass-lum: 1.12; --glass-strong: 36 39 47 / 0.78;
-    --glass-edge: 255 255 255 / 0.3; --glass-edge-soft: 255 255 255 / 0.12; --glass-hi: 255 255 255 / 0.08;
-    --glass-rim: 0 0 0 / 0.5; --glass-shade: 0 0 0 / 0.42;
-    --lens: 66 70 81; --glass-fill: 255 255 255 / 0.1; --field: 255 255 255 / 0.07; --key: 255 255 255 / 0.11; --dim: 0 0 0 / 0.4;
-    --blob-a: 230 187 120 / 0.3; --blob-b: 124 140 190 / 0.34; --blob-c: 90 110 160 / 0.3;
+    --md-sys-color-primary: #ffb68f; --md-sys-color-on-primary: #542100; --md-sys-color-primary-container: #b0520f; --md-sys-color-on-primary-container: #ffede5; --md-sys-color-inverse-primary: #8d3d00;
+    --md-sys-color-secondary: #e6beab; --md-sys-color-on-secondary: #432b1d; --md-sys-color-secondary-container: #5c4132; --md-sys-color-on-secondary-container: #ffdbca;
+    --md-sys-color-tertiary: #9ccaff; --md-sys-color-on-tertiary: #003256; --md-sys-color-tertiary-container: #0071b8; --md-sys-color-on-tertiary-container: #e8f1ff;
+    --md-sys-color-error: #ffb4ab; --md-sys-color-on-error: #690005; --md-sys-color-error-container: #93000a; --md-sys-color-on-error-container: #ffdad6;
+    --md-sys-color-background: #131313; --md-sys-color-on-background: #e2e2e2; --md-sys-color-surface: #131313; --md-sys-color-on-surface: #e2e2e2;
+    --md-sys-color-surface-variant: #474747; --md-sys-color-on-surface-variant: #c6c6c6; --md-sys-color-surface-dim: #131313; --md-sys-color-surface-bright: #393939;
+    --md-sys-color-surface-container-lowest: #0e0e0e; --md-sys-color-surface-container-low: #1b1b1b; --md-sys-color-surface-container: #1f1f1f;
+    --md-sys-color-surface-container-high: #2a2a2a; --md-sys-color-surface-container-highest: #353535;
+    --md-sys-color-outline: #919191; --md-sys-color-outline-variant: #474747; --md-sys-color-inverse-surface: #e2e2e2; --md-sys-color-inverse-on-surface: #303030; --md-sys-color-surface-tint: #ffb68f;
+    --md-sys-color-income: #87d8a4; --md-sys-color-income-container: #00522f; --md-sys-color-transfer: #92ccff; --md-sys-color-transfer-container: #004b73; --md-sys-color-warning: #ffb877; --md-sys-color-warning-container: #6b3b00;
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --bg: 22 24 29; --surface: 33 36 43; --ink: 236 238 242; --muted: 163 169 181; --line: 53 58 68;
-  --brand: 230 187 120; --onbrand: 28 23 16; --inc: 111 214 163; --exp: 244 144 154; --trf: 124 196 234; --warn: 246 196 83; --chart-line: 230 187 120;
-  --glass: 40 43 51 / 0.6; --glass-lum: 1.12; --glass-strong: 36 39 47 / 0.78;
-  --glass-edge: 255 255 255 / 0.3; --glass-edge-soft: 255 255 255 / 0.12; --glass-hi: 255 255 255 / 0.08;
-  --glass-rim: 0 0 0 / 0.5; --glass-shade: 0 0 0 / 0.42;
-  --lens: 66 70 81; --glass-fill: 255 255 255 / 0.1; --field: 255 255 255 / 0.07; --key: 255 255 255 / 0.11; --dim: 0 0 0 / 0.4;
-  --blob-a: 230 187 120 / 0.3; --blob-b: 124 140 190 / 0.34; --blob-c: 90 110 160 / 0.3;
+  --md-sys-color-primary: #ffb68f; --md-sys-color-on-primary: #542100; --md-sys-color-primary-container: #b0520f; --md-sys-color-on-primary-container: #ffede5; --md-sys-color-inverse-primary: #8d3d00;
+  --md-sys-color-secondary: #e6beab; --md-sys-color-on-secondary: #432b1d; --md-sys-color-secondary-container: #5c4132; --md-sys-color-on-secondary-container: #ffdbca;
+  --md-sys-color-tertiary: #9ccaff; --md-sys-color-on-tertiary: #003256; --md-sys-color-tertiary-container: #0071b8; --md-sys-color-on-tertiary-container: #e8f1ff;
+  --md-sys-color-error: #ffb4ab; --md-sys-color-on-error: #690005; --md-sys-color-error-container: #93000a; --md-sys-color-on-error-container: #ffdad6;
+  --md-sys-color-background: #131313; --md-sys-color-on-background: #e2e2e2; --md-sys-color-surface: #131313; --md-sys-color-on-surface: #e2e2e2;
+  --md-sys-color-surface-variant: #474747; --md-sys-color-on-surface-variant: #c6c6c6; --md-sys-color-surface-dim: #131313; --md-sys-color-surface-bright: #393939;
+  --md-sys-color-surface-container-lowest: #0e0e0e; --md-sys-color-surface-container-low: #1b1b1b; --md-sys-color-surface-container: #1f1f1f;
+  --md-sys-color-surface-container-high: #2a2a2a; --md-sys-color-surface-container-highest: #353535;
+  --md-sys-color-outline: #919191; --md-sys-color-outline-variant: #474747; --md-sys-color-inverse-surface: #e2e2e2; --md-sys-color-inverse-on-surface: #303030; --md-sys-color-surface-tint: #ffb68f;
+  --md-sys-color-income: #87d8a4; --md-sys-color-income-container: #00522f; --md-sys-color-transfer: #92ccff; --md-sys-color-transfer-container: #004b73; --md-sys-color-warning: #ffb877; --md-sys-color-warning-container: #6b3b00;
   color-scheme: dark;
 }
-
-/* molla vera (supera il bersaglio, rimbalza e si ferma) dove il browser la supporta */
-@supports (transition-timing-function: linear(0, 1)) { :root { --spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.1, 1.08 31.1%, 1.002 40.3%, 0.981 44.2%, 0.975 47.6%, 0.983 55.3%, 1.003 67.7%, 1.001 79%, 1); } }

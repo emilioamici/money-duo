@@ -38,7 +38,7 @@ export function IdentityGuard() {
       <p className="mb-4 flex items-start gap-2 text-sm text-muted"><UserCheck size={18} className="mt-0.5 shrink-0 text-brand" />{tb('Hai effettuato l\'accesso come <b>{email}</b>. Scegli quale membro della famiglia sei: l\'account verrà associato e vedrai i tuoi conti.', { email: sync.email ?? '' })}</p>
       <div className="space-y-2">
         {unclaimed.map((m) => (
-          <button key={m.id} className="flex w-full items-center gap-3 rounded-xl border border-line p-3 text-left hover:bg-line/40" onClick={() => claim(m.id)}>
+          <button key={m.id} className="flex w-full items-center gap-3 rounded-xl border border-line p-3 text-left state-layer" onClick={() => claim(m.id)}>
             <MemberAvatar name={m.name} color={m.color} /><span className="font-semibold">{t('Sono {name}', { name: m.name })}</span>
           </button>
         ))}

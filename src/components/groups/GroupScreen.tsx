@@ -47,7 +47,7 @@ export function GroupScreen({ id, onBack, embedded = false }: { id: string; onBa
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
       {/* riga in alto: indietro, a destra impostazioni (ingranaggio) e stato della sincronizzazione; il titolo sta sotto, su tutta la larghezza, così si legge per intero */}
-      <div className="flex items-center gap-2 px-4 pt-safe">
+      <div className="top-app-bar flex items-center gap-2 px-4 pb-2 pt-safe">
         <button className="tool-btn" aria-label={t('Torna ai gruppi')} data-testid="group-back" onClick={onBack}><ArrowLeft size={22} /></button>
         <span className="flex-1" />
         <button className={`tool-btn ${tab === 'impostazioni' ? 'pill-on' : ''}`} aria-label={t('Impostazioni')} aria-pressed={tab === 'impostazioni'} data-testid="seg-impostazioni" onClick={() => setTab(tab === 'impostazioni' ? 'spese' : 'impostazioni')}><GearIcon size={22} /></button>
@@ -57,7 +57,7 @@ export function GroupScreen({ id, onBack, embedded = false }: { id: string; onBa
         <div className="flex items-center gap-3">
           {db && <GroupAvatar name={db.family.name} icon={db.group?.icon} size={48} />}
           <div className="min-w-0 flex-1">
-            <h1 className="break-words text-2xl font-extrabold leading-tight tracking-tight" data-testid="group-title">{db?.family.name ?? '…'}</h1>
+            <h1 className="break-words text-headline-small font-semibold" data-testid="group-title">{db?.family.name ?? '…'}</h1>
             {db && dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale()) && <p className="text-sm text-muted" data-testid="group-dates">{dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale())}</p>}
           </div>
         </div>
@@ -160,7 +160,7 @@ function Balances({ db, me, owner, closed, commit }: { db: Db; me: Member | null
   return (
     <>
       <div className="card p-4" data-testid="gx-summary">
-        <div className="flex items-start justify-between gap-2"><p className="text-xs font-semibold uppercase tracking-wide text-muted">{t('Totale speso dal gruppo')}</p><button className="btn-soft !px-2.5 !py-1 !text-xs" data-testid="gx-open-summary" onClick={() => setSummary(true)}><BarChart3 size={14} />{t('Riepilogo')}</button></div>
+        <div className="flex items-start justify-between gap-2"><p className="text-xs font-semibold text-muted">{t('Totale speso dal gruppo')}</p><button className="btn-soft !px-2.5 !py-1 !text-xs" data-testid="gx-open-summary" onClick={() => setSummary(true)}><BarChart3 size={14} />{t('Riepilogo')}</button></div>
         <p className="font-rounded text-3xl font-extrabold tabular-nums" data-testid="gx-total">{formatMoney(totalSpent(db))}</p>
         {mine && <p className={`mt-1 text-sm font-semibold ${mine.net > 0 ? 'text-inc' : mine.net < 0 ? 'text-exp' : 'text-muted'}`} data-testid="gx-mine">{mine.net > 0 ? t('Ti devono {amount} in totale', { amount: formatMoney(mine.net) }) : mine.net < 0 ? t('Devi {amount} in totale', { amount: formatMoney(-mine.net) }) : t('Sei in pari')}</p>}
       </div>
