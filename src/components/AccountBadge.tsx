@@ -73,8 +73,9 @@ export function AccountIconPicker({ name, group, logo, color, icon, onChange }: 
           <p className="mb-1.5 text-xs text-muted">{t('Tocca il logo giusto.')}</p>
           <div className="flex flex-wrap gap-2">
             {cands.map((x) => (
-              <button key={x.id} type="button" title={x.label} data-testid="account-logo-candidate" className="rounded-2xl border border-line p-1" onClick={() => { onChange({ logo: x.dataUrl }); setCands([]) }}>
-                <img src={x.dataUrl} alt={x.label} className="h-12 w-12 rounded-xl bg-white object-contain" />
+              <button key={x.id} type="button" title={x.label} data-testid="account-logo-candidate" className="w-16 rounded-2xl border border-line p-1 text-center" onClick={() => { onChange({ logo: x.dataUrl }); setCands([]) }}>
+                <img src={x.dataUrl} alt="" className="mx-auto h-12 w-12 rounded-xl bg-white object-contain" />
+                <span className="mt-0.5 block truncate text-[10px] text-muted">{x.label}</span>
               </button>
             ))}
           </div>
