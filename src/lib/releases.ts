@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.12', date: '2026-12-26',
+    it: [
+      'La barra «Annulla» ora segue lo stile Snackbar di Material 3: sfondo scuro ad alto contrasto e tasto «Annulla» ben leggibile.',
+      'Rifinitura dei componenti interni e della documentazione per allinearli completamente a Material 3 Expressive.',
+    ],
+    en: [
+      'The «Undo» bar now follows Material 3 Snackbar styling: high-contrast inverse surface and a clearly legible «Undo» action.',
+      'Refined internal components and documentation to align fully with Material 3 Expressive.',
+    ],
+  },
+  {
     version: '4.1.11', date: '2026-12-26',
     it: [
       'Avvio più veloce: le sezioni secondarie (Statistiche, Conti, Gruppi, Impostazioni, Carte fedeltà) e le traduzioni inglesi si caricano solo quando servono.',

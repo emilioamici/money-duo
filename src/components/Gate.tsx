@@ -118,7 +118,7 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
         <p className="mt-2 text-sm text-muted">{t('Spese personali e conti di famiglia, nel tuo Google Drive.')}</p>
       </div>
 
-      <div className="glass-strong space-y-4 p-5">
+      <div className="space-y-4 rounded-large bg-surface-container-low p-5 text-on-surface [--tf-bg:var(--md-sys-color-surface-container-low)]">
         {err && <p className="rounded-xl bg-exp/10 p-3 text-sm text-exp">{err}</p>}
 
         {phase === 'login' && reconnect && (
