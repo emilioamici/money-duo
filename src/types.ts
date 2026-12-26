@@ -4,7 +4,7 @@ export const SCHEMA_VERSION = 2
 
 export type MemberId = string
 export type TxType = 'expense' | 'income' | 'transfer'
-export type AccountGroup = 'cash' | 'bank' | 'card' | 'credit' | 'savings' | 'investment' | 'other'
+export type AccountGroup = 'cash' | 'bank' | 'card' | 'voucher' | 'credit' | 'savings' | 'investment' | 'other'
 export type CategoryType = 'expense' | 'income'
 export type SplitMode = 'equal' | 'amount' | 'percent'
 
@@ -79,6 +79,8 @@ export interface Account {
    * (chi non ne ha segnato nessuno li vede tutti). Assente = non segnato.
    */
   forPayments?: boolean
+  /** solo «Buoni pasto»: taglio di un buono in centesimi; gli importi di questo conto sono multipli del taglio */
+  voucherValue?: number
   /** logo del conto: immagine piccola (data URL), cercata online o caricata. Ha la precedenza su colore e icona */
   logo?: string
   /** in alternativa al logo: colore (chiave di ACCOUNT_COLORS) e icona (chiave di ACCOUNT_GLYPH_KEYS) del badge */

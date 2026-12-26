@@ -9,6 +9,7 @@ import { TxGroups } from './TxGroups'
 import { EmptyState, MembersBadge } from './ui'
 import { GROUP_LABEL } from './AccountForm'
 import { SettleCard } from './SettleCard'
+import { voucherUnit, vouchersLabel } from '../lib/vouchers'
 import { t } from '../i18n'
 
 /** Dettaglio di un conto: saldo e movimenti del periodo scelto (mese o anno). */
@@ -19,6 +20,7 @@ export function AccountDetail({ account, onBack, onEdit }: { account: Account; o
   const { from, to } = periodRange(view.month, view.period)
   const txs = useMemo(() => filterTransactions(db, { from, to, scope: 'all', accountId: account.id, q: '', me: me?.id ?? null }), [db, account.id, me, from.getTime(), to.getTime()]) // eslint-disable-line react-hooks/exhaustive-deps
   const sum = summarize(txs)
+  const unit = voucherUnit(account)
 
   return (
     <div>
@@ -39,6 +41,7 @@ export function AccountDetail({ account, onBack, onEdit }: { account: Account; o
           <p className={`font-rounded text-3xl font-extrabold tabular-nums ${balance < 0 ? 'text-exp' : ''}`}>{formatMoney(balance)}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-muted">
             <MembersBadge ids={account.members} />
+            {unit && balance >= unit && <span>{vouchersLabel(Math.floor(balance / unit), unit)}</span>}
             {account.excludeFromTotal && <span>{t('fuori dal totale')}</span>}
             {account.hidden && <span>{t('nascosto')}</span>}
           </div>

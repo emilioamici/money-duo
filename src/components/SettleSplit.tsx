@@ -20,7 +20,7 @@ export function SettleSplit({ debt, groups = [], onClose }: { debt: Debt; /** sa
   const total = debt.amount + groupAmounts.reduce((s, x) => s + x, 0)
   const target = splitAccountOf(db, debt.creditor)
   // solo conti personali di chi paga: un trasferimento da un conto condiviso non ridurrebbe il debito
-  const mine = useMemo(() => sortedAccounts(db).filter((a) => !a.hidden && !a.splitAccount && a.members.length === 1 && accountMemberIds(db, a)[0] === me?.id), [db, me])
+  const mine = useMemo(() => sortedAccounts(db).filter((a) => !a.hidden && a.group !== 'voucher' && !a.splitAccount && a.members.length === 1 && accountMemberIds(db, a)[0] === me?.id), [db, me])
   const [from, setFrom] = useState(mine[0]?.id ?? '')
   const [amount, setAmount] = useState(centsToInput(total))
   const [error, setError] = useState('')

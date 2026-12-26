@@ -16,7 +16,7 @@ import type { Account } from '../types'
 export function SettleCard({ account, onClose, onEdit }: { account: Account; onClose: () => void; onEdit: () => void }) {
   const { db, commit, me, nameOf } = useApp()
   const sources = useMemo(
-    () => (account.settleFrom ?? []).map((id) => db.accounts.find((a) => a.id === id)).filter((a): a is Account => !!a && !a.hidden && visibleTo(db, a, me?.id ?? null)),
+    () => (account.settleFrom ?? []).map((id) => db.accounts.find((a) => a.id === id)).filter((a): a is Account => !!a && a.group !== 'voucher' && !a.hidden && visibleTo(db, a, me?.id ?? null)),
     [db, account, me],
   )
   const debt = Math.max(0, -(accountBalances(db)[account.id] ?? 0))
