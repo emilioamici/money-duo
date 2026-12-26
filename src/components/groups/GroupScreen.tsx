@@ -12,6 +12,7 @@ import { getGroups, markLeft, removeGroup, updateGroup } from '../../groups/regi
 import { addPerson, buildSettlement, withLog, canDeleteGroup, dateRangeLabel, debtsOf, isClosed, memberByEmail, removePerson, totalSpent, totalsOf } from '../../groups/model'
 import { GroupExpenseForm } from './GroupExpenseForm'
 import { GroupHistory } from './GroupHistory'
+import { GroupStats } from './GroupStats'
 import { GroupSummary } from './GroupSummary'
 import { groupCategory } from '../../groups/categories'
 import { parsePaypalHandle, paypalPageUrl } from '../../lib/paypal'
@@ -19,9 +20,10 @@ import { nowIso, uid } from '../../lib/ids'
 import { SwipeRow } from '../SwipeRow'
 import { Accordion, Field, GroupAvatar, MemberAvatar, Segmented, Sheet, Toggle } from '../ui'
 import { ask } from '../dialogs'
+import { showUndo } from '../UndoToast'
 import { locale, t } from '../../i18n'
 
-type Tab = 'spese' | 'saldi' | 'impostazioni'
+type Tab = 'spese' | 'saldi' | 'statistiche' | 'impostazioni'
 
 const STATUS: Record<GroupStatus, { icon: ReactNode; label: string; cls: string }> = {
   loading: { icon: <Loader2 size={14} className="animate-spin" />, label: 'Apro…', cls: 'text-muted' },
@@ -62,9 +64,9 @@ export function GroupScreen({ id, onBack, embedded = false }: { id: string; onBa
           </div>
         </div>
       </div>
-      {/* Spese e Saldi: selettore a segmenti con la «lente» di vetro (Impostazioni si apre dall'ingranaggio) */}
+      {/* Spese, Saldi e Statistiche: selettore a segmenti con la «lente» di vetro (Impostazioni si apre dall'ingranaggio) */}
       <div className="px-4">
-        <Segmented<'spese' | 'saldi'> value={tab as 'spese' | 'saldi'} onChange={setTab} options={[{ value: 'spese', label: t('Spese') }, { value: 'saldi', label: t('Saldi') }]} />
+        <Segmented<'spese' | 'saldi' | 'statistiche'> value={tab as 'spese' | 'saldi' | 'statistiche'} onChange={setTab} options={[{ value: 'spese', label: t('Spese') }, { value: 'saldi', label: t('Saldi') }, { value: 'statistiche', label: t('Statistiche') }]} />
       </div>
 
       <div className={`flex-1 space-y-3 px-4 pt-3 ${embedded ? 'pb-48' : 'pb-32'}`}>
@@ -78,12 +80,22 @@ export function GroupScreen({ id, onBack, embedded = false }: { id: string; onBa
         {closed && <p className="rounded-xl bg-line/40 p-3 text-sm text-muted" data-testid="group-closed">{t('Gruppo chiuso: resta leggibile ma non si aggiungono più spese.')}</p>}
         {!db && state.status !== 'error' && state.status !== 'auth' && <div className="flex justify-center py-10 text-muted"><Loader2 className="animate-spin" /></div>}
 
-        {db && tab === 'spese' && <Expenses db={db} me={me} onOpen={(tx) => setForm({ tx })} onDelete={me ? (tx) => commit((d) => ({ ...d, transactions: d.transactions.filter((x) => x.id !== tx.id), deleted: { ...d.deleted, [tx.id]: new Date().toISOString() } })) : undefined} />}
+        {db && tab === 'spese' && <Expenses db={db} me={me} onOpen={(tx) => setForm({ tx })} onDelete={me ? (tx) => {
+          commit((d) => ({ ...d, transactions: d.transactions.filter((x) => x.id !== tx.id), deleted: { ...d.deleted, [tx.id]: new Date().toISOString() } }))
+          showUndo(tx.type === 'transfer' ? t('Pagamento eliminato') : t('Spesa eliminata'), () => {
+            commit((d) => {
+              const { [tx.id]: _drop, ...rest } = d.deleted
+              const restored = { ...tx, updatedAt: new Date().toISOString() }
+              return { ...d, transactions: [...d.transactions.filter((x) => x.id !== tx.id), restored], deleted: rest }
+            })
+          })
+        } : undefined} />}
         {db && tab === 'saldi' && <Balances db={db} me={me} owner={state.canShare} closed={closed} commit={commit} />}
+        {db && tab === 'statistiche' && <GroupStats db={db} />}
         {db && tab === 'impostazioni' && <Settings id={id} db={db} me={me} owner={state.canShare} commit={commit} onGone={onBack} />}
       </div>
 
-      {db && me && tab !== 'impostazioni' && !closed && (
+      {db && me && tab !== 'impostazioni' && tab !== 'statistiche' && !closed && (
         <div className={`fixed inset-x-0 z-30 mx-auto max-w-lg px-4 ${embedded ? 'bottom-[calc(5.75rem+env(safe-area-inset-bottom))] md:bottom-6' : 'bottom-0 pb-6'}`}>
           <button className="btn-primary w-full !py-3.5" data-testid="gx-add" onClick={() => setForm({})}><Plus size={20} />{t('Aggiungi spesa')}</button>
         </div>
@@ -101,8 +113,8 @@ export function GroupScreen({ id, onBack, embedded = false }: { id: string; onBa
 const nameIn = (db: Db, id: string | null | undefined): string => db.members.find((m) => m.id === id)?.name ?? '?'
 
 function Expenses({ db, me, onOpen, onDelete }: { db: Db; me: Member | null; onOpen: (tx: Transaction) => void; /** assente se non posso modificare (nessuna persona di questo account nel gruppo) */ onDelete?: (tx: Transaction) => void }) {
-  const remove = async (tx: Transaction) => {
-    if (onDelete && (await ask({ title: tx.type === 'transfer' ? t('Eliminare il pagamento?') : t('Eliminare la spesa?'), message: t('Sparisce per tutte le persone del gruppo.'), ok: t('Elimina'), danger: true }))) onDelete(tx)
+  const remove = (tx: Transaction) => {
+    if (onDelete) onDelete(tx)
   }
   const days = useMemo(() => {
     const map = new Map<string, Transaction[]>()

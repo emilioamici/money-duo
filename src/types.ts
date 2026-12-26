@@ -258,6 +258,16 @@ export interface DbMeta {
   revision: number
 }
 
+/** Budget mensile globale (categoryId = null) o per categoria principale di spesa. */
+export interface Budget {
+  /** id univoco: 'budget-global' per il tetto globale, oppure `budget-<categoryId>` */
+  id: string
+  categoryId: string | null
+  /** tetto mensile in centesimi (> 0) */
+  amount: number
+  updatedAt: string
+}
+
 export interface Db {
   schemaVersion: number
   meta: DbMeta
@@ -270,6 +280,8 @@ export interface Db {
   favorites: Favorite[]
   /** carte fedeltà della famiglia (assente nei file creati prima di questa funzione) */
   loyaltyCards: LoyaltyCard[]
+  /** budget mensili della famiglia (assente nei file creati prima di questa funzione) */
+  budgets?: Budget[]
   /** presente solo nei file dei GRUPPI (spese divise con altre persone, anche ospiti): vedi `src/groups` */
   group?: GroupInfo
   /** tombstone: id eliminato -> data di eliminazione (serve al merge tra dispositivi) */

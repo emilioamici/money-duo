@@ -17,6 +17,23 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.10', date: '2026-12-26',
+    it: [
+      'Budget mensili: nelle Statistiche puoi impostare un tetto globale o per categoria, con barra di avanzamento e avvisi all\'80% e al superamento.',
+      'Statistiche per tag: nelle Statistiche vedi quanto hai speso o incassato per ciascun tag nel periodo.',
+      'Statistiche nei Gruppi: nuova scheda con totale, numero spese, media, grafico per categoria e confronto pagato vs quota per persona.',
+      'Annulla rapido: eliminando una transazione o una spesa di gruppo, o approvando una spesa Wallet, compare la barra «Annulla» invece del popup di conferma.',
+      'Scorciatoie dell\'app: tenendo premuta l\'icona puoi aprire subito «Nuova spesa», «Nuovo split» o «Carte fedeltà».',
+    ],
+    en: [
+      'Monthly budgets: in Statistics you can set a global or per-category limit, with a progress bar and warnings at 80% and when exceeded.',
+      'Tag statistics: in Statistics you can see how much you spent or earned per tag in the selected period.',
+      'Group statistics: new tab with total, expense count, average, category chart and paid vs share comparison per person.',
+      'Quick Undo: deleting a transaction or group expense, or approving a Wallet expense, shows an «Undo» bar instead of a confirmation dialog.',
+      'App shortcuts: long-pressing the app icon lets you jump straight to «New expense», «New split» or «Loyalty cards».',
+    ],
+  },
+  {
     version: '4.1.9', date: '2026-12-26',
     it: [
       'Nuovo tipo di conto «Buoni pasto»: scegli il taglio del buono e il conto accetta solo importi multipli di quel taglio.',

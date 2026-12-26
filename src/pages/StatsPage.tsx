@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { AlertTriangle, ChevronDown, Hash, Target } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { NotificationBell } from '../components/Notifications'
-import { categoryBreakdown, filterTransactions, periodRange, countsInTotals, excludeSplitShares, totalsViewer, summarize } from '../lib/calc'
+import { budgetProgress, categoryBreakdown, filterTransactions, periodRange, countsInTotals, excludeSplitShares, tagBreakdown, totalsViewer, summarize } from '../lib/calc'
 import { formatMoney } from '../lib/format'
 import { MonthNav, ScopeChips } from '../components/Nav'
 import { Donut } from '../components/Donut'
+import { BudgetSheet } from '../components/BudgetSheet'
 import { CatBubble, Segmented } from '../components/ui'
 import type { CategoryType } from '../types'
 import { t } from '../i18n'
@@ -14,6 +15,7 @@ export function StatsPage() {
   const { db, view, me } = useApp()
   const [type, setType] = useState<CategoryType>('expense')
   const [open, setOpen] = useState<string | null>(null)
+  const [budgetOpen, setBudgetOpen] = useState(false)
   const { from, to } = periodRange(view.month, view.period)
   // le transazioni sui Conti Split servono solo a dividere le spese: non entrano nelle statistiche (i debiti tra i membri restano)
   // di chi sono le statistiche: del membro scelto nei filtri, altrimenti mie. Le spese divise pagate da altri non entrano
@@ -22,7 +24,10 @@ export function StatsPage() {
   const [noSplit, setNoSplit] = useState(false)
   const shown = useMemo(() => (noSplit ? excludeSplitShares(txs, viewer) : txs), [txs, noSplit, viewer])
   const items = useMemo(() => categoryBreakdown(db, shown, type), [db, shown, type])
+  const tags = useMemo(() => tagBreakdown(shown, type), [shown, type])
+  const budgets = useMemo(() => budgetProgress(db, shown, view.period), [db, shown, view.period])
   const total = items.reduce((s, i) => s + i.total, 0)
+  const maxTag = tags[0]?.total ?? 1
   const sum = summarize(shown)
 
   return (
@@ -73,7 +78,84 @@ export function StatsPage() {
           <p className="mt-2 text-center text-xs text-muted">{t('Periodo: entrate {inc} · uscite {exp} (trasferimenti esclusi)', { inc: formatMoney(sum.income), exp: formatMoney(sum.expense) })}</p>
         </div>
 
+        <div className="card p-4" data-testid="budgets-card">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-1.5 text-sm font-bold"><Target size={16} className="text-brand" />{t('Budget mensili')}</h2>
+            <button type="button" className="btn-soft !px-2.5 !py-1 !text-xs" data-testid="budgets-manage" onClick={() => setBudgetOpen(true)}>
+              {budgets.length > 0 ? t('Gestisci') : t('Imposta')}
+            </button>
+          </div>
+          {budgets.length === 0 ? (
+            <p className="mt-2 text-xs text-muted">{t('Imposta un tetto mensile globale o per categoria per tenere sotto controllo le spese.')}</p>
+          ) : (
+            <ul className="mt-3 space-y-3" data-testid="budgets-list">
+              {budgets.map((b) => {
+                const pct = Math.round(b.ratio * 100)
+                const barCls = b.status === 'over' ? 'bg-exp' : b.status === 'warn' ? 'bg-warn' : 'bg-brand'
+                const textCls = b.status === 'over' ? 'text-exp' : b.status === 'warn' ? 'text-warn' : 'text-muted'
+                return (
+                  <li key={b.id} className="flex items-center gap-3">
+                    <CatBubble icon={b.icon} color={b.color} size={34} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-2 text-sm">
+                        <span className="flex min-w-0 items-center gap-1 truncate font-semibold">
+                          <span className="truncate">{b.name ?? t('Totale mensile')}</span>
+                          {b.status !== 'ok' && <AlertTriangle size={13} className={`shrink-0 ${textCls}`} aria-label={b.status === 'over' ? t('Superato') : t('Quasi al limite')} />}
+                        </span>
+                        <span className={`shrink-0 text-xs font-semibold tabular-nums ${textCls}`}>
+                          {formatMoney(b.spent)} / {formatMoney(b.limit)}
+                        </span>
+                      </div>
+                      <div className="mt-1 flex items-center gap-2">
+                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
+                          <span className={`block h-full rounded-full ${barCls}`} style={{ width: `${Math.min(100, b.ratio * 100)}%` }} />
+                        </span>
+                        <span className={`w-10 text-right text-xs font-semibold tabular-nums ${textCls}`}>{pct}%</span>
+                      </div>
+                      {b.status !== 'ok' && (
+                        <p className={`mt-0.5 text-[11px] font-medium ${textCls}`}>
+                          {b.status === 'over'
+                            ? t('Superato di {amount}', { amount: formatMoney(b.spent - b.limit) })
+                            : t('Quasi al limite: restano {amount}', { amount: formatMoney(b.limit - b.spent) })}
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </div>
+
+        <div className="card p-4" data-testid="tags-stats-card">
+          <h2 className="flex items-center gap-1.5 text-sm font-bold"><Hash size={16} className="text-brand" />{t('Per tag')}</h2>
+          {tags.length === 0 ? (
+            <p className="mt-2 text-xs text-muted">{t('Nessun tag in questo periodo.')}</p>
+          ) : (
+            <ul className="mt-3 space-y-2.5" data-testid="tags-stats-list">
+              {tags.map((item) => (
+                <li key={item.key} className="space-y-1">
+                  <div className="flex items-baseline justify-between gap-2 text-sm">
+                    <span className="truncate font-semibold">
+                      #{item.tag} <span className="text-xs font-normal text-muted">({item.count})</span>
+                    </span>
+                    <span className="shrink-0 font-semibold tabular-nums">{formatMoney(item.total)}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
+                      <span className="block h-full rounded-full bg-brand" style={{ width: `${(item.total / maxTag) * 100}%` }} />
+                    </span>
+                    <span className="w-10 text-right text-xs tabular-nums text-muted">
+                      {total > 0 ? `${Math.round((item.total / total) * 100)}%` : '0%'}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
+      {budgetOpen && <BudgetSheet onClose={() => setBudgetOpen(false)} />}
     </div>
   )
 }
