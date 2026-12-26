@@ -1,17 +1,17 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Children, cloneElement, isValidElement, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { animate, m, useMotionValue } from 'framer-motion'
 import { createPortal } from 'react-dom'
 import { Check, ChevronDown, X } from 'lucide-react'
 import type { Member } from '../types'
 import { useApp } from '../store/AppProvider'
-import { MascotImg } from './Mascots'
+import { MascotImg, type Mascot } from './Mascots'
 import { t } from '../i18n'
 import { isGroupIcon } from '../lib/groupIcon'
 
 /** Finestre aperte, dalla più vecchia alla più recente: Esc chiude solo l'ultima. */
 const sheetStack: symbol[] = []
 
-export function Sheet({ open, onClose, title, children, footer, full = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; /** a tutta altezza (su telefono), per esempio per mostrare un codice a barre */ full?: boolean }) {
+export function Sheet({ open, onClose, title, children, footer, onSave, full = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; /** nei moduli: mostra «Annulla» (✕) a sinistra e «Salva» (✓) a destra in alto, come nelle altre app */ onSave?: () => void; /** a tutta altezza (su telefono), per esempio per mostrare un codice a barre */ full?: boolean }) {
   const [closing, setClosing] = useState(false)
   const closingRef = useRef(false)
   // chiusura con l'uscita verso il basso; a fine animazione il genitore smonta il foglio
@@ -47,22 +47,32 @@ export function Sheet({ open, onClose, title, children, footer, full = false }: 
     if (dy > 120 || v > 600) close(); else animate(dragY, 0, { type: 'spring', stiffness: 380, damping: 38 })
   }
   if (!open) return null
+  // M3: bottom sheet modale sul telefono (entra con «emphasized decelerate», esce con «emphasized accelerate»); dialog centrato da tablet in su
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center">
-      <m.div className="absolute inset-0 bg-ink/30 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: closing ? 0 : 1 }} transition={{ duration: 0.2 }} onClick={close} />
-      <m.div style={{ y: dragY }} className="relative flex w-full justify-center md:max-w-lg">
-        <m.div role="dialog" aria-modal="true" aria-label={title} className={`glass-strong relative flex w-full flex-col md:max-h-[92dvh] md:rounded-2xl ${full ? 'h-[100dvh] max-h-[100dvh] rounded-none md:h-auto' : 'max-h-[92dvh] rounded-t-2xl'}`}
-          initial={{ y: 48, opacity: 0 }} animate={closing ? { y: '100%', opacity: 0 } : { y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 38 }}
+    <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6">
+      <m.div className="md-scrim absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: closing ? 0 : 1 }} transition={{ duration: closing ? 0.2 : 0.3, ease: closing ? [0.3, 0, 0.8, 0.15] : [0.05, 0.7, 0.1, 1] }} onClick={close} />
+      <m.div style={{ y: dragY }} className="relative flex w-full justify-center md:max-w-[560px]">
+        <m.div role="dialog" aria-modal="true" aria-label={title} className={`md-sheet relative flex w-full flex-col md:max-h-[90dvh] md:!rounded-extra-large md:shadow-lg ${full ? 'h-[100dvh] max-h-[100dvh] !rounded-none md:h-auto' : 'max-h-[92dvh]'}`}
+          style={{ transformOrigin: '50% 100%' }} initial={{ y: '100%' }} animate={closing ? { y: '100%', opacity: 0.6 } : { y: 0, opacity: 1 }}
+          transition={closing ? { duration: 0.2, ease: [0.3, 0, 0.8, 0.15] } : { duration: 0.5, ease: [0.05, 0.7, 0.1, 1] }}
           onAnimationComplete={() => { if (closingRef.current) onClose() }}>
-          <div className={`flex cursor-grab touch-none justify-center pb-1 ${full ? 'pt-safe md:pt-3' : 'pt-3'}`} data-testid="sheet-handle" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-            <div className="h-1.5 w-10 rounded-full bg-muted/50" />
+          <div className={`flex cursor-grab touch-none justify-center pb-2 md:hidden ${full ? 'pt-safe' : 'pt-4'}`} data-testid="sheet-handle" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+            <div className="md-drag-handle" />
           </div>
-          <div className="flex items-center justify-between px-5 pb-2">
-            <h2 className="text-lg font-bold">{title}</h2>
-            <button onClick={close} aria-label={t('Chiudi')} className="icon-btn text-muted"><X size={20} /></button>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">{children}</div>
-          {footer && <div className="pb-safe border-t border-line/70 px-5 py-3">{footer}</div>}
+          {onSave ? (
+            <div className="flex min-h-[56px] items-center gap-1 px-2 pb-1 md:pt-3">
+              <button onClick={close} aria-label={t('Annulla')} data-testid="sheet-cancel" className="tool-btn"><X size={24} /></button>
+              <h2 className="min-w-0 flex-1 truncate px-2 text-title-large">{title}</h2>
+              <button onClick={onSave} aria-label={t('Salva')} data-testid="sheet-save" className="btn-primary mr-2"><Check size={18} />{t('Salva')}</button>
+            </div>
+          ) : (
+            <div className="flex min-h-[56px] items-center gap-1 pb-1 pl-6 pr-2 md:pt-3">
+              <h2 className="min-w-0 flex-1 truncate text-title-large">{title}</h2>
+              <button onClick={close} aria-label={t('Chiudi')} className="tool-btn"><X size={24} /></button>
+            </div>
+          )}
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 pt-2">{children}</div>
+          {footer && <div className={`border-t border-outline-variant px-6 py-4 ${full ? 'pb-safe' : 'pb-[max(1rem,env(safe-area-inset-bottom))]'}`}>{footer}</div>}
         </m.div>
       </m.div>
     </div>,
@@ -70,44 +80,48 @@ export function Sheet({ open, onClose, title, children, footer, full = false }: 
   )
 }
 
-export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+/** Campo di un modulo. Con un solo `.input` dentro diventa un outlined text field M3 con la floating label;
+    altrimenti l'etichetta resta sopra il contenuto (scelte a chip, selettori…). `hint` è il supporting text, `error` il testo d'errore. */
+export function Field({ label, children, hint, error }: { label: string; children: ReactNode; hint?: string; error?: string }) {
+  const only = Children.count(children) === 1 && isValidElement<{ className?: string; placeholder?: string; id?: string; 'aria-invalid'?: boolean }>(children) ? children : null
+  const tf = !!only && typeof only.type === 'string' && ['input', 'textarea', 'select'].includes(only.type) && /(^|\s)input(\s|$)/.test(only.props.className ?? '')
+  const autoId = useId()
+  const id = only?.props.id ?? autoId
+  // la label a riposo dentro il campo usa :placeholder-shown, quindi serve un segnaposto (anche vuoto)
+  const control = tf && only ? cloneElement(only, { id, placeholder: only.props.placeholder ?? ' ', ...(error ? { 'aria-invalid': true } : {}) }) : children
   return (
     <div className="mb-4">
-      <label className="label">{label}</label>
-      {children}
-      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+      <div className={`field ${tf ? 'tf' : ''}`}>
+        <label className="field-label" htmlFor={tf ? id : undefined}>{label}</label>
+        {control}
+      </div>
+      {(error || hint) && <p className={`field-supporting ${error ? 'error' : ''}`}>{error ?? hint}</p>}
     </div>
   )
 }
 
+/** Segmented button M3: contorno, segmenti separati, la scelta in secondary-container con la spunta. */
 export function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: Array<{ value: T; label: string; color?: string }> }) {
-  const group = `seg-${options.map((o) => o.value).join('-')}` // due selettori nella stessa pagina non si «rubano» l'indicatore
   return (
-    <div className="trough relative flex rounded-full p-1">
+    <div className="md-segmented" role="radiogroup">
       {options.map((o) => (
-        <button key={o.value} type="button" data-testid={`seg-${o.value}`} onClick={() => onChange(o.value)}
-          className="relative flex-1 whitespace-nowrap rounded-full px-2 py-1.5 text-sm font-semibold transition-transform duration-300 [transition-timing-function:var(--spring)] active:scale-95">
-          {value === o.value && (
-            <m.span layoutId={group} className="lens absolute inset-0 rounded-full" transition={{ type: 'spring', stiffness: 500, damping: 35 }} />
-          )}
-          <span className={`relative ${value === o.value ? (o.color ?? 'text-brand') : 'text-muted'}`}>{o.label}</span>
+        <button key={o.value} type="button" role="radio" aria-checked={value === o.value} aria-pressed={value === o.value} data-testid={`seg-${o.value}`} onClick={() => onChange(o.value)} className="md-segment">
+          <span className={`truncate ${value === o.value && o.color ? o.color : ''}`}>{o.label}</span>
         </button>
       ))}
     </div>
   )
 }
 
+/** Switch M3: binario 52×32, maniglia che cresce quando è acceso (con la spunta) e quando lo premi. */
 export function Toggle({ checked, onChange, label, hint, testId }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string; testId?: string }) {
   return (
-    <button type="button" role="switch" aria-checked={checked} data-testid={testId} onClick={() => onChange(!checked)} className="group mb-3 flex w-full items-center justify-between gap-3 text-left">
+    <button type="button" role="switch" aria-checked={checked} data-testid={testId} onClick={() => onChange(!checked)} className="mb-3 flex min-h-[48px] w-full items-center justify-between gap-4 text-left">
       <span>
-        <span className="block text-sm font-medium">{label}</span>
-        {hint && <span className="block text-xs text-muted">{hint}</span>}
+        <span className="block text-base">{label}</span>
+        {hint && <span className="block text-sm text-on-surface-variant">{hint}</span>}
       </span>
-      {/* il cursore è di vetro (lente) e si allarga mentre lo tocchi: il controllo «prende» il vetro quando è attivo */}
-      <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-300 ${checked ? 'bg-brand' : 'trough'}`}>
-        <span className={`lens absolute top-0.5 h-5 rounded-full transition-all duration-300 [transition-timing-function:var(--spring)] group-active:w-6 ${checked ? 'left-[22px] w-5 group-active:left-[18px]' : 'left-0.5 w-5'}`} />
-      </span>
+      <span className="md-switch" aria-hidden><span className="md-switch-handle"><Check strokeWidth={3} /></span></span>
     </button>
   )
 }
@@ -166,11 +180,11 @@ export function MembersBadge({ ids }: { ids: string[] }) {
   return <span className={`max-w-[12rem] truncate rounded-full px-2 py-0.5 text-[11px] font-semibold ${shared ? 'bg-inc/15 text-inc' : 'bg-trf/15 text-trf'}`}>{text}</span>
 }
 
-export function EmptyState({ title, text, action }: { icon?: ReactNode; title: string; text?: string; action?: ReactNode }) {
+export function EmptyState({ title, text, action, mascot = 'sleep' }: { icon?: ReactNode; title: string; text?: string; action?: ReactNode; /** posa dei gattini: dormono se non c'è nulla, cercano con la lente se una ricerca non trova nulla */ mascot?: Mascot }) {
   return (
     <div className="flex flex-col items-center px-6 py-10 text-center">
-      <MascotImg kind="pair" className="mb-3 w-36" />
-      <p className="font-semibold">{title}</p>
+      <MascotImg kind={mascot} className="mb-3 w-40" />
+      <p className="text-title-medium">{title}</p>
       {text && <p className="mt-1 max-w-xs text-sm text-muted">{text}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -191,15 +205,15 @@ export function Accordion({ title, summary, icon, open, onToggle, children }: {
 }) {
   return (
     <section className="card overflow-hidden" data-open={open || undefined}>
-      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 p-4 text-left active:bg-line/30">
+      <button type="button" onClick={onToggle} aria-expanded={open} className="state-layer flex min-h-[56px] w-full items-center gap-4 px-4 py-3 text-left">
         <span className="text-brand">{icon}</span>
         <span className="min-w-0 flex-1">
-          <span className="block font-bold">{title}</span>
+          <span className="block text-title-medium">{title}</span>
           {summary && !open && <span className="block truncate text-xs text-muted">{summary}</span>}
         </span>
-        <ChevronDown size={20} className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={20} className={`shrink-0 text-muted transition-transform duration-300 ease-emphasized ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && <div className="border-t border-line/60 p-4">{children}</div>}
+      {open && <div className="border-t border-outline-variant p-4">{children}</div>}
     </section>
   )
 }

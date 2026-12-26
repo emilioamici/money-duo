@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { BellRing, ChevronRight, Lock, Cloud, Database, Download, Palette, RotateCcw, ShieldCheck, Tags, Upload, Users, Wallet } from 'lucide-react'
+import { BellRing, ChevronLeft, ChevronRight, Lock, Cloud, Database, Download, Palette, RotateCcw, ShieldCheck, Tags, Upload, Users, Wallet } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { NotificationBell } from '../components/Notifications'
 import { SyncCard, STATUS_LABEL } from '../components/SyncCard'
 import { Accordion } from '../components/ui'
 import { AppInfo } from '../components/AppInfo'
-import { MascotPeek } from '../components/Mascots'
 import { AppearanceCard } from '../components/AppearanceCard'
 import { THEME_NAME, getTheme } from '../lib/theme'
 import { getLangPref } from '../i18n'
@@ -27,7 +26,7 @@ type Section = 'look' | 'family' | 'sync' | 'notif' | 'security' | 'wallet' | 'd
 const loadOpen = (): Partial<Record<Section, boolean>> => { try { return JSON.parse(localStorage.getItem(OPEN_KEY) ?? '{}') } catch { return {} } }
 
 /** Impostazioni a schede: ognuna si apre e si chiude (lo stato si ricorda su questo dispositivo). `openSync` aumenta quando si arriva dal pulsante di sincronizzazione. */
-export function SettingsPage({ syncRef, openSync = 0 }: { syncRef: React.RefObject<HTMLDivElement | null>; openSync?: number }) {
+export function SettingsPage({ syncRef, openSync = 0, onBack }: { syncRef: React.RefObject<HTMLDivElement | null>; openSync?: number; /** sul telefono: torna alle Transazioni */ onBack?: () => void }) {
   const { db, commit, resetLocal, sync, prefs, me } = useApp()
   const lock = useSyncExternalStore(subscribeLock, getLockState)
   const [open, setOpen] = useState(loadOpen)
@@ -70,13 +69,15 @@ export function SettingsPage({ syncRef, openSync = 0 }: { syncRef: React.RefObje
 
   return (
     <div>
-      <div className="px-4 pb-3 pt-safe"><div className="flex items-center justify-between pt-3"><h1 className="text-3xl font-extrabold tracking-tight">{t('Impostazioni')}</h1><NotificationBell /></div></div>
+      <div className="top-app-bar px-4 pb-3 pt-safe"><div className="flex min-h-[48px] items-center justify-between pt-1">
+        {/* sul telefono Impostazioni si apre dal pulsante in alto nelle Transazioni: qui c'è il tasto per tornare indietro */}
+        {onBack && <button className="tool-btn md:hidden" aria-label={t('Indietro')} data-testid="settings-back" onClick={onBack}><ChevronLeft size={22} /></button>}
+        <div className="ml-auto"><NotificationBell /></div>
+      </div><h1 className="mt-2 text-headline-medium font-semibold">{t('Impostazioni')}</h1></div>
       <div className="space-y-3 px-4">
-        <MascotPeek kind="pair">
           <Accordion title={t('Aspetto')} icon={<Palette size={20} />} open={!!open.look} onToggle={() => flip('look')} summary={`${t(THEME_NAME[getTheme()])} · ${LANG_SHORT[getLangPref()]}`}>
             <AppearanceCard />
           </Accordion>
-        </MascotPeek>
 
         <Accordion title={t('Famiglia')} icon={<Users size={20} />} open={!!open.family} onToggle={() => flip('family')}
           summary={`${db.family.name} · ${db.members.filter((m) => m.active).length === 1 ? t('1 membro') : t('{n} membri', { n: db.members.filter((m) => m.active).length })}`}>
@@ -108,12 +109,12 @@ export function SettingsPage({ syncRef, openSync = 0 }: { syncRef: React.RefObje
         )}
 
         <button className="card flex w-full items-center gap-3 p-4 text-left" onClick={() => setSub('cats')}>
-          <Tags className="text-brand" /><span className="flex-1"><span className="block font-bold">{t('Categorie e sottocategorie')}</span><span className="text-xs text-muted">{t('Aggiungi, modifica, nascondi o mostra')}</span></span><ChevronRight className="text-muted" />
+          <Tags className="text-brand" /><span className="flex-1"><span className="block text-title-medium">{t('Categorie e sottocategorie')}</span><span className="text-xs text-muted">{t('Aggiungi, modifica, nascondi o mostra')}</span></span><ChevronRight className="text-muted" />
         </button>
 
 
         <a className="card flex w-full items-center gap-3 p-4 text-left" href="./privacy.html" target="_blank" rel="noopener" data-testid="privacy-link">
-          <ShieldCheck className="text-brand" /><span className="flex-1"><span className="block font-bold">{t('Privacy e contatti')}</span><span className="text-xs text-muted">{t('Dove stanno i tuoi dati e come scriverci')}</span></span><ChevronRight className="text-muted" />
+          <ShieldCheck className="text-brand" /><span className="flex-1"><span className="block text-title-medium">{t('Privacy e contatti')}</span><span className="text-xs text-muted">{t('Dove stanno i tuoi dati e come scriverci')}</span></span><ChevronRight className="text-muted" />
         </a>
 
         <Accordion title={t('Backup e dati')} icon={<Database size={20} />} open={!!open.data} onToggle={() => flip('data')}
@@ -129,7 +130,7 @@ export function SettingsPage({ syncRef, openSync = 0 }: { syncRef: React.RefObje
 
         <AppInfo open={!!open.about} onToggle={() => flip('about')} />
 
-        <p className="flex gap-2 px-1 pb-4 text-xs text-muted"><ShieldCheck size={16} className="shrink-0" />{t('I tuoi dati vivono in questo browser e nel file su Google Drive della famiglia, e nessun dato è nel repository del codice. Se attivi le funzioni del server (notifiche, accesso persistente, ingresso con codice, Apple Wallet), un servizio Cloudflare gestito da chi ha installato l\'app fa solo da tramite: non legge né conserva i dati della famiglia.')}</p>
+        <p className="flex gap-2 px-1 pb-4 text-xs text-muted"><ShieldCheck size={16} className="shrink-0" />{t('I tuoi dati vivono in questo browser e nel file su Google Drive della famiglia, e nessun dato è nel repository del codice. Se attivi le funzioni del server (notifiche, accesso persistente, inviti, Apple Wallet), un servizio Cloudflare gestito da chi ha installato l\'app fa solo da tramite: non legge né conserva i dati della famiglia.')}</p>
       </div>
     </div>
   )

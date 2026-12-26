@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronDown, ChevronLeft, ChevronRight, CircleX, Receipt, ScanBarcode, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, CircleX, Receipt, ScanBarcode, Search, Settings, SlidersHorizontal, X } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { ALL_TIME, countFilters, emptyFilters, filterTransactions, periodRange, summarize, countsInTotals, totalsViewer } from '../lib/calc'
 import { PeriodPicker, SyncChip } from '../components/Nav'
+import { MascotImg } from '../components/Mascots'
 import type { Scope } from '../lib/calc'
 import { monthLabel } from '../lib/format'
 import { TxGroups } from '../components/TxGroups'
@@ -15,7 +16,7 @@ import { t } from '../i18n'
 
 const PAGE = 100
 
-export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
+export function HomePage({ onOpenSync, onOpenSettings }: { onOpenSync: () => void; onOpenSettings: () => void }) {
   const { db, view, setView, openTx, me } = useApp()
   const [search, setSearch] = useState(!!view.q)
   const [filtering, setFiltering] = useState(false)
@@ -47,29 +48,35 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
   return (
     <div>
       {/* strato di navigazione (vetro): gruppi di simboli in alto, titolo grande, ricerca che si apre al posto del titolo */}
-      <div className="space-y-3 px-4 pb-4 pt-safe">
-        <div className="flex items-center justify-between gap-2 pt-3">
-          <SyncChip onClick={onOpenSync} />
-          <div className="ml-auto flex items-center gap-2">
+      {/* Top app bar M3: resta in alto e passa a surface-container quando il contenuto le scorre sotto */}
+      <div className="top-app-bar px-4 pb-2 pt-safe">
+        <div className="flex min-h-[48px] items-center justify-between gap-1">
+          <MascotImg kind="pair" className="h-11 w-auto" />
+          <div className="ml-auto flex items-center gap-0.5">
+            <SyncChip onDetails={onOpenSync} />
             <div className="glass-group">
               <button className="tool-btn" aria-label={t('Cerca')} aria-expanded={search} onClick={() => setSearch(true)}><Search size={20} /></button>
               <button className="tool-btn" aria-label={t('Filtri')} onClick={() => setFiltering(true)}>
                 <SlidersHorizontal size={20} />
-                {nFilters > 0 && <span className="absolute right-0.5 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-onbrand">{nFilters}</span>}
+                {nFilters > 0 && <span className="badge">{nFilters}</span>}
               </button>
             </div>
             <div className="glass-group">
               <button className="tool-btn" aria-label={t('Carte fedeltà')} data-testid="loyalty-btn" onClick={() => setLoyalty(true)}><ScanBarcode size={20} /></button>
               <NotificationBell />
             </div>
+            {/* Impostazioni: primo pulsante a destra (sul computer resta nella barra laterale) */}
+            <button className="tool-btn md:hidden" aria-label={t('Impostazioni')} title={t('Impostazioni')} data-tour="tab-settings" data-testid="settings-btn" onClick={onOpenSettings}><Settings size={20} /></button>
           </div>
         </div>
+      </div>
+      <div className="space-y-3 px-4 pb-4 pt-2">
         {search ? (
           <div className="flex items-center gap-2">
-            <div className="glass flex min-w-0 flex-1 items-center gap-2 rounded-full py-2.5 pl-4 pr-2">
-              <Search size={18} className="shrink-0 text-muted" aria-hidden />
-              <input autoFocus className="min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-muted/80" aria-label={t('Cerca')} placeholder={t('Cerca per titolo, nota, categoria, conto, importo…')} value={text} onChange={(e) => setText(e.target.value)} />
-              {text && <button className="rounded-full p-0.5 text-muted" aria-label={t('Annulla ricerca')} onClick={() => { setText(''); setView({ q: '' }) }}><CircleX size={18} className="fill-muted/25" /></button>}
+            <div className="flex min-h-[56px] min-w-0 flex-1 items-center gap-3 rounded-full bg-surface-container-high py-2 pl-4 pr-2">
+              <Search size={24} className="shrink-0 text-on-surface-variant" aria-hidden />
+              <input autoFocus className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-on-surface-variant" aria-label={t('Cerca')} placeholder={t('Cerca per titolo, nota, categoria, conto, importo…')} value={text} onChange={(e) => setText(e.target.value)} />
+              {text && <button className="icon-btn" aria-label={t('Annulla ricerca')} onClick={() => { setText(''); setView({ q: '' }) }}><CircleX size={18} className="fill-muted/25" /></button>}
             </div>
             <button className="tool-btn" aria-label={t('Chiudi')} onClick={() => { setSearch(false); setText(''); setView({ q: '' }) }}><X size={20} /></button>
           </div>
@@ -82,14 +89,14 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
         <HomeSummary sum={sum} searching={searching} />
 
         {nFilters > 0 && (
-          <div className="flex items-center justify-between rounded-xl bg-brand/10 px-3 py-2 text-sm">
-            <button className="font-semibold text-brand" onClick={() => setFiltering(true)}>{nFilters === 1 ? t('1 filtro attivo') : t('{n} filtri attivi', { n: nFilters })}</button>
-            <button className="font-semibold text-muted" onClick={() => setView({ filters: emptyFilters() })}>{t('Azzera')}</button>
+          <div className="flex items-center justify-between rounded-medium bg-secondary-container px-4 py-1 text-on-secondary-container">
+            <button className="btn-ghost !px-0 !text-on-secondary-container" onClick={() => setFiltering(true)}>{nFilters === 1 ? t('1 filtro attivo') : t('{n} filtri attivi', { n: nFilters })}</button>
+            <button className="btn-ghost" onClick={() => setView({ filters: emptyFilters() })}>{t('Azzera')}</button>
           </div>
         )}
 
         {txs.length === 0 ? (
-          <div className="card"><EmptyState icon={<Receipt size={28} />} title={t('Nessuna transazione')} text={view.q || nFilters ? t('Nessun risultato per questa ricerca o questi filtri.') : t('Non ci sono movimenti in questo periodo.')}
+          <div className="card"><EmptyState icon={<Receipt size={28} />} mascot={view.q || nFilters ? 'search' : 'sleep'} title={t('Nessuna transazione')} text={view.q || nFilters ? t('Nessun risultato per questa ricerca o questi filtri.') : t('Non ci sono movimenti in questo periodo.')}
             action={<button className="btn-primary" onClick={() => openTx()}>{t('Aggiungi transazione')}</button>} /></div>
         ) : (
           <>
@@ -114,8 +121,8 @@ function LargeTitle() {
   const label = year ? String(view.month.getFullYear()) : monthLabel(view.month)
   return (
     <div className="relative flex items-center justify-between gap-2">
-      <button className="flex min-w-0 items-center gap-1 text-left text-[32px] font-bold leading-tight tracking-tight" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={t('Scegli mese o anno')}>
-        <span className="truncate">{label}</span><ChevronDown size={22} strokeWidth={2.6} className="mt-1 shrink-0 text-muted" />
+      <button className="state-layer -ml-2 flex min-w-0 items-center gap-1 rounded-full px-2 text-left text-headline-medium font-medium sm:text-headline-large" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={t('Scegli mese o anno')}>
+        <span className="truncate">{label}</span><ChevronDown size={24} className="shrink-0 text-on-surface-variant" />
       </button>
       <div className="glass-group shrink-0">
         <button className="tool-btn" onClick={() => shift(-1)} aria-label={year ? t('Anno precedente') : t('Mese precedente')}><ChevronLeft size={20} /></button>

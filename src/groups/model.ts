@@ -279,5 +279,11 @@ export function totalsWithFamily(familyDebts: Debt[], rows: GroupDebtRow[], meId
     .map(([o, a]): Debt => (a > 0 ? { debtor: o, creditor: meId, amount: a } : { debtor: meId, creditor: o, amount: -a }))
     .sort((x, y) => y.amount - x.amount)
 }
+/** Ripartisce un pagamento: prima il saldo di famiglia, poi i gruppi nell'ordine. Quello che avanza oltre il totale si ignora. */
+export function allocateSettlement(cents: number, family: number, groups: number[]): { family: number; groups: number[] } {
+  let left = Math.max(0, cents)
+  const f = Math.min(left, family); left -= f
+  return { family: f, groups: groups.map((g) => { const x = Math.min(left, g); left -= x; return x }) }
+}
 /** Ultima attività: la spesa o la modifica più recente. */
 export const lastActivity = (db: Db): string => db.transactions.reduce((m, x) => (x.updatedAt > m ? x.updatedAt : m), db.meta.createdAt)

@@ -14,6 +14,7 @@ import { CategoryRow, Row, SelectField, TagsRow, TitleRow, accountLabel, plain }
 import { t } from '../i18n'
 import { AmountField } from './AmountField'
 import { evalAmount } from '../lib/calcExpr'
+import { voucherError, voucherUnit } from '../lib/vouchers'
 
 /** Nuova transazione "normale": uscita, entrata o trasferimento. Le spese condivise hanno un form dedicato (Nuovo split). */
 export function TransactionForm({ state, onClose }: { state: TxFormState; onClose: () => void }) {
@@ -58,6 +59,14 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
 
   const cents = evalAmount(amount)
 
+  // conti «Buoni pasto» coinvolti (in un trasferimento anche quello di arrivo): l'importo è un multiplo del loro taglio
+  const units = [accountId, ...(type === 'transfer' ? [toAccountId] : [])].map((id) => voucherUnit(accs.get(id))).filter((u) => u !== null)
+  /** errore sui buoni; una transazione già salvata resta valida se importo e conti non cambiano (il taglio può essere cambiato nel tempo) */
+  const checkVouchers = (): string | null => {
+    if (!cents || (tx && tx.amount === cents && tx.accountId === accountId && (type !== 'transfer' || tx.toAccountId === toAccountId))) return null
+    return units.map((u) => voucherError(cents, u)).find((e) => e) ?? null
+  }
+
   const pickAccount = (id: string) => {
     setAccountId(id)
     if (!paidTouched) setPaidBy(payerFor(id))
@@ -74,6 +83,8 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
     if (!cents || cents <= 0) return setError(t('Inserisci un importo maggiore di zero.'))
     if (!accountId) return setError(t('Seleziona un conto.'))
     if (type === 'transfer' && (!toAccountId || toAccountId === accountId)) return setError(t('Scegli due conti diversi per il trasferimento.'))
+    const voucherErr = checkVouchers()
+    if (voucherErr) return setError(voucherErr)
     const next: Transaction = {
       id: tx?.id ?? uid(), type, amount: cents, date: fromLocalInput(date || toLocalInput(nowIso())), accountId,
       toAccountId: type === 'transfer' ? toAccountId : null, categoryId: type === 'transfer' ? null : categoryId,
@@ -97,6 +108,8 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
   /** Trasforma la spesa in uno split portando con sé quello che hai già modificato (senza salvare nulla). */
   const toSplit = () => {
     if (!tx) return
+    const voucherErr = checkVouchers()
+    if (voucherErr) return setError(voucherErr)
     openSplit({ tx: {
       ...tx, amount: cents && cents > 0 ? cents : tx.amount, date: fromLocalInput(date || toLocalInput(tx.date)), accountId, categoryId,
       title: title.trim(), note: note.trim(), tags, paidBy,
@@ -106,14 +119,13 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
   const options = (skip?: string, list = fromAccounts) => (type === 'expense' ? payableAccounts(list, accountId) : list).filter((a) => a.id !== skip).map((a) => ({ value: a.id, label: accountLabel(a, nameOf) }))
 
   return (
-    <Sheet open onClose={onClose} title={tx ? t('Modifica transazione') : t('Nuova transazione')}
-      footer={
+    <Sheet open onClose={onClose} title={tx ? t('Modifica transazione') : t('Nuova transazione')} onSave={save}
+      footer={tx ? (
         <div className="flex gap-2">
-          {tx && <button className="btn-danger" onClick={remove} aria-label={t('Elimina')}><Trash2 size={18} /></button>}
-          {tx && <TxFooterActions tx={tx} />}
-          <button className="btn-primary flex-1" onClick={save}>{t('Salva')}</button>
+          <button className="btn-danger" onClick={remove} aria-label={t('Elimina')}><Trash2 size={18} /></button>
+          <TxFooterActions tx={tx} />
         </div>
-      }>
+      ) : undefined}>
       {tx?.pending && (
         <p className="mb-3 flex gap-2 rounded-xl bg-warn/15 p-3 text-sm text-warn" data-testid="pending-banner">
           <AlertTriangle size={18} className="mt-0.5 shrink-0" />
@@ -124,13 +136,14 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
         { value: 'expense', label: t('Uscita'), color: 'text-exp' }, { value: 'income', label: t('Entrata'), color: 'text-inc' }, { value: 'transfer', label: t('Trasferimento'), color: 'text-trf' },
       ]} />
 
-      <div className="relative my-4 rounded-2xl bg-bg p-4 text-center">
+      {/* con le frecce dei buoni si lascia spazio all'etichetta di Wallet */}
+      <div className={`relative my-4 form-group p-4 text-center ${units.length ? 'has-[[data-testid=wallet-tag]]:pt-11' : ''}`}>
         <WalletTag tx={tx} />
-        <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo in euro')}
+        <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo in euro')} voucher={units[0] ?? null}
           className={type === 'expense' ? 'text-exp' : type === 'income' ? 'text-inc' : 'text-trf'} />
       </div>
 
-      <div className="-mx-1">
+      <div className="form-list">
         <Row label={t('Data')}><input type="datetime-local" className={plain} value={date} onChange={(e) => setDate(e.target.value)} /></Row>
         {type !== 'transfer' && <CategoryRow type={type} value={categoryId} onChange={setCategoryId} />}
         {accounts.length === 0 ? (

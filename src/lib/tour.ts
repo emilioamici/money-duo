@@ -34,7 +34,7 @@ export const TOUR_STEPS: TourStep[] = [
   { id: 'stats', tab: 'stats', target: 'tab-stats' },
   { id: 'extras', tab: 'home', target: 'pills' },
   { id: 'groups', tab: 'groups', target: 'tab-groups' },
-  { id: 'settings', tab: 'settings', target: 'tab-settings' },
+  { id: 'settings', tab: 'home', target: 'tab-settings' },
 ]
 
 const KEY = 'moneyduo:tourSeen'

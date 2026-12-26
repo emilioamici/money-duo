@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { ChevronRight, Compass, Download, EllipsisVertical, Share, SquarePlus, Check } from 'lucide-react'
 import { t, useLang } from '../i18n'
 import { Segmented, Sheet } from './ui'
+import { MascotImg } from './Mascots'
 import { NotifyPanel, markNotifAsked } from './notifySetup'
 import { TOUR_STEPS, detectPlatform, isInstalled, markTourSeen, type Platform, type StepId } from '../lib/tour'
 
@@ -82,7 +83,7 @@ const COPY: Record<StepId, { title: () => string; body: () => string }> = {
   accounts: { title: () => t('Conti'), body: () => t('Conti correnti, carte e contanti con il loro saldo. Qui trovi anche i conti split: chi deve cosa a chi, con il pulsante per saldare.') },
   stats: { title: () => t('Statistiche'), body: () => t('Dove vanno i soldi: per categoria, nel tempo, e quanta liquidità hai nel mese.') },
   extras: { title: () => t('Carte fedeltà'), body: () => t('Le carte fedeltà con il codice a barre sempre in tasca: il pulsante in alto nelle Transazioni le apre, e puoi aggiungerne una con la fotocamera.') },
-  groups: { title: () => t('Gruppi'), body: () => t('Dividi le spese di un viaggio o di un evento con altre persone: gli ospiti entrano con il loro account Google e vedono solo il gruppo. Qui crei un gruppo, entri con un codice e vedi chi deve cosa.') },
+  groups: { title: () => t('Gruppi'), body: () => t('Dividi le spese di un viaggio o di un evento con altre persone: gli ospiti entrano con il loro account Google e vedono solo il gruppo. Qui crei un gruppo, accetti gli inviti e vedi chi deve cosa.') },
   settings: { title: () => t('Impostazioni'), body: () => t('Qui inviti il partner nella famiglia, controlli la sincronizzazione, attivi le notifiche e il blocco con Face ID, scegli aspetto e lingua. Puoi rivedere questa guida da Impostazioni → «Guida all\'uso».') },
 }
 
@@ -133,6 +134,8 @@ export function Tour({ start, onClose, setTab }: { /** scheda da cui parte la gu
         : <div className="fixed inset-0 bg-black/55" />}
       <div className={`fixed inset-x-0 flex justify-center px-4 ${atTop ? 'top-[calc(1rem+env(safe-area-inset-top))]' : 'bottom-[calc(1rem+env(safe-area-inset-bottom))]'}`}>
         <div className="glass-strong max-h-[80dvh] w-full max-w-md overflow-y-auto rounded-3xl p-5 shadow-xl">
+          {/* benvenuto e fine della guida: i due gattini accolgono e salutano */}
+          {(i === 0 || last) && <MascotImg kind={last ? 'bye' : 'hello'} className="mx-auto mb-2 h-24 w-auto" />}
           <p className="mb-1 text-xs font-semibold text-muted" data-testid="tour-count">{i + 1} / {TOUR_STEPS.length}</p>
           <h2 className="text-lg font-extrabold tracking-tight">{copy.title()}</h2>
           {step.id === 'install' ? <div className="mt-3"><InstallGuide /></div> : step.id === 'notifications' ? <div className="mt-2"><NotifyPanel /></div> : <p className="mt-1.5 text-sm text-muted">{copy.body()}</p>}

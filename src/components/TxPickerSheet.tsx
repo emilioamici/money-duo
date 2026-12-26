@@ -54,7 +54,7 @@ export function TxPickerSheet({ title, intro, canPick, onPick, onClear, clearLab
           </div>
         )}
         {txs.length === 0 ? (
-          <EmptyState icon={<Receipt size={28} />} title={t('Nessuna transazione')} text={q || nFilters ? t('Nessun risultato per questa ricerca o questi filtri.') : t('Non ci sono ancora transazioni.')} />
+          <EmptyState icon={<Receipt size={28} />} mascot={q || nFilters ? 'search' : 'sleep'} title={t('Nessuna transazione')} text={q || nFilters ? t('Nessun risultato per questa ricerca o questi filtri.') : t('Non ci sono ancora transazioni.')} />
         ) : (
           <>
             <p className="px-1 text-xs font-semibold text-muted">{txs.length === 1 ? t('1 risultato') : t('{n} risultati', { n: txs.length })}</p>

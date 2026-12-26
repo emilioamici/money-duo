@@ -17,14 +17,13 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
-    version: '3.31.0', date: '2026-12-26',
+    version: '4.1.10', date: '2026-12-26',
     it: [
       'Budget mensili: nelle Statistiche puoi impostare un tetto globale o per categoria, con barra di avanzamento e avvisi all\'80% e al superamento.',
       'Statistiche per tag: nelle Statistiche vedi quanto hai speso o incassato per ciascun tag nel periodo.',
       'Statistiche nei Gruppi: nuova scheda con totale, numero spese, media, grafico per categoria e confronto pagato vs quota per persona.',
       'Annulla rapido: eliminando una transazione o una spesa di gruppo, o approvando una spesa Wallet, compare la barra «Annulla» invece del popup di conferma.',
       'Scorciatoie dell\'app: tenendo premuta l\'icona puoi aprire subito «Nuova spesa», «Nuovo split» o «Carte fedeltà».',
-      'Gruppi condivisi: i gruppi trovati in automatico non vengono più aggiunti da soli, ma proposti in alto per scegliere se aggiungerli o ignorarli.',
     ],
     en: [
       'Monthly budgets: in Statistics you can set a global or per-category limit, with a progress bar and warnings at 80% and when exceeded.',
@@ -32,7 +31,240 @@ export const RELEASES: Release[] = [
       'Group statistics: new tab with total, expense count, average, category chart and paid vs share comparison per person.',
       'Quick Undo: deleting a transaction or group expense, or approving a Wallet expense, shows an «Undo» bar instead of a confirmation dialog.',
       'App shortcuts: long-pressing the app icon lets you jump straight to «New expense», «New split» or «Loyalty cards».',
-      'Shared groups: automatically discovered groups are no longer added without asking; they appear at the top so you can choose to add or ignore them.',
+    ],
+  },
+  {
+    version: '4.1.9', date: '2026-12-26',
+    it: [
+      'Nuovo tipo di conto «Buoni pasto»: scegli il taglio del buono e il conto accetta solo importi multipli di quel taglio.',
+      'Quando usi un conto «Buoni pasto», accanto all\'importo compaiono due frecce per scegliere quanti buoni usare.',
+    ],
+    en: [
+      'New "Meal vouchers" account type: set the voucher value and the account only accepts multiples of it.',
+      'When you use a "Meal vouchers" account, two arrows next to the amount let you choose how many vouchers to use.',
+    ],
+  },
+  {
+    version: '4.1.8', date: '2026-12-26',
+    it: [
+      'In famiglia si entra solo con un invito via email: il codice famiglia e il link da condividere non ci sono più. Chi è già in famiglia non deve fare nulla.',
+      'Chi riceve l\'invito apre il link nell\'email e accede con quell\'account Google: il link funziona solo per la persona invitata.',
+    ],
+    en: [
+      'You now join a family only through an email invitation: the family code and the shareable link are gone. If you are already in the family there is nothing to do.',
+      'Whoever is invited opens the link in the email and signs in with that Google account: the link only works for the invited person.',
+    ],
+  },
+  {
+    version: '4.1.7', date: '2026-12-24',
+    it: [
+      'Nuove pagine pubbliche «Che cos\'è Money Duo» e «Termini di utilizzo», raggiungibili dalla schermata di accesso.',
+    ],
+    en: [
+      'New public pages "What Money Duo is" and "Terms of use", reachable from the sign-in screen.',
+    ],
+  },
+  {
+    version: '4.1.6', date: '2026-12-24',
+    it: [
+      'Nell\'elenco dei conti il logo (o l\'icona) del conto sta a sinistra del nome.',
+      'Il badge «fuori dal totale» ora sta sopra al saldo del conto.',
+    ],
+    en: [
+      'In the accounts list, the account\'s logo (or icon) now sits to the left of its name.',
+      'The "outside the total" badge now sits above the account balance.',
+    ],
+  },
+  {
+    version: '4.1.5', date: '2026-12-24',
+    it: [
+      'La ricerca del logo di un conto (e di una carta) ora cerca anche le singole parole del nome, non solo il nome completo.',
+      'Oltre al logo ufficiale, trova l\'icona dell\'app collegata (dall\'App Store), di solito più aggiornata.',
+      'Più risultati tra cui scegliere, con il nome sotto a ognuno.',
+    ],
+    en: [
+      'Looking up the logo of an account (or a card) now also searches the single words of the name, not just the full name.',
+      'Besides the official logo, it finds the related app icon (from the App Store), which is usually more up to date.',
+      'More results to choose from, with the name under each one.',
+    ],
+  },
+  {
+    version: '4.1.4', date: '2026-12-24',
+    it: [
+      'Ogni conto può avere un logo: quando lo crei o lo modifichi lo cerchi online con il nome, oppure carichi un\'immagine.',
+      'In alternativa scegli un colore e un\'icona per il conto, nello stesso stile di FM Coach.',
+      'Nelle transazioni, al posto del nome del conto compare il suo badge con il logo o l\'icona (i conti senza logo né icona mostrano ancora il nome).',
+    ],
+    en: [
+      'Every account can have a logo: when you create or edit it, look it up online by name or upload an image.',
+      'Alternatively, pick a colour and an icon for the account, in the same style as FM Coach.',
+      'In transactions, the account name is replaced by its badge with the logo or icon (accounts with no logo or icon still show the name).',
+    ],
+  },
+  {
+    version: '4.1.3', date: '2026-12-24',
+    it: [
+      'Conti: il tasto + per aggiungere un conto ora è in alto, vicino alle notifiche.',
+      'Puoi riordinare i conti dentro ogni gruppo con il tasto in alto (frecce su e giù).',
+      'In ogni gruppo i conti personali stanno in alto e i comuni sotto, in una sezione che si può chiudere.',
+      '«Fuori dal totale» ora è un piccolo badge con solo il simbolo.',
+      'I nomi lunghi dei conti ora si leggono su due righe.',
+    ],
+    en: [
+      'Accounts: the + button to add an account is now at the top, next to notifications.',
+      'You can reorder accounts within each group with the button at the top (up and down arrows).',
+      'In each group, personal accounts come first and shared ones below, in a collapsible section.',
+      '"Outside the total" is now a small badge with just the symbol.',
+      'Long account names are now readable on two lines.',
+    ],
+  },
+  {
+    version: '4.1.2', date: '2026-12-24',
+    it: [
+      'Nuovo aspetto in stile Material 3 Expressive: colori generati dall\'arancio di Mochi, carattere Google Sans Flex, angoli e animazioni più morbidi.',
+      'Tema scuro neutro, tra il nero e l\'antracite, senza dominanti di colore.',
+      'Navigazione che si adatta allo schermo: barra in basso con le etichette sul telefono, barra laterale stretta sul tablet e menu laterale sul computer.',
+      'Bottoni, campi con l\'etichetta che sale quando scrivi, interruttori e selettori nuovi, con l\'onda al tocco; le conferme ora sono finestre centrate e gli avvisi compaiono in basso.',
+    ],
+    en: [
+      'New Material 3 Expressive look: colours generated from Mochi\'s orange, Google Sans Flex typeface, softer corners and animations.',
+      'Neutral dark theme, between black and anthracite, with no colour cast.',
+      'Navigation that adapts to the screen: bottom bar with labels on phones, a slim side rail on tablets and a side menu on computers.',
+      'New buttons, text fields with a label that floats up as you type, switches and selectors, with a ripple on tap; confirmations are now centred dialogs and notices appear at the bottom.',
+    ],
+  },
+  {
+    version: '4.1.1', date: '2026-12-23',
+    it: [
+      'Impostazioni non è più una scheda nella barra in basso: la apri con il pulsante a ingranaggio in alto a destra nelle Transazioni, e torni indietro con la freccia in alto a sinistra.',
+    ],
+    en: [
+      'Settings is no longer a tab in the bottom bar: open it with the gear button at the top right of Transactions, and go back with the arrow at the top left.',
+    ],
+  },
+  {
+    version: '4.1.0', date: '2026-12-23',
+    it: [
+      'Gruppi: un gruppo a cui ti invitano non entra più da solo nel tuo elenco. Compare in «Inviti da accettare» nella scheda Gruppi e lo accetti (o rifiuti) con un tocco; finché non accetti, non conta nei saldi e non viene toccato.',
+      'Per invitare qualcuno in un gruppo scrivi la sua email Google, oppure scegli un membro della tua famiglia: il codice e il link d\'invito dei gruppi non ci sono più.',
+      'Entrando nella scheda Gruppi, gli inviti e i gruppi accettati si aggiornano da soli, così anche i saldi in alto sono quelli giusti.',
+    ],
+    en: [
+      'Groups: a group you are invited to no longer lands in your list on its own. It shows up under “Invites to accept” in the Groups tab and you accept or decline it with a tap; until you accept, it does not count in the balances and is left untouched.',
+      'To invite someone to a group, type their Google email or pick a member of your family: groups no longer have an invite code or link.',
+      'When you open the Groups tab, invites and accepted groups refresh by themselves, so the balances at the top are up to date too.',
+    ],
+  },
+  {
+    version: '4.0.3', date: '2026-12-23',
+    it: [
+      'In alto a sinistra nella Home ora ci sono Mochi e Zenitsu insieme.',
+      'Lo stato della sincronizzazione è diventato un bottone tondo accanto agli altri in alto a destra: nuvola con spunta verde se è tutto a posto, frecce gialle mentre sincronizza, avviso rosso se sei offline o c\'è un problema, puntino giallo se hai modifiche da inviare. Toccalo per sincronizzare subito.',
+    ],
+    en: [
+      'Mochi and Zenitsu now sit together in the top left of Home.',
+      'The sync status is now a round button next to the others at the top right: a cloud with a green tick when all is well, yellow arrows while syncing, a red alert when you are offline or something is wrong, a yellow dot when you have changes to send. Tap it to sync right away.',
+    ],
+  },
+  {
+    version: '4.0.2', date: '2026-12-23',
+    it: [
+      'Più sicurezza sulle notifiche: solo chi può modificare la famiglia o il gruppo può mandare notifiche agli altri membri.',
+      'Il server rifiuta subito le richieste troppo grandi, invece di leggerle per intero prima di controllarle.',
+    ],
+    en: [
+      'Safer notifications: only people who can edit the family or group can send notifications to the other members.',
+      'The server now rejects oversized requests right away instead of reading them in full before checking them.',
+    ],
+  },
+  {
+    version: '4.0.1', date: '2026-12-23',
+    it: [
+      'Mochi e Zenitsu non stanno più sopra le schede di Home, Conti, dettaglio del conto, saldi e Impostazioni: più spazio ai tuoi numeri, come chiedono le linee guida Apple.',
+      'I gattini restano nel benvenuto, negli stati vuoti e nella scelta del tema, con pose nuove per ogni momento: salutano all\'accesso e nella guida, dormono quando non c\'è nulla, cercano con la lente se una ricerca non trova niente, festeggiano quando i saldi tra voi sono in ordine e fanno la guardia al lucchetto quando l\'app è bloccata.',
+      'Corretto: dopo aver scorso una pagina, cambiando scheda la barra delle schede non si blocca più un attimo prima di spostarsi.',
+    ],
+    en: [
+      'Mochi and Zenitsu no longer sit on top of the Home, Accounts, account detail, balances and Settings cards: more room for your numbers, as Apple\'s guidelines suggest.',
+      'The kittens stay in the welcome screen, empty states and theme picker, with new poses for each moment: they wave at sign-in and in the guide, sleep when there is nothing to show, search with a magnifying glass when a search finds nothing, celebrate when your balances are settled and guard the padlock when the app is locked.',
+      'Fixed: after scrolling a page, switching tabs no longer makes the tab bar freeze for a moment before it moves.',
+    ],
+  },
+  {
+    version: '4.0.0', date: '2026-12-23',
+    it: [
+      'Nuovo design Liquid Glass di iOS 27: il vetro resta solo su barre, pulsanti, fogli e menu, più leggibile e con un filo di luce e un bordo che lo staccano da qualsiasi sfondo; il contenuto sta su superfici pulite.',
+      'La barra delle schede si rimpicciolisce mentre scorri e torna piena quando risali; la barra in alto diventa vetro uniforme quando il contenuto le passa sotto.',
+      'Carattere di sistema SF Pro come nelle app Apple, con gli importi grandi in SF Pro Rounded; schede con angoli più ampi.',
+      'Filtri delle statistiche (Tutti, Condivisi, persone) e barra laterale su computer con una lente di vetro che scivola sulla voce scelta; selettore del mese in un menu di vetro.',
+      'Fogli che si aprono e si chiudono con la curva fluida di iOS, sfondo scurito con delicatezza; pulsanti che si schiacciano appena quando li tocchi.',
+    ],
+    en: [
+      'New iOS 27 Liquid Glass design: glass is kept for bars, buttons, sheets and menus, easier to read, with a rim of light and an edge that lift it off any background; content sits on clean surfaces.',
+      'The tab bar shrinks while you scroll and comes back when you scroll up; the top bar turns into uniform glass when content passes under it.',
+      'SF Pro system font like Apple apps, with large amounts in SF Pro Rounded; cards with wider corners.',
+      'Statistics filters (All, Shared, people) and the desktop sidebar have a glass lens that slides onto the chosen item; the month picker opens in a glass menu.',
+      'Sheets open and close with the fluid iOS curve over a gently dimmed background; buttons squeeze slightly when you tap them.',
+    ],
+  },
+  {
+    version: '3.36.0', date: '2026-12-23',
+    it: [
+      'Moduli in stile iOS 27: le righe sono raccolte in gruppi di vetro chiaro con angoli ampi, i campi non hanno più il bordo netto e si illuminano nel colore del tema quando li tocchi.',
+      'Fogli più morbidi: angoli più arrotondati, staccati dai bordi dello schermo quando non sono a tutto schermo, titolo al centro e ✕ in un cerchio di vetro.',
+      'Interruttori più larghi con il cursore bianco a pillola, che si allunga mentre lo tocchi; tasti della calcolatrice e categorie più chiari in modalità scura.',
+    ],
+    en: [
+      'iOS 27-style forms: rows are grouped in light glass sections with wide corners, fields no longer have a hard border and light up in the theme colour when you tap them.',
+      'Softer sheets: rounder corners, lifted off the screen edges when not full screen, centred title and ✕ in a glass circle.',
+      'Wider switches with a white pill knob that stretches while you touch it; calculator keys and categories are lighter in dark mode.',
+    ],
+  },
+  {
+    version: '3.35.0', date: '2026-12-23',
+    it: [
+      'Pulsanti in stile Liquid Glass più fedele: vetro chiaro e trasparente, con un filo di luce sul bordo, anche in modalità scura.',
+      'Animazioni più «liquide»: quando tocchi un pulsante il vetro si gonfia e si accende di luce dal punto toccato, poi torna a posto con un rimbalzo; fogli, selettori e menu del «+» si muovono con una molla elastica.',
+    ],
+    en: [
+      'Buttons with a more faithful Liquid Glass look: light, see-through glass with a thin rim of light, in dark mode too.',
+      'More "liquid" animations: tapping a button makes the glass swell and light up from where you touched, then spring back; sheets, selectors and the "+" menu move with an elastic spring.',
+    ],
+  },
+  {
+    version: '3.34.0', date: '2026-12-22',
+    it: [
+      'Nei moduli (nuova transazione, split, conto, categoria, spesa di gruppo, modifica gruppo) «Annulla» (✕) e «Salva» (✓) sono ora in alto, come nelle altre app. «Elimina» resta in basso.',
+    ],
+    en: [
+      'In forms (new transaction, split, account, category, group expense, edit group) «Cancel» (✕) and «Save» (✓) are now at the top, like in other apps. «Delete» stays at the bottom.',
+    ],
+  },
+  {
+    version: '3.33.0', date: '2026-12-22',
+    it: [
+      'L\'app si aggiorna da sola: la versione nuova si applica all\'apertura o quando l\'app va in background, senza dover toccare «Aggiorna». Se hai un foglio aperto o stai scrivendo, aspetta e non perdi nulla.',
+    ],
+    en: [
+      'The app now updates itself: the new version is applied when you open it or when it goes to the background, without tapping «Update». If a sheet is open or you are typing, it waits so you lose nothing.',
+    ],
+  },
+  {
+    version: '3.32.0', date: '2026-12-21',
+    it: [
+      'Il «Pareggia Split» dei saldi tra i membri ora comprende anche i gruppi: l\'importo proposto è il totale con la persona e il pagamento viene segnato anche in ciascun gruppo, così i saldi dei gruppi si azzerano.',
+    ],
+    en: [
+      '«Settle Split» in the balances between members now includes the groups: the proposed amount is the total with the person and the payment is also recorded in each group, so the group balances go to zero.',
+    ],
+  },
+  {
+    version: '3.31.0', date: '2026-12-21',
+    it: [
+      'Quando apri la scheda Gruppi, tutti i gruppi si sincronizzano da soli: i saldi in cima sono aggiornati senza dover entrare in ogni gruppo.',
+    ],
+    en: [
+      'When you open the Groups tab, all groups now sync on their own: the balances at the top are up to date without opening each group.',
     ],
   },
   {

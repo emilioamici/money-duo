@@ -17,11 +17,11 @@ export function Panel({ id, label, icon, headline, sub, quick, children }: { id:
   })
   return (
     <section className="card overflow-hidden" data-panel={id} data-open={open || undefined}>
-      <button type="button" onClick={flip} aria-expanded={open} aria-label={`${label}: ${open ? 'chiudi' : 'apri'} il dettaglio`} className="flex w-full items-center gap-3 p-4 text-left active:bg-line/30">
+      <button type="button" onClick={flip} aria-expanded={open} aria-label={`${label}: ${open ? 'chiudi' : 'apri'} il dettaglio`} className="flex w-full items-center gap-3 p-4 text-left state-layer">
         <span className="text-brand">{icon}</span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</span>
-          <span className="block text-lg font-extrabold leading-snug tabular-nums">{headline}</span>
+          <span className="block text-[11px] font-semibold text-muted">{label}</span>
+          <span className="block font-rounded text-lg font-extrabold leading-snug tabular-nums">{headline}</span>
           {sub && <span className="block text-xs">{sub}</span>}
         </span>
         <ChevronDown size={20} className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />

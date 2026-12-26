@@ -181,3 +181,12 @@ export function deleteBudget(db: Db, id: string): Db {
   const list = db.budgets ?? []
   return { ...db, budgets: list.filter((x) => x.id !== id), deleted: { ...db.deleted, [id]: nowIso() } }
 }
+
+/** Riordina i conti: `id` prende il posto di `targetId` (scambio dei due `order`). */
+export function moveAccount(db: Db, id: string, targetId: string): Db {
+  const a = db.accounts.find((x) => x.id === id)
+  const b = db.accounts.find((x) => x.id === targetId)
+  if (!a || !b) return db
+  const t = nowIso()
+  return { ...db, accounts: db.accounts.map((x) => (x.id === id ? { ...x, order: b.order, updatedAt: t } : x.id === targetId ? { ...x, order: a.order, updatedAt: t } : x)) }
+}

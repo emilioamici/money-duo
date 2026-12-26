@@ -20,16 +20,16 @@ export function CategoriesPage({ onBack }: { onBack: () => void }) {
       <button className="flex min-w-0 flex-1 items-center gap-3 px-4 py-2.5 text-left" onClick={() => setForm({ category: c })}>
         <CatBubble icon={c.icon} color={c.color} size={sub ? 30 : 38} /><span className="truncate font-medium">{c.name}</span>
       </button>
-      {!sub && <button className="rounded-full p-2 text-muted hover:bg-line/60" aria-label={t('Aggiungi sottocategoria')} onClick={() => setForm({ parentId: c.id })}><Plus size={18} /></button>}
-      <button className="rounded-full p-2 text-muted hover:bg-line/60" aria-label={c.hidden ? t('Mostra') : t('Nascondi')} onClick={() => commit((d) => setCategoryHidden(d, c.id, !c.hidden))}>{c.hidden ? <Eye size={18} /> : <EyeOff size={18} />}</button>
+      {!sub && <button className="rounded-full p-2 text-muted state-layer" aria-label={t('Aggiungi sottocategoria')} onClick={() => setForm({ parentId: c.id })}><Plus size={18} /></button>}
+      <button className="rounded-full p-2 text-muted state-layer" aria-label={c.hidden ? t('Mostra') : t('Nascondi')} onClick={() => commit((d) => setCategoryHidden(d, c.id, !c.hidden))}>{c.hidden ? <Eye size={18} /> : <EyeOff size={18} />}</button>
     </div>
   )
 
   return (
     <div>
-      <div className="flex items-center gap-2 px-4 pb-3 pt-safe">
+      <div className="top-app-bar flex items-center gap-2 px-4 pb-3 pt-safe">
         <button className="tool-btn mt-3" onClick={onBack} aria-label={t('Indietro')}><ArrowLeft /></button>
-        <h1 className="pt-3 text-3xl font-extrabold tracking-tight">{t('Categorie')}</h1>
+        <h1 className="pt-3 text-headline-medium font-semibold">{t('Categorie')}</h1>
       </div>
       <div className="space-y-3 px-4">
         <Segmented<CategoryType> value={type} onChange={setType} options={[{ value: 'expense', label: t('Uscite'), color: 'text-exp' }, { value: 'income', label: t('Entrate'), color: 'text-inc' }]} />

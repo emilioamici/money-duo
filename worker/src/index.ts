@@ -1,4 +1,4 @@
-import { bridgeAccess, bridgeEnabled, dbMeta, dbRead, dbWrite, houseJoin, houseMine, houseRegister, houseRotate } from './bridge'
+import { bridgeAccess, bridgeEnabled, dbMeta, dbRead, dbWrite, houseMine, houseRegister } from './bridge'
 import { authCallback, authConfigured, authLogout, authRefresh, authStart } from './auth'
 import { walletAck, walletIngest, walletPull, walletRevoke, walletToken } from './wallet'
 import { sendWebPush, type PushSubscriptionData, type VapidKeys } from './webpush'
@@ -73,7 +73,7 @@ function cors(env: Env, req: Request): Record<string, string> {
  * Verifica il token Google dell'utente: ritorna la sua email (verificata da Google) e controlla che abbia
  * accesso al file del database indicato. Il server non salva mai il token.
  */
-export async function authenticate(env: Env, req: Request, fileId: string, directOnly = false): Promise<string> {
+export async function authenticate(env: Env, req: Request, fileId: string, directOnly = false, write = false): Promise<string> {
   const google = env.GOOGLE_API || 'https://www.googleapis.com'
   const token = /^Bearer (.+)$/.exec(req.headers.get('Authorization') ?? '')?.[1]
   if (!token) throw new HttpError(401, 'Accesso mancante')
@@ -83,20 +83,45 @@ export async function authenticate(env: Env, req: Request, fileId: string, direc
   if (!about.ok) throw new HttpError(502, 'Google non risponde')
   const email = ((await about.json()) as { user?: { emailAddress?: string } }).user?.emailAddress
   if (!email) throw new HttpError(401, 'Account Google non riconosciuto')
-  const file = await fetch(`${google}/drive/v3/files/${encodeURIComponent(fileId)}?fields=id&supportsAllDrives=true`, { headers: auth })
+  const file = await fetch(`${google}/drive/v3/files/${encodeURIComponent(fileId)}?fields=id,capabilities(canEdit)&supportsAllDrives=true`, { headers: auth })
   if (file.status === 404 || file.status === 403) {
     // niente accesso diretto (permesso `drive.file`): passa chi ha il file condiviso e la famiglia collegata al ponte
-    if (!directOnly && (await bridgeAccess(env, token, email, fileId))) return email.toLowerCase()
+    if (!directOnly && (await bridgeAccess(env, token, email, fileId, write))) return email.toLowerCase()
     throw new HttpError(403, 'Nessun accesso al database della famiglia')
   }
   if (!file.ok) throw new HttpError(502, 'Google non risponde')
+  // chi può solo leggere il file non può far inviare notifiche agli altri
+  if (write && ((await file.json()) as { capabilities?: { canEdit?: boolean } }).capabilities?.canEdit !== true) throw new HttpError(403, 'Serve il permesso di modifica sul database della famiglia')
   return email.toLowerCase()
+}
+
+/**
+ * Legge il corpo della richiesta fermandosi al limite (in byte): con `Content-Length` troppo grande rifiuta subito,
+ * senza `Content-Length` (o con un valore falso) smette di leggere il flusso appena supera il limite.
+ */
+export async function readText(req: Request, max: number): Promise<string> {
+  const declared = Number(req.headers.get('Content-Length') ?? '0')
+  if (declared > max) throw new HttpError(413, 'Richiesta troppo grande')
+  if (!req.body) return ''
+  const reader = req.body.getReader()
+  const parts: Uint8Array[] = []
+  let size = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > max) { await reader.cancel().catch(() => undefined); throw new HttpError(413, 'Richiesta troppo grande') }
+    parts.push(value)
+  }
+  const all = new Uint8Array(size)
+  let at = 0
+  for (const p of parts) { all.set(p, at); at += p.byteLength }
+  return new TextDecoder().decode(all)
 }
 
 export async function readJson(req: Request): Promise<Record<string, unknown>> {
   try {
-    const text = await req.text()
-    if (text.length > 8000) throw new HttpError(413, 'Richiesta troppo grande')
+    const text = await readText(req, 8000)
     const o = JSON.parse(text)
     if (!o || typeof o !== 'object') throw new Error()
     return o as Record<string, unknown>
@@ -145,7 +170,7 @@ async function notify(env: Env, req: Request): Promise<unknown> {
   const text = typeof body.body === 'string' ? body.body.slice(0, 300) : ''
   if (!title) throw new HttpError(400, 'Titolo mancante')
   const tag = typeof body.tag === 'string' ? body.tag.slice(0, 100) : undefined
-  const sender = await authenticate(env, req, body.fileId)
+  const sender = await authenticate(env, req, body.fileId, false, true)
 
   const vapid: VapidKeys = { publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY, subject: env.VAPID_SUBJECT || 'https://example.invalid/' }
   // chi scrive non riceve la propria notifica, tranne nella prova ("test": true) che può indirizzarsi solo a se stesso
@@ -172,7 +197,7 @@ export default {
     const json = (status: number, data: unknown) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', ...headers } })
     const { pathname } = new URL(req.url)
     if (req.method === 'OPTIONS') return new Response(null, { status: headers['Access-Control-Allow-Origin'] ? 204 : 403, headers })
-    if (pathname === '/health') return json(200, { ok: true, auth: authConfigured(env), bridge: bridgeEnabled(env), loginNonce: true, joinKey: true })
+    if (pathname === '/health') return json(200, { ok: true, auth: authConfigured(env), bridge: bridgeEnabled(env), loginNonce: true })
     // l'accesso persistente passa da due pagine aperte nel browser (GET): Google rimanda qui dopo il consenso
     if (req.method === 'GET' && pathname === '/auth/start') return authStart(env, req)
     if (req.method === 'GET' && pathname === '/auth/callback') return authCallback(env, req)
@@ -187,8 +212,6 @@ export default {
       if (pathname === '/unsubscribe') return json(200, await unsubscribe(env, req))
       if (pathname === '/notify') return json(200, await notify(env, req))
       if (pathname === '/house/register') return json(200, await houseRegister(env, req))
-      if (pathname === '/house/rotate') return json(200, await houseRotate(env, req))
-      if (pathname === '/house/join') return json(200, await houseJoin(env, req))
       if (pathname === '/house/mine') return json(200, await houseMine(env, req))
       if (pathname === '/db/meta') return json(200, await dbMeta(env, req))
       if (pathname === '/db/read') return await dbRead(env, req, headers)

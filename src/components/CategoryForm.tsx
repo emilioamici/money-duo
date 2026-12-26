@@ -44,11 +44,8 @@ export function CategoryForm({ category, type, parentId, onClose }: { category?:
   }
 
   return (
-    <Sheet open onClose={onClose} title={category ? t('Modifica categoria') : parent0 ? t('Nuova sottocategoria') : t('Nuova categoria')} footer={
-      <div className="flex gap-2">
-        {category && !used && <button className="btn-danger" onClick={remove}>{t('Elimina')}</button>}
-        <button className="btn-primary flex-1" onClick={save}>{t('Salva')}</button>
-      </div>
+    <Sheet open onClose={onClose} title={category ? t('Modifica categoria') : parent0 ? t('Nuova sottocategoria') : t('Nuova categoria')} onSave={save} footer={
+      category && !used ? <button className="btn-danger w-full" onClick={remove}>{t('Elimina')}</button> : undefined
     }>
       <div className="mb-4 flex items-center gap-3">
         <span className="flex h-14 w-14 items-center justify-center rounded-full text-2xl" style={{ background: color + '33' }}>{icon}</span>
@@ -62,7 +59,7 @@ export function CategoryForm({ category, type, parentId, onClose }: { category?:
       </Field>
       <Field label={t('Icona')}>
         <div className="grid grid-cols-9 gap-1">
-          {ICONS.map((i) => <button key={i} type="button" onClick={() => setIcon(i)} className={`rounded-lg p-1.5 text-xl ${icon === i ? 'bg-brand/20 ring-2 ring-brand' : 'hover:bg-line/50'}`}>{i}</button>)}
+          {ICONS.map((i) => <button key={i} type="button" onClick={() => setIcon(i)} className={`rounded-lg p-1.5 text-xl ${icon === i ? 'bg-brand/20 ring-2 ring-brand' : ' state-layer'}`}>{i}</button>)}
         </div>
       </Field>
       <Field label={t('Colore')}>

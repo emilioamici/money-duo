@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Check } from 'lucide-react'
-import { THEME_NAME, getTheme, setTheme, type Theme } from '../lib/theme'
+import { THEME_COLOR, THEME_NAME, getTheme, setTheme, type Theme } from '../lib/theme'
 import { MascotImg } from './Mascots'
 import { getLangPref, setLangPref, useLang, type LangPref } from '../i18n'
 import { t } from '../i18n'
@@ -24,8 +24,8 @@ export function AppearanceCard() {
         const on = theme === o.id
         return (
           <button key={o.id} type="button" role="radio" aria-checked={on} onClick={() => pick(o.id)}
-            className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition ${on ? 'border-brand bg-brand/10' : 'border-line hover:bg-line/30'}`}>
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl" style={{ background: o.id === 'dark' ? '#16181d' : o.id === 'light' ? '#fff7ee' : 'linear-gradient(135deg,#fff7ee 50%,#16181d 50%)' }}>
+            className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition ${on ? 'border-brand bg-brand/10' : 'border-line state-layer'}`}>
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl" style={{ background: o.id === 'dark' ? THEME_COLOR.dark : o.id === 'light' ? THEME_COLOR.light : `linear-gradient(135deg,${THEME_COLOR.light} 50%,${THEME_COLOR.dark} 50%)` }}>
               {o.id === 'auto' ? <MascotImg kind="pair" className="h-10 w-auto" /> : <MascotImg kind={o.id === 'dark' ? 'zenitsu' : 'mochi'} className="h-12 w-auto" />}
             </span>
             <span className="min-w-0 flex-1">

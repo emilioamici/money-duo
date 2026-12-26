@@ -4,6 +4,7 @@ import { nowIso, uid } from './ids'
 import { MEMBER_COLORS } from './defaults'
 import { t as tr } from '../i18n'
 import { isDataImage, isGroupIcon, RECEIPT_MAX_CHARS } from './groupIcon'
+import { isAccountColor, isAccountGlyph, isAccountLogo } from './accountIcon'
 
 type Rec = { id: string; updatedAt: string }
 const EPOCH = '1970-01-01T00:00:00.000Z'
@@ -214,13 +215,17 @@ export function parseDb(input: unknown): Db {
   const accounts: Account[] = list(raw.accounts).map((x, i) => ({
     id: x.id as string,
     name: str(x.name, 'Conto'),
-    group: pick(x.group, ['cash', 'bank', 'card', 'credit', 'savings', 'investment', 'other'] as const, 'other'),
+    group: pick(x.group, ['cash', 'bank', 'card', 'voucher', 'credit', 'savings', 'investment', 'other'] as const, 'other'),
     members: strArr(x.members),
     initialBalance: Math.round(num(x.initialBalance)),
     excludeFromTotal: bool(x.excludeFromTotal),
     ...(x.splitAccount === true ? { splitAccount: true } : {}),
     ...(strArr(x.settleFrom).length ? { settleFrom: strArr(x.settleFrom) } : {}),
     ...(x.forPayments === true ? { forPayments: true } : {}),
+    ...(x.group === 'voucher' && Math.round(num(x.voucherValue)) > 0 ? { voucherValue: Math.round(num(x.voucherValue)) } : {}),
+    ...(isAccountLogo(x.logo) ? { logo: x.logo } : {}),
+    ...(isAccountColor(x.color) ? { color: x.color } : {}),
+    ...(isAccountGlyph(x.icon) ? { icon: x.icon } : {}),
     hidden: bool(x.hidden),
     order: num(x.order, i),
     by: typeof x.by === 'string' ? x.by : null,

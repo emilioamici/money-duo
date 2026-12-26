@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Camera, Link2, MessageCircle, Send, Trash2, X } from 'lucide-react'
+import { Camera, Check, Link2, MessageCircle, Send, Trash2, X } from 'lucide-react'
 import type { Db, GroupComment, Member, Transaction } from '../../types'
 import { useApp } from '../../store/AppProvider'
 import { payableAccounts, sortedAccounts, visibleTo } from '../../lib/calc'
@@ -17,6 +17,7 @@ import { ask } from '../dialogs'
 import { t } from '../../i18n'
 import { AmountField } from '../AmountField'
 import { evalAmount } from '../../lib/calcExpr'
+import { voucherError, voucherUnit } from '../../lib/vouchers'
 
 /**
  * Nuova spesa (o modifica) in un gruppo. Chi ha anche una famiglia in Money Duo può registrarla sul proprio conto
@@ -66,6 +67,9 @@ export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDel
   const cents = evalAmount(amount)
   const canLink = hasFamily && !tx && payer === me.id
 
+  /** taglio dei buoni, se la spesa va anche su un mio conto «Buoni pasto» */
+  const unit = canLink && onMyAccount && !linked ? voucherUnit(myAccounts.find((a) => a.id === accountId)) : null
+
   const recent = useMemo(() => family.db.transactions
     .filter((x) => x.type === 'expense' && !x.group && !x.pending && visibleTo(family.db, family.db.accounts.find((a) => a.id === x.accountId) ?? ({ members: [] } as never), family.me?.id ?? null))
     .sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 40), [family.db, family.me])
@@ -78,6 +82,8 @@ export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDel
   const save = () => {
     if (!title.trim()) return setError(t('Dai un titolo alla spesa.'))
     if (!cents || cents <= 0) return setError(t('Inserisci un importo maggiore di zero.'))
+    const voucherErr = voucherError(cents, unit)
+    if (voucherErr) return setError(voucherErr)
     const sp = resolveSplit(split, cents, people.map((m) => m.id))
     if (typeof sp === 'string') return setError(sp)
     const id = tx?.id ?? uid()
@@ -103,13 +109,10 @@ export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDel
   const remove = async () => { if (onDelete && (await ask({ title: t('Eliminare la spesa?'), message: t('Sparisce per tutte le persone del gruppo.'), ok: t('Elimina'), danger: true }))) { onDelete(); onClose() } }
 
   return (
-    <Sheet open onClose={onClose} title={tx ? t('Modifica spesa') : t('Nuova spesa')} footer={
-      <div className="flex gap-2">
-        {tx && onDelete && <button className="btn-danger" aria-label={t('Elimina')} onClick={() => void remove()}><Trash2 size={18} /></button>}
-        <button className="btn-primary flex-1" data-testid="gx-save" onClick={save}>{t('Salva')}</button>
-      </div>}>
-      <div className="relative my-3 rounded-2xl bg-bg p-4 text-center">
-        <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo in euro')} testId="gx-amount" className="text-exp" />
+    <Sheet open onClose={onClose} title={tx ? t('Modifica spesa') : t('Nuova spesa')} onSave={save} footer={
+      tx && onDelete ? <button className="btn-danger w-full" aria-label={t('Elimina')} onClick={() => void remove()}><Trash2 size={18} /></button> : undefined}>
+      <div className="relative my-3 form-group p-4 text-center">
+        <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo in euro')} testId="gx-amount" voucher={unit} className="text-exp" />
       </div>
       <Field label={t('Titolo')}><input className="input" data-testid="gx-title" placeholder={t('Es. Cena al ristorante')} value={title} onChange={(e) => { setTitle(e.target.value); setError('') }} /></Field>
       <Field label={t('Data')}><input type="datetime-local" className="input" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
@@ -143,7 +146,7 @@ export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDel
             <>
               <button type="button" role="switch" aria-checked={onMyAccount} data-testid="gx-on-account" className="flex w-full items-center justify-between gap-3 text-left" onClick={() => setOnMyAccount((v) => !v)}>
                 <span className="text-sm">{t('Registrala anche sul mio conto')}</span>
-                <span className={`relative h-6 w-11 shrink-0 rounded-full transition ${onMyAccount ? 'bg-brand' : 'bg-line'}`}><span className={`absolute top-0.5 h-5 w-5 rounded-full bg-surface shadow transition-all ${onMyAccount ? 'left-[22px]' : 'left-0.5'}`} /></span>
+                <span className="md-switch" aria-hidden><span className="md-switch-handle"><Check strokeWidth={3} /></span></span>
               </button>
               {onMyAccount && <SelectField ariaLabel={t('Conto da cui hai pagato')} value={accountId} onChange={setAccountId} className="input" options={myAccounts.map((a) => ({ value: a.id, label: accountLabel(a, family.nameOf) }))} />}
               <button type="button" className="btn-soft w-full !text-sm" data-testid="gx-pick" onClick={() => setPicking(true)}>{t('Scegli da una spesa dei miei conti')}</button>

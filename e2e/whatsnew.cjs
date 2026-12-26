@@ -15,7 +15,7 @@ run(async (b) => {
   await p.getByRole('navigation').waitFor({ timeout: 10000 })
   await p.waitForTimeout(1500)
   ok(await p.getByRole('dialog').count() === 0, 'ricaricando le novità non ricompaiono')
-  await p.getByRole('navigation').getByRole('button', { name: 'Impostazioni', exact: true }).click()
+  await p.getByTestId('settings-btn').click()
   const info = p.getByText('Info sull’app', { exact: true })
   await info.waitFor({ timeout: 5000 }).catch(() => {})
   ok(await p.getByText(`Versione ${VERSION}`).count() >= 1, `in Impostazioni si legge «Versione ${VERSION}»`)

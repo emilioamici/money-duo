@@ -32,8 +32,8 @@ export function StatsPage() {
 
   return (
     <div>
-      <div className="space-y-3 px-4 pt-safe">
-        <div className="flex items-center justify-between pt-3"><h1 className="text-3xl font-extrabold tracking-tight">{t('Statistiche')}</h1><NotificationBell /></div>
+      <div className="top-app-bar px-4 pb-2 pt-safe">
+        <div className="flex min-h-[48px] items-center justify-between pt-1"><h1 className="text-headline-medium font-semibold">{t('Statistiche')}</h1><NotificationBell /></div>
       </div>
       <div className="mt-3 space-y-3 px-4 pb-3 pt-2">
         <MonthNav />

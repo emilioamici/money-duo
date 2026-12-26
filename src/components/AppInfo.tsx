@@ -18,7 +18,7 @@ function BrandIcon({ id, size = 16 }: { id: AboutLinkId; size?: number }) {
 /** Una riga come in Trainer Team: icona in un quadratino, titolo e descrizione, e a destra il pulsante a pillola. */
 function Row({ icon, title, hint, testid, onClick, action }: { icon: React.ReactNode; title: string; hint: string; testid: string; onClick: () => void; action: string }) {
   return (
-    <button type="button" className="flex w-full items-center justify-between gap-3 rounded-2xl bg-bg p-3 text-left active:bg-line/30" data-testid={testid} onClick={onClick}>
+    <button type="button" className="flex w-full items-center justify-between gap-3 rounded-2xl bg-bg p-3 text-left state-layer" data-testid={testid} onClick={onClick}>
       <span className="flex min-w-0 items-center gap-2.5">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand/15 text-brand">{icon}</span>
         <span className="min-w-0"><span className="block text-sm font-bold text-ink">{title}</span><span className="block text-xs text-muted">{hint}</span></span>

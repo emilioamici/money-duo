@@ -6,7 +6,7 @@ export function Donut({ slices, center, sub }: { slices: Array<{ color: string; 
   let offset = 0
   return (
     <svg viewBox="0 0 160 160" className="mx-auto h-52 w-52" role="img" aria-label={t('Ripartizione per categoria')}>
-      <circle cx="80" cy="80" r={r} fill="none" stroke="rgb(var(--line))" strokeWidth="22" />
+      <circle cx="80" cy="80" r={r} fill="none" stroke="var(--line)" strokeWidth="22" />
       {total > 0 && slices.map((s, i) => {
         const len = (s.value / total) * c
         const gap = slices.length > 1 ? 1.5 : 0

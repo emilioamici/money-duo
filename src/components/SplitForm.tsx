@@ -16,6 +16,7 @@ import { t } from '../i18n'
 import { tb } from '../i18n/rich'
 import { AmountField } from './AmountField'
 import { evalAmount } from '../lib/calcExpr'
+import { voucherError, voucherUnit } from '../lib/vouchers'
 
 interface PayerRow { key: string; member: string; accountId: string; amount: string }
 let rowKey = 0
@@ -89,6 +90,8 @@ export function SplitForm({ state, onClose }: { state: TxFormState; onClose: () 
     setRows((rs) => [...(rs.length === 1 && cents ? [{ ...rs[0], amount: centsToInput(cents) }] : rs), { key: newKey(), member: next, accountId: firstAccount(next), amount: '' }])
   }
 
+  const unitOf = (accountId: string) => voucherUnit(allAccounts.find((a) => a.id === accountId))
+
   /** Pagamenti validi oppure messaggio d'errore. */
   const buildPayments = (): Payment[] | string => {
     if (!cents || cents <= 0) return t('Inserisci un importo maggiore di zero.')
@@ -98,6 +101,9 @@ export function SplitForm({ state, onClose }: { state: TxFormState; onClose: () 
       if (!r.accountId) return t('{name} non ha un conto da cui pagare: scegline un altro oppure aggiungi un conto condiviso con te.', { name: nameOf(r.member) })
       const v = rows.length === 1 ? cents : parseAmount(r.amount)
       if (v === null || v <= 0) return t('Inserisci quanto ha pagato {name}.', { name: nameOf(r.member) })
+      // un pagamento già salvato resta valido se non cambia (il taglio dei buoni può essere cambiato nel tempo)
+      const voucherErr = tx && txPayments(tx).some((p) => p.accountId === r.accountId && p.amount === v) ? null : voucherError(v, unitOf(r.accountId))
+      if (voucherErr) return voucherErr
       out.push({ member: r.member, accountId: r.accountId, amount: v })
     }
     const sum = out.reduce((a, p) => a + p.amount, 0)
@@ -147,20 +153,20 @@ export function SplitForm({ state, onClose }: { state: TxFormState; onClose: () 
   const allFilled = rows.every((r) => (parseAmount(r.amount) ?? 0) > 0)
 
   return (
-    <Sheet open onClose={onClose} title={tx ? t('Modifica split') : t('Nuovo split')}
-      footer={
+    <Sheet open onClose={onClose} title={tx ? t('Modifica split') : t('Nuovo split')} onSave={save}
+      footer={tx ? (
         <div className="flex gap-2">
-          {tx && <button className="btn-danger" onClick={remove} aria-label={t('Elimina')}><Trash2 size={18} /></button>}
-          {tx && <TxFooterActions tx={tx} />}
-          <button className="btn-primary flex-1" onClick={save}>{t('Salva')}</button>
+          <button className="btn-danger" onClick={remove} aria-label={t('Elimina')}><Trash2 size={18} /></button>
+          <TxFooterActions tx={tx} />
         </div>
-      }>
-      <div className="relative mb-4 rounded-2xl bg-bg p-4 text-center">
+      ) : undefined}>
+      {/* con le frecce dei buoni si lascia spazio all'etichetta di Wallet */}
+      <div className={`relative mb-4 form-group p-4 text-center ${!multi && unitOf(rows[0].accountId) ? 'has-[[data-testid=wallet-tag]]:pt-11' : ''}`}>
         <WalletTag tx={tx} />
-        <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo totale della spesa, in euro')} className="text-exp" />
+        <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo totale della spesa, in euro')} className="text-exp" voucher={multi ? null : unitOf(rows[0].accountId)} />
       </div>
 
-      <div className="-mx-1">
+      <div className="form-list">
         <Row label={t('Data')}><input type="datetime-local" className={plain} value={date} onChange={(e) => setDate(e.target.value)} /></Row>
         <CategoryRow type="expense" value={categoryId} onChange={setCategoryId} />
         <TitleRow value={title} onChange={setTitle} placeholder={t('Es. Cena di sabato')} />
@@ -173,10 +179,10 @@ export function SplitForm({ state, onClose }: { state: TxFormState; onClose: () 
         {rows.map((r) => {
           const list = eligible(r.member, r.accountId)
           return (
-            <div key={r.key} className="rounded-2xl bg-bg p-3" data-testid="payer">
+            <div key={r.key} className="form-group p-3" data-testid="payer">
               <div className="flex items-center gap-2">
                 <div className="flex-1"><SelectField ariaLabel={t('Chi ha pagato')} className={`${plain} font-semibold`} value={r.member} onChange={(v) => changePayer(r.key, v)} options={payerOptions} /></div>
-                {multi && <button type="button" aria-label={t('Rimuovi questo pagamento')} className="rounded-full p-1.5 text-muted hover:bg-line/60" onClick={() => setRows(rows.filter((x) => x.key !== r.key))}><X size={16} /></button>}
+                {multi && <button type="button" aria-label={t('Rimuovi questo pagamento')} className="rounded-full p-1.5 text-muted state-layer" onClick={() => setRows(rows.filter((x) => x.key !== r.key))}><X size={16} /></button>}
               </div>
               <div className="flex items-center gap-2 border-t border-line/60 pt-1">
                 <span className="shrink-0 text-xs text-muted">{t('dal conto')}</span>

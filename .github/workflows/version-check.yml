@@ -1,0 +1,41 @@
+name: Controllo versione
+
+# Ogni pull request che cambia l'app deve salire di versione (CLAUDE.md): package.json e package-lock.json alla stessa versione
+# dell'ultima voce di RELEASES, e maggiore di quella su main. Le PR di Dependabot (solo dipendenze) sono escluse.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Versione e novità
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Controlla versione, lockfile e novità
+        run: |
+          node -e '
+            const { execSync } = require("child_process"), fs = require("fs")
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8")).version
+            const lock = JSON.parse(fs.readFileSync("package-lock.json", "utf8"))
+            const base = JSON.parse(execSync("git show origin/${{ github.base_ref }}:package.json").toString()).version
+            const top = (fs.readFileSync("src/lib/releases.ts", "utf8").match(/version:\s*\x27([\d.]+)\x27/) || [])[1]
+            const num = (v) => v.split(".").map(Number)
+            const gt = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false }
+            const errs = []
+            if (!/^\d+\.\d+\.\d+$/.test(pkg)) errs.push(`La versione ${pkg} deve essere nel formato 4.0.N (MAGGIORE.MINORE.PATCH)`)
+            if (!gt(pkg, base)) errs.push(`package.json (${pkg}) deve essere maggiore della versione su main (${base})`)
+            if (lock.version !== pkg || lock.packages[""].version !== pkg) errs.push(`package-lock.json (${lock.version} / ${lock.packages[""].version}) non coincide con package.json (${pkg})`)
+            if (top !== pkg) errs.push(`La prima voce di RELEASES in src/lib/releases.ts (${top}) non coincide con package.json (${pkg})`)
+            errs.forEach((e) => console.log(`::error::${e}`))
+            process.exit(errs.length ? 1 : 0)
+          '
