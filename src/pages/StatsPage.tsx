@@ -20,7 +20,7 @@ export function StatsPage() {
   // le transazioni sui Conti Split servono solo a dividere le spese: non entrano nelle statistiche (i debiti tra i membri restano)
   // di chi sono le statistiche: del membro scelto nei filtri, altrimenti mie. Le spese divise pagate da altri non entrano
   const viewer = totalsViewer(view.scope, me?.id ?? null)
-  const txs = useMemo(() => filterTransactions(db, { from, to, scope: view.scope, accountId: view.accountId, q: '', me: me?.id ?? null, hideSettlements: true }).filter((x) => countsInTotals(db, x, viewer)), [db, view.scope, view.accountId, me, viewer, from.getTime()]) // eslint-disable-line react-hooks/exhaustive-deps
+  const txs = useMemo(() => filterTransactions(db, { from, to, scope: view.scope, accountId: view.accountId, q: '', me: me?.id ?? null, hideSettlements: true }).filter((x) => countsInTotals(db, x, viewer)), [db, view.scope, view.accountId, me, viewer, from.getTime(), to.getTime()]) // eslint-disable-line react-hooks/exhaustive-deps
   const [noSplit, setNoSplit] = useState(false)
   const shown = useMemo(() => (noSplit ? excludeSplitShares(txs, viewer) : txs), [txs, noSplit, viewer])
   const items = useMemo(() => categoryBreakdown(db, shown, type), [db, shown, type])

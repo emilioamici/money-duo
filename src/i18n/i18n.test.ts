@@ -2,7 +2,9 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { EN } from './en'
-import { applyLang, lang, parseLangPref, t } from './index'
+import { applyLang, lang, parseLangPref, setEnDict, t } from './index'
+
+setEnDict(EN)
 
 /** Tutti i testi passati a t('…') / tb('…') / tr('…') nel codice. */
 function usedKeys(): string[] {

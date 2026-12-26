@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
 import { ListChecks, PieChart, Plus, Receipt, Settings, Star, Users, Wallet } from 'lucide-react'
 import { AppProvider, useApp } from './store/AppProvider'
@@ -15,13 +15,14 @@ import { SplitForm } from './components/SplitForm'
 import { FavoritesSheet } from './components/FavoritesSheet'
 import { isSplit } from './lib/calc'
 import { HomePage } from './pages/HomePage'
-import { StatsPage } from './pages/StatsPage'
-import { AccountsPage } from './pages/AccountsPage'
-import { SettingsPage } from './pages/SettingsPage'
 import { Gate } from './components/Gate'
-import { GroupsHome } from './components/groups/GroupsHome'
 import { MemberBalances } from './components/MemberBalances'
 import { getGroups, subscribeGroups } from './groups/registry'
+
+const StatsPage = lazy(() => import('./pages/StatsPage').then((r) => ({ default: r.StatsPage })))
+const AccountsPage = lazy(() => import('./pages/AccountsPage').then((r) => ({ default: r.AccountsPage })))
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((r) => ({ default: r.SettingsPage })))
+const GroupsHome = lazy(() => import('./components/groups/GroupsHome').then((r) => ({ default: r.GroupsHome })))
 import { useInviteToGroup } from './groups/invite'
 import { IdentityGuard } from './components/IdentityGuard'
 import { NotificationCenter, NotificationToast } from './components/Notifications'
@@ -127,11 +128,13 @@ function Shell() {
       <main className="min-w-0 flex-1 pb-44 md:pb-10">
         <AnimatePresence mode="wait" initial={false}>
           <m.div key={tab} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.3, ease: [0.05, 0.7, 0.1, 1] } }} exit={{ opacity: 0, transition: { duration: 0.1, ease: [0.3, 0, 0.8, 0.15] } }}>
-            {tab === 'home' && <HomePage onOpenSync={goSync} onOpenSettings={() => setTab('settings')} />}
-            {tab === 'stats' && <StatsPage />}
-            {tab === 'accounts' && <AccountsPage />}
-            {tab === 'groups' && <GroupsHome embedded top={<MemberBalances />} hideKeys={db.members.filter((x) => x.id !== me?.id && x.email).map((x) => x.email!.trim().toLowerCase())} />}
-            {tab === 'settings' && <SettingsPage syncRef={syncRef} openSync={syncReq} onBack={() => setTab('home')} />}
+            <Suspense fallback={<div className="py-12" aria-hidden />}>
+              {tab === 'home' && <HomePage onOpenSync={goSync} onOpenSettings={() => setTab('settings')} />}
+              {tab === 'stats' && <StatsPage />}
+              {tab === 'accounts' && <AccountsPage />}
+              {tab === 'groups' && <GroupsHome embedded top={<MemberBalances />} hideKeys={db.members.filter((x) => x.id !== me?.id && x.email).map((x) => x.email!.trim().toLowerCase())} />}
+              {tab === 'settings' && <SettingsPage syncRef={syncRef} openSync={syncReq} onBack={() => setTab('home')} />}
+            </Suspense>
           </m.div>
         </AnimatePresence>
       </main>
@@ -189,7 +192,7 @@ function Root() {
   const [family, setFamily] = useState(false)
   useInviteToGroup(!!sync.fileId && sync.signedIn)
   // senza famiglia ma con dei gruppi (un ospite): l'app è l'elenco dei gruppi; da lì si può passare a usare anche le proprie spese
-  if (!sync.fileId && groups.length > 0 && !family) return <><GroupsHome guest onFamily={() => setFamily(true)} /><DialogHost /></>
+  if (!sync.fileId && groups.length > 0 && !family) return <><Suspense fallback={<div className="py-12" aria-hidden />}><GroupsHome guest onFamily={() => setFamily(true)} /></Suspense><DialogHost /></>
   if (!sync.fileId) return <><Gate />{groups.length > 0 && <button className="btn-elevated fixed left-3 top-3 z-50" onClick={() => setFamily(false)}>{t('← Gruppi')}</button>}<DialogHost /></>
   // sessione scaduta (e online): la schermata di accesso copre tutto e i dati non si vedono. L'app resta montata sotto, inerte,
   // così quello che stavi scrivendo non si perde e dopo l'accesso si riprende da dove si era.
