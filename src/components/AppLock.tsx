@@ -47,7 +47,7 @@ export function AppLock() {
       <MascotImg kind="lock" className="mx-auto mb-4 w-48" />
       <h1 className="text-headline-medium font-semibold">Money <span className="text-brand">Duo</span></h1>
       <p className="mt-2 text-sm text-muted">{t('App bloccata')}</p>
-      <div className="glass-strong mt-8 w-full max-w-sm space-y-3 p-5">
+      <div className="mt-8 w-full max-w-sm space-y-3 rounded-large bg-surface-container-low p-5 text-on-surface [--tf-bg:var(--md-sys-color-surface-container-low)]">
         <button className="btn-primary w-full !py-3.5" disabled={busy} onClick={() => void attempt(false)}>
           {busy ? <Loader2 size={18} className="animate-spin" /> : <ScanFace size={18} />}{t('Sblocca con Face ID o impronta')}
         </button>

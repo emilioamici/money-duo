@@ -177,7 +177,7 @@ export function TitleRow({ value, onChange, placeholder }: { value: string; onCh
       <input className={plain} placeholder={placeholder} value={value} autoComplete="off" autoCapitalize="sentences" role="combobox" aria-expanded={list.length > 0} aria-autocomplete="list" aria-label={t('Titolo')}
         onChange={(e) => { onChange(e.target.value); setFocus(true) }} onFocus={() => { clearTimeout(closeTimer.current); setFocus(true) }} onBlur={() => { closeTimer.current = setTimeout(() => setFocus(false), 250) }} />
       {list.length > 0 && (
-        <ul role="listbox" aria-label={t('Titoli già usati')} className="glass-strong mt-1 overflow-hidden rounded-2xl">
+        <ul role="listbox" aria-label={t('Titoli già usati')} className="mt-1 overflow-hidden rounded-medium bg-surface-container-low text-on-surface shadow-sm">
           {list.map((t) => (
             <li key={t} role="option" aria-selected={false}>
               <button type="button" className="block w-full truncate px-3 py-2 text-left text-[15px] state-layer"

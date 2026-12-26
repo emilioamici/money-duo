@@ -133,7 +133,7 @@ export function Tour({ start, onClose, setTab }: { /** scheda da cui parte la gu
             style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2, boxShadow: '0 0 0 9999px rgba(0,0,0,.55)' }} />
         : <div className="fixed inset-0 bg-black/55" />}
       <div className={`fixed inset-x-0 flex justify-center px-4 ${atTop ? 'top-[calc(1rem+env(safe-area-inset-top))]' : 'bottom-[calc(1rem+env(safe-area-inset-bottom))]'}`}>
-        <div className="glass-strong max-h-[80dvh] w-full max-w-md overflow-y-auto rounded-3xl p-5 shadow-xl">
+        <div className="max-h-[80dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-surface-container-low p-5 text-on-surface shadow-xl [--tf-bg:var(--md-sys-color-surface-container-low)]">
           {/* benvenuto e fine della guida: i due gattini accolgono e salutano */}
           {(i === 0 || last) && <MascotImg kind={last ? 'bye' : 'hello'} className="mx-auto mb-2 h-24 w-auto" />}
           <p className="mb-1 text-xs font-semibold text-muted" data-testid="tour-count">{i + 1} / {TOUR_STEPS.length}</p>

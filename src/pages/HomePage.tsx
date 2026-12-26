@@ -55,14 +55,14 @@ export function HomePage({ onOpenSync, onOpenSettings }: { onOpenSync: () => voi
           <MascotImg kind="pair" className="h-11 w-auto" />
           <div className="ml-auto flex items-center gap-0.5">
             <SyncChip onDetails={onOpenSync} />
-            <div className="glass-group">
+            <div className="inline-flex items-center">
               <button className="tool-btn" aria-label={t('Cerca')} aria-expanded={search} onClick={() => setSearch(true)}><Search size={20} /></button>
               <button className="tool-btn" aria-label={t('Filtri')} onClick={() => setFiltering(true)}>
                 <SlidersHorizontal size={20} />
                 {nFilters > 0 && <span className="badge">{nFilters}</span>}
               </button>
             </div>
-            <div className="glass-group">
+            <div className="inline-flex items-center">
               <button className="tool-btn" aria-label={t('Carte fedeltà')} data-testid="loyalty-btn" onClick={() => setLoyalty(true)}><ScanBarcode size={20} /></button>
               <NotificationBell />
             </div>
@@ -125,7 +125,7 @@ function LargeTitle() {
       <button className="state-layer -ml-2 flex min-w-0 items-center gap-1 rounded-full px-2 text-left text-headline-medium font-medium sm:text-headline-large" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={t('Scegli mese o anno')}>
         <span className="truncate">{label}</span><ChevronDown size={24} className="shrink-0 text-on-surface-variant" />
       </button>
-      <div className="glass-group shrink-0">
+      <div className="inline-flex items-center shrink-0">
         <button className="tool-btn" onClick={() => shift(-1)} aria-label={year ? t('Anno precedente') : t('Mese precedente')}><ChevronLeft size={20} /></button>
         <button className="tool-btn" onClick={() => shift(1)} aria-label={year ? t('Anno successivo') : t('Mese successivo')}><ChevronRight size={20} /></button>
       </div>

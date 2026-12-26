@@ -62,12 +62,12 @@ export function UndoToast() {
           exit={{ opacity: 0, y: 12, scale: 0.96 }}
           transition={{ type: 'spring', stiffness: 420, damping: 32 }}
         >
-          <div className="glass-strong flex w-full max-w-sm items-center gap-3 rounded-2xl px-4 py-3">
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{entry.message}</span>
-            <button type="button" data-testid="undo-btn" onClick={undo} className="flex shrink-0 items-center gap-1 rounded-full bg-brand/15 px-3 py-1 text-xs font-bold text-brand active:scale-95">
+          <div className="flex w-full max-w-sm items-center gap-3 rounded-xs bg-inverse-surface px-4 py-3 text-inverse-on-surface shadow-md">
+            <span className="min-w-0 flex-1 truncate text-body-medium">{entry.message}</span>
+            <button type="button" data-testid="undo-btn" onClick={undo} className="state-layer flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-label-large text-inverse-primary active:scale-95">
               <Undo2 size={14} />{t('Annulla')}
             </button>
-            <button type="button" aria-label={t('Chiudi')} onClick={clearUndo} className="shrink-0 rounded-full p-1 text-muted hover:bg-line/50">
+            <button type="button" aria-label={t('Chiudi')} onClick={clearUndo} className="state-layer shrink-0 rounded-full p-1 text-inverse-on-surface/80">
               <X size={16} />
             </button>
           </div>
