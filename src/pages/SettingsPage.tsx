@@ -130,7 +130,7 @@ export function SettingsPage({ syncRef, openSync = 0, onBack }: { syncRef: React
 
         <AppInfo open={!!open.about} onToggle={() => flip('about')} />
 
-        <p className="flex gap-2 px-1 pb-4 text-xs text-muted"><ShieldCheck size={16} className="shrink-0" />{t('I tuoi dati vivono in questo browser e nel file su Google Drive della famiglia, e nessun dato è nel repository del codice. Se attivi le funzioni del server (notifiche, accesso persistente, ingresso con codice, Apple Wallet), un servizio Cloudflare gestito da chi ha installato l\'app fa solo da tramite: non legge né conserva i dati della famiglia.')}</p>
+        <p className="flex gap-2 px-1 pb-4 text-xs text-muted"><ShieldCheck size={16} className="shrink-0" />{t('I tuoi dati vivono in questo browser e nel file su Google Drive della famiglia, e nessun dato è nel repository del codice. Se attivi le funzioni del server (notifiche, accesso persistente, inviti, Apple Wallet), un servizio Cloudflare gestito da chi ha installato l\'app fa solo da tramite: non legge né conserva i dati della famiglia.')}</p>
       </div>
     </div>
   )

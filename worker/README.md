@@ -105,22 +105,20 @@ Non serve altro (l'app usa lo stesso indirizzo del server delle notifiche). Sull
 - **Dopo 7 giorni chiede di nuovo l'accesso:** l'app è ancora in *Testing*; vedi il punto 1.1.
 - **«Origine non autorizzata»:** `ALLOWED_ORIGINS` deve contenere l'origine dell'app (per esempio `https://emilioamici.github.io`, senza percorso).
 
-## Condivisione del database: il «ponte» e il codice famiglia (facoltativo)
+## Condivisione del database: il «ponte» (facoltativo)
 
 Con il permesso minimo `drive.file` un'app vede solo i file che ha creato o che l'utente ha aperto con il **Google Picker**: un file creato dal capofamiglia **non** è accessibile agli altri, nemmeno se condiviso su Drive, senza Picker (che richiede una chiave API valida e su iPhone spesso non funziona). Per questo, con l'accesso persistente attivo, il Worker può fare da **ponte**: legge e scrive il database con l'accesso del capofamiglia per chi ha il diritto di entrare.
 
 **Come funziona**
 1. Il capofamiglia (**proprietario** del file) apre l'app con l'accesso persistente: la famiglia viene **registrata** sul Worker (`POST /house/register`, KV `house:<fileId>` = token di rinnovo cifrato). Si ripete all'avvio, ogni 3 giorni e **subito dopo ogni invito** (prima si condivide il file con l'email, poi si registra, così l'invitato risulta tra gli inviti).
-2. Chi entra ha tre strade (invitato per email = file condiviso con il suo account): la famiglia **compare da sola** dopo l'accesso (`POST /house/mine`); oppure apre il **link d'invito** `…/#join=<codice>`; oppure incolla il **codice famiglia** (`<ID del file>.<chiave d'invito>`). Con il codice, `POST /house/join {fileId, key}` fa aggiungere dal Worker l'account tra gli **scrittori** del file (con l'accesso del capofamiglia, senza email di notifica, idempotente, **tetto di 20 account**). L'ID del file da solo non basta: la chiave d'invito (casuale, dentro `house:<fileId>` cifrato) la restituisce `/house/register` al capofamiglia e cambia con `/house/rotate`, che l'app chiama quando toglie qualcuno: così chi è stato tolto non rientra con il vecchio codice.
-3. Poi l'app legge e scrive da `POST /db/meta`, `/db/read`, `/db/write`. Ordine dei tentativi dell'app: accesso diretto → ponte (con `/house/join` se c'è un codice) → Picker limitato a quel file (un tocco; mai nei tentativi automatici) → errore con la causa.
+2. Si entra **solo se invitati per email** (file condiviso su Drive con quell'account): la famiglia **compare da sola** dopo l'accesso (`POST /house/mine`), oppure si apre il link nell'email `…/#join=<ID del file>`, che da solo non dà accesso a nulla. Il Worker non aggiunge mai nessuno alle condivisioni. (Il codice famiglia, con `/house/join` e `/house/rotate`, è stato tolto nella 4.1.8.)
+3. Poi l'app legge e scrive da `POST /db/meta`, `/db/read`, `/db/write`. Ordine dei tentativi dell'app: accesso diretto → ponte → Picker limitato a quel file (un tocco; mai nei tentativi automatici) → errore con la causa.
 
 **Endpoint** (tutti `POST` con `Authorization: Bearer <token Google>`; `/health` è `GET` e dichiara `{ ok, auth, bridge }`)
 
 | Percorso | Cosa fa |
 |---|---|
 | `/house/register {fileId, session}` | solo il proprietario: affida la famiglia al ponte con la sua sessione (deve essere dello stesso account); indicizza in `inv:<email>` gli account già condivisi |
-| `/house/join {fileId, key}` | entra con il codice: aggiunge l'account come scrittore se la chiave d'invito è giusta; 404 = famiglia non collegata, 403 = chiave sbagliata o famiglia al completo |
-| `/house/rotate {fileId}` | solo il proprietario: rigenera la chiave d'invito (codici e link di prima non valgono più) |
 | `/house/mine` | le famiglie condivise con l'account e collegate al ponte |
 | `/db/meta?fileId=` | metadati (versione, nome, proprietario; per il membro `ownedByMe` e `canShare` sono falsi) |
 | `/db/read?fileId=` | il database, inoltrato così com'è |
@@ -132,7 +130,7 @@ Con il permesso minimo `drive.file` un'app vede solo i file che ha creato o che 
 - **Solo da origini autorizzate** (`ALLOWED_ORIGINS`, schema + dominio, senza percorso); segreti solo con `wrangler secret put`.
 - Se Google revoca l'accesso del capofamiglia (`invalid_grant`) il collegamento `house:<fileId>` si cancella e il Worker risponde **410**.
 - Anche iscrizioni push, notifiche e Wallet accettano chi passa dal ponte.
-- **Il codice è un segreto condiviso:** chiunque lo abbia e acceda con Google può entrare come scrittore (fino a 20 account). Si revoca togliendo l'account dalle condivisioni su Drive. Con l'app Google in modalità *Testing* possono entrare solo gli utenti di prova.
+- **Nessun codice o link segreto:** per far entrare qualcuno il proprietario condivide il file con la sua email; per toglierlo, toglie la condivisione. Con l'app Google in modalità *Testing* possono entrare solo gli utenti di prova.
 
 **Il database passa dal Worker, ma non viene salvato né registrato.** Per non appesantire la CPU del piano gratuito (il file pesa circa 4 MB) la scrittura **non interpreta** il JSON: controlla solo la forma (oggetto con `schemaVersion` numerico in testa e le raccolte `members`, `accounts`, `transactions`) e un tetto di **8 MB**; `fileId` e `expectedVersion` stanno nell'URL.
 

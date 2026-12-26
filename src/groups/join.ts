@@ -4,7 +4,7 @@ import { t } from '../i18n'
 import * as drive from '../sync/drive'
 import { DriveError, setBridged, type DriveFile } from '../sync/drive'
 import { engine } from '../sync/engine'
-import { bridgeAvailable, joinHouse } from '../sync/bridge'
+import { bridgeAvailable } from '../sync/bridge'
 import { pickerConfigured } from '../sync/picker'
 import { addGroup, clearLeft } from './registry'
 import { isGroupDb, isGroupFile } from './model'
@@ -23,8 +23,7 @@ async function tryOpen(token: string, id: string): Promise<{ file: DriveFile; db
 }
 
 /**
- * Apre un gruppo con il codice (l'ID del file): prima l'accesso diretto, poi il ponte del Worker (che con l'accesso del creatore
- * ti aggiunge tra gli scrittori), poi, se serve, il Selettore di Google (un tocco). Registra il gruppo e ne ritorna l'id.
+ * Apre un gruppo a cui sono stato invitato per email (`id` = ID del file): prima l'accesso diretto, poi il ponte del Worker, poi, se serve, il Selettore di Google (un tocco). Registra il gruppo e ne ritorna l'id.
  */
 export async function joinGroup(id: string): Promise<string> {
   const token = engine.currentToken()
@@ -35,19 +34,14 @@ export async function joinGroup(id: string): Promise<string> {
     setBridged(id, true)
     try {
       try { opened = await tryOpen(token, id) } catch (e) { if (!notFound(e)) throw e }
-      if (!opened) {
-        const r = await joinHouse(id, token)
-        if (r.ok) { try { opened = await tryOpen(token, id) } catch (e) { if (!notFound(e)) throw e } }
-        else if (r.status && r.status !== 404) throw new Error(r.error || t('Il server non ha accettato il codice ({status}).', { status: r.status }))
-      }
     } finally { if (!opened) setBridged(id, false) }
   }
   if (!opened && pickerConfigured()) {
     const picked = await engine.pickDatabase(id)
     if (picked) opened = await tryOpen(token, picked.id)
   }
-  if (!opened) throw new Error(t('Non riesco ad aprire il gruppo: controlla il codice e che chi lo ha creato ti abbia invitato con questo account Google.'))
-  clearLeft(opened.file.id)   // con il codice si può rientrare in un gruppo da cui si era usciti
+  if (!opened) throw new Error(t('Non riesco ad aprire il gruppo: controlla che chi lo ha creato ti abbia invitato con questo account Google.'))
+  clearLeft(opened.file.id)   // con il link dell'invito si può rientrare in un gruppo da cui si era usciti
   rememberGroup(opened.file, opened.db)
   return opened.file.id
 }

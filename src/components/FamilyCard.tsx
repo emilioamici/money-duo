@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Copy, Crown, FolderOpen, KeyRound, Mail, RefreshCw, Share2, UserMinus, Wallet } from 'lucide-react'
+import { Crown, FolderOpen, Mail, UserMinus, Wallet } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { engine } from '../sync/engine'
 import { deactivateMember, newMember, saveFamilyName, saveMember } from '../lib/mutations'
@@ -8,9 +8,8 @@ import { ask } from './dialogs'
 import { FolderPicker } from './FolderPicker'
 import { SubSection } from './SubSection'
 import { pickerConfigured } from '../sync/picker'
-import { familyCode, inviteLink, setPendingInvite } from '../sync/invite'
-import { bridgeAvailable, isRegistered, type BridgeHouse } from '../sync/bridge'
-import { hasSession } from '../sync/auth'
+import { setPendingInvite } from '../sync/invite'
+import type { BridgeHouse } from '../sync/bridge'
 import { parsePaypalHandle } from '../lib/paypal'
 import { t } from '../i18n'
 import { tb } from '../i18n/rich'
@@ -127,7 +126,6 @@ export function FamilyCard() {
         <p className="rounded-xl bg-bg p-3 text-xs text-muted">{t('Solo il capofamiglia ({owner}) può invitare o rimuovere membri.', { owner: sync.ownerEmail ?? t('proprietario del file') })}</p>
       )}
       {sync.fileId && <ReceivedInvites currentId={sync.fileId} dirty={sync.dirty} />}
-      {sync.fileId && <FamilyCode fileId={sync.fileId} family={db.family.name} owner={canManage} />}
       {err && <p className="mt-3 rounded-xl bg-exp/10 p-3 text-sm text-exp">{err}</p>}
       {info && <p className="mt-3 rounded-xl bg-inc/10 p-3 text-sm text-inc">{info}</p>}
 
@@ -161,51 +159,6 @@ function PaypalField({ handle, onSave }: { handle: string; onSave: (h: string | 
         onChange={(e) => { setText(e.target.value); setErr('') }} onBlur={save} onKeyDown={(e) => { if (e.key === 'Enter') save() }} />
       {err && <p className="mt-1 text-xs text-exp">{err}</p>}
       <p className="mt-1 text-xs text-muted">{t('È il nome dopo paypal.me/ nel tuo link (lo crei dall\'app PayPal → «Il mio link PayPal.Me»). Gli altri membri lo useranno per rimborsarti: sarà visibile a tutta la famiglia.')}</p>
-    </SubSection>
-  )
-}
-
-/** Il codice famiglia (l'ID del file del database) e il link d'invito: chi li riceve entra nella famiglia dopo l'accesso con Google. */
-function FamilyCode({ fileId, family, owner }: { fileId: string; family: string; owner: boolean }) {
-  const [msg, setMsg] = useState('')
-  const [bridgeUp, setBridgeUp] = useState<boolean | null>(null)
-  useEffect(() => { void bridgeAvailable().then(setBridgeUp) }, [])
-  // onestà: il codice basta davvero solo se il Worker ha il ponte e il capofamiglia ha registrato la famiglia con l'accesso persistente
-  const works = bridgeUp && owner && hasSession() && isRegistered(fileId)
-  const note = bridgeUp === null ? '' : !bridgeUp
-    ? t('Il server non ha il ponte attivo: chi riceve il codice deve prima essere invitato per email e scegliere il file con il selettore di Google.')
-    : !owner ? t('Chi lo riceve entra con il link o il codice se il capofamiglia ha attivato l\'accesso persistente; altrimenti il capofamiglia deve invitarlo per email.')
-    : works ? t('Il codice basta: chi lo riceve entra da solo con l\'accesso Google, anche senza invito per email. Chiunque abbia il codice può entrare: quando togli qualcuno dai membri il codice cambia e quello vecchio non funziona più.')
-    : t('Per ora il codice non basta: chi lo riceve deve prima essere invitato per email. Per farlo entrare con il solo codice attiva l\'accesso persistente (Impostazioni → Sincronizzazione) e riapri l\'app.')
-  const link = inviteLink(fileId)
-  const code = familyCode(fileId)
-  const copy = async (text: string, done: string) => {
-    try { await navigator.clipboard.writeText(text); setMsg(done) } catch { setMsg(t('Non riesco a copiare: tieni premuto sul testo e copialo a mano.')) }
-  }
-  const [, refresh] = useState(0)
-  const rotate = async () => {
-    if (!(await ask({ title: t('Cambiare il codice famiglia?'), message: t('Il codice e il link d\'invito di adesso smettono di funzionare. Chi è già nella famiglia non perde nulla. Serve se hai tolto qualcuno direttamente da Drive o se il codice è finito nelle mani sbagliate.'), ok: t('Cambia codice') }))) return
-    const ok = await engine.rotateJoinKey()
-    setMsg(ok ? t('Codice cambiato: condividi quello nuovo.') : t('Non riesco a cambiare il codice: riprova tra poco.'))
-    refresh((n) => n + 1)
-  }
-  const share = async () => {
-    const text = t('Entra nella famiglia «{name}» su Money Duo: apri il link e accedi con il tuo account Google.', { name: family })
-    try {
-      if (navigator.share) await navigator.share({ title: 'Money Duo', text, url: link })
-      else await copy(link, t('Link d\'invito copiato.'))
-    } catch { /* condivisione annullata */ }
-  }
-  return (
-    <SubSection storageKey="moneyduo:familySections" id="code" testId="family-code" icon={<KeyRound size={16} className="text-brand" />} title={t('Codice famiglia')} summary={t('Copia il codice o condividi il link d\'invito')}>
-      <p className="break-all font-mono text-xs" data-testid="family-code-value">{code}</p>
-      <div className="grid grid-cols-2 gap-2">
-        <button className="btn-soft !px-3 !text-xs" onClick={() => void copy(code, t('Codice copiato.'))}><Copy size={14} />{t('Copia codice')}</button>
-        <button className="btn-soft !px-3 !text-xs" onClick={() => void share()}><Share2 size={14} />{t('Condividi link d\'invito')}</button>
-      </div>
-      {works && <button className="btn-ghost w-full !text-xs" data-testid="family-code-rotate" onClick={() => void rotate()}><RefreshCw size={14} />{t('Cambia codice')}</button>}
-      {note && <p className="text-xs text-muted" data-testid="family-code-note">{note}</p>}
-      {msg && <p className="text-xs text-inc">{msg}</p>}
     </SubSection>
   )
 }
