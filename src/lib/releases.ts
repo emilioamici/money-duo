@@ -28,6 +28,17 @@ export const RELEASES: Release[] = [
     ],
   },
   {
+    version: '4.1.8', date: '2026-12-26',
+    it: [
+      'In famiglia si entra solo con un invito via email: il codice famiglia e il link da condividere non ci sono più. Chi è già in famiglia non deve fare nulla.',
+      'Chi riceve l\'invito apre il link nell\'email e accede con quell\'account Google: il link funziona solo per la persona invitata.',
+    ],
+    en: [
+      'You now join a family only through an email invitation: the family code and the shareable link are gone. If you are already in the family there is nothing to do.',
+      'Whoever is invited opens the link in the email and signs in with that Google account: the link only works for the invited person.',
+    ],
+  },
+  {
     version: '4.1.7', date: '2026-12-24',
     it: [
       'Nuove pagine pubbliche «Che cos\'è Money Duo» e «Termini di utilizzo», raggiungibili dalla schermata di accesso.',

@@ -74,7 +74,7 @@ async function open(token: string, views: (g: any) => any[], title: string): Pro
 
 /** Sceglie il file del database di famiglia (anche uno condiviso da un altro account). */
 export function pickDatabase(token: string, onlyFileId?: string): Promise<Picked | null> {
-  // con un codice famiglia (invito) il selettore mostra solo quel file: basta un tocco
+  // con un invito il selettore mostra solo quel file: basta un tocco
   const view = (owned?: boolean) => (g: any) => { // eslint-disable-line @typescript-eslint/no-explicit-any
     const v = new g.DocsView(g.ViewId.DOCS).setMimeTypes('application/json').setIncludeFolders(false)
     if (owned === false) v.setOwnedByMe(false)

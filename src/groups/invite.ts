@@ -4,7 +4,7 @@ import { joinGroup } from './join'
 
 /**
  * Chi ha già la famiglia e apre un link d'invito a un GRUPPO: il link rimane in attesa (il collegamento delle famiglie parte solo da chi non ne ha una).
- * Qui, a famiglia collegata e accesso fatto, si prova a entrare nel gruppo e si apre l'elenco dei gruppi. Se il codice non è di un gruppo non si fa nulla.
+ * Qui, a famiglia collegata e accesso fatto, si prova a entrare nel gruppo e si apre l'elenco dei gruppi. Se il file non è di un gruppo non si fa nulla.
  */
 export function useInviteToGroup(ready: boolean): void {
   useEffect(() => {
