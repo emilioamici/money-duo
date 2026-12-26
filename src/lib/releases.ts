@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.11', date: '2026-12-26',
+    it: [
+      'Avvio più veloce: le sezioni secondarie (Statistiche, Conti, Gruppi, Impostazioni, Carte fedeltà) e le traduzioni inglesi si caricano solo quando servono.',
+      'Risolto un piccolo bug nelle Statistiche: passando dalla vista di gennaio a quella dell\'intero anno i dati ora si aggiornano subito.',
+    ],
+    en: [
+      'Faster startup: secondary sections (Statistics, Accounts, Groups, Settings, Loyalty cards) and English translations now load only when needed.',
+      'Fixed a small bug in Statistics: switching between January and the full year view now updates the data right away.',
+    ],
+  },
+  {
     version: '4.1.10', date: '2026-12-26',
     it: [
       'Budget mensili: nelle Statistiche puoi impostare un tetto globale o per categoria, con barra di avanzamento e avvisi all\'80% e al superamento.',

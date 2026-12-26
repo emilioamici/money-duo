@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, CircleX, Receipt, ScanBarcode, Search, Settings, SlidersHorizontal, X } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { ALL_TIME, countFilters, emptyFilters, filterTransactions, periodRange, summarize, countsInTotals, totalsViewer } from '../lib/calc'
@@ -11,8 +11,9 @@ import { FilterSheet } from '../components/FilterSheet'
 import { HomeSummary } from '../components/HomeSummary'
 import { EmptyState } from '../components/ui'
 import { NotificationBell } from '../components/Notifications'
-import { LoyaltySheet } from '../components/LoyaltyCards'
 import { t } from '../i18n'
+
+const LoyaltySheet = lazy(() => import('../components/LoyaltyCards').then((r) => ({ default: r.LoyaltySheet })))
 
 const PAGE = 100
 
@@ -107,7 +108,7 @@ export function HomePage({ onOpenSync, onOpenSettings }: { onOpenSync: () => voi
         )}
       </div>
       {filtering && <FilterSheet onClose={() => setFiltering(false)} />}
-      {loyalty && <LoyaltySheet onClose={() => setLoyalty(false)} />}
+      {loyalty && <Suspense fallback={null}><LoyaltySheet onClose={() => setLoyalty(false)} /></Suspense>}
     </div>
   )
 }
