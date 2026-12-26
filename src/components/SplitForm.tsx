@@ -160,7 +160,8 @@ export function SplitForm({ state, onClose }: { state: TxFormState; onClose: () 
           <TxFooterActions tx={tx} />
         </div>
       ) : undefined}>
-      <div className="relative mb-4 form-group p-4 text-center">
+      {/* con le frecce dei buoni si lascia spazio all'etichetta di Wallet */}
+      <div className={`relative mb-4 form-group p-4 text-center ${!multi && unitOf(rows[0].accountId) ? 'has-[[data-testid=wallet-tag]]:pt-11' : ''}`}>
         <WalletTag tx={tx} />
         <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo totale della spesa, in euro')} className="text-exp" voucher={multi ? null : unitOf(rows[0].accountId)} />
       </div>

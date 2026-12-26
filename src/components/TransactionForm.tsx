@@ -136,7 +136,8 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
         { value: 'expense', label: t('Uscita'), color: 'text-exp' }, { value: 'income', label: t('Entrata'), color: 'text-inc' }, { value: 'transfer', label: t('Trasferimento'), color: 'text-trf' },
       ]} />
 
-      <div className="relative my-4 form-group p-4 text-center">
+      {/* con le frecce dei buoni si lascia spazio all'etichetta di Wallet */}
+      <div className={`relative my-4 form-group p-4 text-center ${units.length ? 'has-[[data-testid=wallet-tag]]:pt-11' : ''}`}>
         <WalletTag tx={tx} />
         <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo in euro')} voucher={units[0] ?? null}
           className={type === 'expense' ? 'text-exp' : type === 'income' ? 'text-inc' : 'text-trf'} />
