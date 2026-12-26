@@ -139,24 +139,30 @@ function Shell() {
         </AnimatePresence>
       </main>
 
-      {fabOpen && <div className="md-scrim fixed inset-0 z-20 animate-fade md:hidden" onClick={() => setFabOpen(false)} />}
-      {/* FAB menu (M3 Expressive): le voci a capsula escono dal FAB, che diventa il bottone tondo di chiusura */}
-      <div className={`fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] fab-stack right-4 z-30 flex-col items-end gap-2 md:hidden ${tab === 'groups' ? 'hidden' : 'flex'}`}>
+      <AnimatePresence>
+        {fabOpen && <m.div className="md-scrim fixed inset-0 z-20 md:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} onClick={() => setFabOpen(false)} />}
+      </AnimatePresence>
+      {/* FAB menu (come in Meal Duo, M3 Expressive): pillole compatte con molla SPATIAL_FAST e scrim sfumato */}
+      <div className={`fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] fab-stack right-4 z-30 flex-col items-end gap-2.5 md:hidden ${tab === 'groups' ? 'hidden' : 'flex'}`}>
         <AnimatePresence>
-          {fabOpen && ([
-            [t('Preferiti'), <Star size={24} />, () => setFavOpen(true)],
-            [t('Nuovo split'), <Users size={24} />, () => openSplit()],
-            [t('Nuova transazione'), <Receipt size={24} />, () => openTx()],
-          ] as const).map(([label, icon, run], i) => (
-            <m.button key={label} onClick={() => { setFabOpen(false); run() }} className="fab-menu-item"
-              style={{ transformOrigin: 'right center' }} initial={{ opacity: 0, scale: 0.6, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.8, y: 12, transition: { duration: 0.15, ease: [0.3, 0, 0.8, 0.15] } }}
-              transition={{ type: 'spring', stiffness: 520, damping: 30, delay: (2 - i) * 0.03 }}>
-              {icon}{label}
-            </m.button>
-          ))}
+          {fabOpen && (
+            <m.div key="fab-menu" role="menu" aria-label={t('Cosa vuoi aggiungere?')} className="flex flex-col items-end gap-2.5">
+              {([
+                [t('Preferiti'), <Star size={20} />, () => setFavOpen(true)],
+                [t('Nuovo split'), <Users size={20} />, () => openSplit()],
+                [t('Nuova transazione'), <Receipt size={20} />, () => openTx()],
+              ] as const).map(([label, icon, run], i) => (
+                <m.button key={label} type="button" role="menuitem" onClick={() => { setFabOpen(false); run() }} className="fab-menu-item"
+                  initial={{ opacity: 0, y: 10, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.92 }}
+                  transition={{ type: 'spring', stiffness: 800, damping: 2 * 0.6 * Math.sqrt(800), delay: (2 - i) * 0.03 }}>
+                  {icon}{label}
+                </m.button>
+              ))}
+            </m.div>
+          )}
         </AnimatePresence>
         <button data-tour="add" onClick={() => setFabOpen((o) => !o)} aria-label={fabOpen ? t('Chiudi') : t('Aggiungi')} aria-expanded={fabOpen} className="fab mt-2">
-          <m.span animate={{ rotate: fabOpen ? 135 : 0 }} transition={{ type: 'spring', stiffness: 520, damping: 30 }} className="flex"><Plus size={24} /></m.span>
+          <m.span animate={{ rotate: fabOpen ? 135 : 0 }} transition={{ type: 'spring', stiffness: 800, damping: 2 * 0.6 * Math.sqrt(800) }} className="flex"><Plus size={24} /></m.span>
         </button>
       </div>
 
