@@ -17,6 +17,7 @@ import { ask } from '../dialogs'
 import { t } from '../../i18n'
 import { AmountField } from '../AmountField'
 import { evalAmount } from '../../lib/calcExpr'
+import { voucherError, voucherUnit } from '../../lib/vouchers'
 
 /**
  * Nuova spesa (o modifica) in un gruppo. Chi ha anche una famiglia in Money Duo può registrarla sul proprio conto
@@ -66,6 +67,9 @@ export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDel
   const cents = evalAmount(amount)
   const canLink = hasFamily && !tx && payer === me.id
 
+  /** taglio dei buoni, se la spesa va anche su un mio conto «Buoni pasto» */
+  const unit = canLink && onMyAccount && !linked ? voucherUnit(myAccounts.find((a) => a.id === accountId)) : null
+
   const recent = useMemo(() => family.db.transactions
     .filter((x) => x.type === 'expense' && !x.group && !x.pending && visibleTo(family.db, family.db.accounts.find((a) => a.id === x.accountId) ?? ({ members: [] } as never), family.me?.id ?? null))
     .sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 40), [family.db, family.me])
@@ -78,6 +82,8 @@ export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDel
   const save = () => {
     if (!title.trim()) return setError(t('Dai un titolo alla spesa.'))
     if (!cents || cents <= 0) return setError(t('Inserisci un importo maggiore di zero.'))
+    const voucherErr = voucherError(cents, unit)
+    if (voucherErr) return setError(voucherErr)
     const sp = resolveSplit(split, cents, people.map((m) => m.id))
     if (typeof sp === 'string') return setError(sp)
     const id = tx?.id ?? uid()
@@ -106,7 +112,7 @@ export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDel
     <Sheet open onClose={onClose} title={tx ? t('Modifica spesa') : t('Nuova spesa')} onSave={save} footer={
       tx && onDelete ? <button className="btn-danger w-full" aria-label={t('Elimina')} onClick={() => void remove()}><Trash2 size={18} /></button> : undefined}>
       <div className="relative my-3 form-group p-4 text-center">
-        <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo in euro')} testId="gx-amount" className="text-exp" />
+        <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo in euro')} testId="gx-amount" voucher={unit} className="text-exp" />
       </div>
       <Field label={t('Titolo')}><input className="input" data-testid="gx-title" placeholder={t('Es. Cena al ristorante')} value={title} onChange={(e) => { setTitle(e.target.value); setError('') }} /></Field>
       <Field label={t('Data')}><input type="datetime-local" className="input" value={date} onChange={(e) => setDate(e.target.value)} /></Field>

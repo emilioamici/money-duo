@@ -8,12 +8,12 @@ export const ACCOUNT_COLOR_KEYS = Object.keys(ACCOUNT_COLORS)
 export const DEFAULT_ACCOUNT_COLOR = 'slate'
 
 /** Chiavi delle icone disponibili (i simboli stanno in `AccountBadge.tsx`). */
-export const ACCOUNT_GLYPH_KEYS = ['wallet', 'landmark', 'card', 'piggy', 'trend', 'cash', 'coins', 'briefcase', 'cart', 'home', 'car', 'phone', 'heart', 'gift', 'plane', 'star'] as const
+export const ACCOUNT_GLYPH_KEYS = ['wallet', 'landmark', 'card', 'piggy', 'trend', 'cash', 'coins', 'briefcase', 'cart', 'home', 'car', 'phone', 'heart', 'gift', 'plane', 'star', 'meal'] as const
 export type AccountGlyph = (typeof ACCOUNT_GLYPH_KEYS)[number]
 
 /** Icona predefinita di un conto senza icona scelta, secondo la tipologia. */
 export const DEFAULT_GLYPH: Record<Account['group'], AccountGlyph> = {
-  cash: 'cash', bank: 'landmark', card: 'card', credit: 'card', savings: 'piggy', investment: 'trend', other: 'wallet',
+  cash: 'cash', bank: 'landmark', card: 'card', voucher: 'meal', credit: 'card', savings: 'piggy', investment: 'trend', other: 'wallet',
 }
 
 export const LOGO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/

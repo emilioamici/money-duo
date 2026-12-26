@@ -16,6 +16,7 @@ import { t } from '../i18n'
 import { tb } from '../i18n/rich'
 import { AmountField } from './AmountField'
 import { evalAmount } from '../lib/calcExpr'
+import { voucherError, voucherUnit } from '../lib/vouchers'
 
 interface PayerRow { key: string; member: string; accountId: string; amount: string }
 let rowKey = 0
@@ -89,6 +90,8 @@ export function SplitForm({ state, onClose }: { state: TxFormState; onClose: () 
     setRows((rs) => [...(rs.length === 1 && cents ? [{ ...rs[0], amount: centsToInput(cents) }] : rs), { key: newKey(), member: next, accountId: firstAccount(next), amount: '' }])
   }
 
+  const unitOf = (accountId: string) => voucherUnit(allAccounts.find((a) => a.id === accountId))
+
   /** Pagamenti validi oppure messaggio d'errore. */
   const buildPayments = (): Payment[] | string => {
     if (!cents || cents <= 0) return t('Inserisci un importo maggiore di zero.')
@@ -98,6 +101,9 @@ export function SplitForm({ state, onClose }: { state: TxFormState; onClose: () 
       if (!r.accountId) return t('{name} non ha un conto da cui pagare: scegline un altro oppure aggiungi un conto condiviso con te.', { name: nameOf(r.member) })
       const v = rows.length === 1 ? cents : parseAmount(r.amount)
       if (v === null || v <= 0) return t('Inserisci quanto ha pagato {name}.', { name: nameOf(r.member) })
+      // un pagamento già salvato resta valido se non cambia (il taglio dei buoni può essere cambiato nel tempo)
+      const voucherErr = tx && txPayments(tx).some((p) => p.accountId === r.accountId && p.amount === v) ? null : voucherError(v, unitOf(r.accountId))
+      if (voucherErr) return voucherErr
       out.push({ member: r.member, accountId: r.accountId, amount: v })
     }
     const sum = out.reduce((a, p) => a + p.amount, 0)
@@ -156,7 +162,7 @@ export function SplitForm({ state, onClose }: { state: TxFormState; onClose: () 
       ) : undefined}>
       <div className="relative mb-4 form-group p-4 text-center">
         <WalletTag tx={tx} />
-        <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo totale della spesa, in euro')} className="text-exp" />
+        <AmountField value={amount} onChange={(v) => { setAmount(v); setError('') }} autoFocus={!tx} hint={t('Importo totale della spesa, in euro')} className="text-exp" voucher={multi ? null : unitOf(rows[0].accountId)} />
       </div>
 
       <div className="form-list">

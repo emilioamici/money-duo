@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.9', date: '2026-12-26',
+    it: [
+      'Nuovo tipo di conto «Buoni pasto»: scegli il taglio del buono e il conto accetta solo importi multipli di quel taglio.',
+      'Quando usi un conto «Buoni pasto», accanto all\'importo compaiono due frecce per scegliere quanti buoni usare.',
+    ],
+    en: [
+      'New "Meal vouchers" account type: set the voucher value and the account only accepts multiples of it.',
+      'When you use a "Meal vouchers" account, two arrows next to the amount let you choose how many vouchers to use.',
+    ],
+  },
+  {
     version: '4.1.7', date: '2026-12-24',
     it: [
       'Nuove pagine pubbliche «Che cos\'è Money Duo» e «Termini di utilizzo», raggiungibili dalla schermata di accesso.',

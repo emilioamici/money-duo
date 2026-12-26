@@ -14,9 +14,10 @@ import { AccountBadge } from '../components/AccountBadge'
 import { AccountDetail } from '../components/AccountDetail'
 import { Panel } from '../components/Panel'
 import type { Account, AccountGroup } from '../types'
+import { voucherUnit, vouchersLabel } from '../lib/vouchers'
 import { t } from '../i18n'
 
-const GROUP_ORDER: AccountGroup[] = ['cash', 'bank', 'card', 'credit', 'savings', 'investment', 'other']
+const GROUP_ORDER: AccountGroup[] = ['cash', 'bank', 'card', 'voucher', 'credit', 'savings', 'investment', 'other']
 
 export function AccountsPage() {
   const { db, commit, me, members } = useApp()
@@ -98,7 +99,7 @@ export function AccountsPage() {
               <AccountBadge account={a} size={36} />
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 break-words font-semibold">{a.name}</span>
-                <span className="mt-0.5 flex flex-wrap items-center gap-1.5"><MembersBadge ids={a.members} />{a.forPayments && <span className="rounded-full bg-line px-2 py-0.5 text-[11px] font-semibold text-muted">{t('Pagamenti')}</span>}{a.splitAccount && <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-semibold text-brand">{t('Conto Split')}</span>}</span>
+                <span className="mt-0.5 flex flex-wrap items-center gap-1.5"><MembersBadge ids={a.members} />{voucherUnit(a) && (bal[a.id] ?? 0) >= voucherUnit(a)! && <span className="rounded-full bg-line px-2 py-0.5 text-[11px] font-semibold text-muted" data-testid="voucher-badge">{vouchersLabel(Math.floor(bal[a.id] / voucherUnit(a)!), voucherUnit(a)!)}</span>}{a.forPayments && <span className="rounded-full bg-line px-2 py-0.5 text-[11px] font-semibold text-muted">{t('Pagamenti')}</span>}{a.splitAccount && <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-semibold text-brand">{t('Conto Split')}</span>}</span>
               </span>
               <span className="flex shrink-0 flex-col items-end gap-0.5">
                 {a.excludeFromTotal && <span className="inline-flex items-center rounded-full bg-line p-0.5 text-muted" role="img" aria-label={t('fuori dal totale')} title={t('fuori dal totale')}><CircleSlash size={12} /></span>}

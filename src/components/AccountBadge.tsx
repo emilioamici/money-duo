@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Banknote, Briefcase, Car, CreditCard, Gift, Heart, Home, Landmark, Loader2, PiggyBank, Plane, Search, ShoppingCart, Smartphone, Star, TrendingUp, Upload, Wallet, Coins, Check, type LucideIcon } from 'lucide-react'
+import { Banknote, Briefcase, Car, CreditCard, Gift, Heart, Home, Landmark, Loader2, PiggyBank, Plane, Search, ShoppingCart, Smartphone, Star, TrendingUp, Upload, Wallet, Coins, Check, UtensilsCrossed, type LucideIcon } from 'lucide-react'
 import type { Account } from '../types'
 import { t } from '../i18n'
 import { ACCOUNT_COLORS, ACCOUNT_COLOR_KEYS, ACCOUNT_GLYPH_KEYS, DEFAULT_ACCOUNT_COLOR, DEFAULT_GLYPH, type AccountGlyph } from '../lib/accountIcon'
@@ -7,7 +7,7 @@ import { searchLogos, shrinkToLogo, type LogoCandidate } from '../lib/logoSearch
 
 const GLYPHS: Record<AccountGlyph, LucideIcon> = {
   wallet: Wallet, landmark: Landmark, card: CreditCard, piggy: PiggyBank, trend: TrendingUp, cash: Banknote, coins: Coins, briefcase: Briefcase,
-  cart: ShoppingCart, home: Home, car: Car, phone: Smartphone, heart: Heart, gift: Gift, plane: Plane, star: Star,
+  cart: ShoppingCart, home: Home, car: Car, phone: Smartphone, heart: Heart, gift: Gift, plane: Plane, star: Star, meal: UtensilsCrossed,
 }
 
 type Look = Pick<Account, 'logo' | 'icon' | 'color'> & { group?: Account['group'] }
