@@ -20,6 +20,11 @@ export function HomePage({ onOpenSync }: { onOpenSync: () => void }) {
   const [search, setSearch] = useState(!!view.q)
   const [filtering, setFiltering] = useState(false)
   const [loyalty, setLoyalty] = useState(false)
+  useEffect(() => {
+    const open = () => setLoyalty(true)
+    window.addEventListener('moneyduo:open-loyalty', open)
+    return () => window.removeEventListener('moneyduo:open-loyalty', open)
+  }, [])
   // un invito a un gruppo aperto mentre l'app è già in uso: si apre l'elenco dei gruppi
   // il testo digitato resta subito reattivo; la ricerca vera parte 250 ms dopo l'ultimo tasto
   const [text, setText] = useState(view.q)

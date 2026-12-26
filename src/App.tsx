@@ -25,6 +25,7 @@ import { getGroups, subscribeGroups } from './groups/registry'
 import { useInviteToGroup } from './groups/invite'
 import { IdentityGuard } from './components/IdentityGuard'
 import { NotificationCenter, NotificationToast } from './components/Notifications'
+import { UndoToast } from './components/UndoToast'
 import { t, useLang } from './i18n'
 
 type Tab = 'home' | 'stats' | 'accounts' | 'groups' | 'settings'
@@ -52,6 +53,20 @@ function Shell() {
     window.addEventListener('moneyduo:whatsnew-closed', news); window.addEventListener('moneyduo:tour', open); window.addEventListener('moneyduo:open-groups', groups)
     return () => { window.removeEventListener('moneyduo:whatsnew-closed', news); window.removeEventListener('moneyduo:tour', open); window.removeEventListener('moneyduo:open-groups', groups) }
   }, [])
+  // scorciatoie PWA dal manifest (#action=new-expense|new-split|loyalty)
+  useEffect(() => {
+    const run = () => {
+      const m = /^#action=(new-expense|new-split|loyalty)$/.exec(window.location.hash)
+      if (!m) return
+      history.replaceState(null, '', window.location.pathname + window.location.search)
+      if (m[1] === 'new-expense') openTx({ initial: { type: 'expense' } })
+      else if (m[1] === 'new-split') openSplit()
+      else if (m[1] === 'loyalty') { setTab('home'); window.setTimeout(() => window.dispatchEvent(new Event('moneyduo:open-loyalty')), 60) }
+    }
+    run()
+    window.addEventListener('hashchange', run)
+    return () => window.removeEventListener('hashchange', run)
+  }, [openTx, openSplit])
   useEffect(() => { if (firstRun && !newsPending && !tourSeen()) setTour(true) }, [firstRun, newsPending])
   // chi non ha mai deciso sulle notifiche se lo sente chiedere una volta, al prossimo accesso (chi è alla prima apertura lo trova nella guida)
   const [askNotif, setAskNotif] = useState(false)
@@ -138,6 +153,7 @@ function Shell() {
       <IdentityGuard />
       <NotificationCenter onOpenAccounts={() => setTab('accounts')} />
       <NotificationToast />
+      <UndoToast />
       {txForm && (txForm.kind === 'split' || (txForm.tx && isSplit(txForm.tx))
         ? <SplitForm key={txForm.tx?.id ?? `new-split-${txForm.nonce ?? 0}`} state={txForm} onClose={closeTx} />
         : <TransactionForm key={txForm.tx?.id ?? `new-${txForm.nonce ?? 0}`} state={txForm} onClose={closeTx} />)}

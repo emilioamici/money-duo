@@ -1,4 +1,4 @@
-import type { Account, Category, Db, Favorite, GroupInfo, LoyaltyCard, LoyaltyFormat, Member, MerchantTemplate, Payment, Transaction } from '../types'
+import type { Account, Budget, Category, Db, Favorite, GroupInfo, LoyaltyCard, LoyaltyFormat, Member, MerchantTemplate, Payment, Transaction } from '../types'
 import { SCHEMA_VERSION } from '../types'
 import { nowIso, uid } from './ids'
 import { MEMBER_COLORS } from './defaults'
@@ -45,6 +45,7 @@ export function mergeDb(local: Db, remote: Db): Db {
     transactions: mergeList(local.transactions, remote.transactions, deleted),
     favorites: mergeList(local.favorites, remote.favorites, deleted),
     loyaltyCards: mergeList(local.loyaltyCards, remote.loyaltyCards, deleted),
+    budgets: mergeList(local.budgets ?? [], remote.budgets ?? [], deleted),
     // lo stato del gruppo (aperto/chiuso) segue chi ha scritto per ultimo
     ...mergeGroup(local, remote, deleted),
     deleted,
@@ -68,7 +69,7 @@ export const LOG_MAX = 200
 export function sameData(a: Db, b: Db): boolean {
   const byId = <T extends { id: string }>(l: T[]) => [...l].sort((x, y) => x.id.localeCompare(y.id))
   const norm = (d: Db) =>
-    JSON.stringify([d.family, byId(d.members), byId(d.accounts), byId(d.categories), byId(d.transactions), byId(d.favorites), byId(d.loyaltyCards), Object.entries(d.deleted).sort(([x], [y]) => x.localeCompare(y))])
+    JSON.stringify([d.family, byId(d.members), byId(d.accounts), byId(d.categories), byId(d.transactions), byId(d.favorites), byId(d.loyaltyCards), byId(d.budgets ?? []), Object.entries(d.deleted).sort(([x], [y]) => x.localeCompare(y))])
   return norm(a) === norm(b)
 }
 
@@ -76,7 +77,7 @@ export function sameData(a: Db, b: Db): boolean {
 export function replaceData(current: Db, incoming: Db): Db {
   const t = nowIso()
   const deleted = mergeDeleted(current.deleted, incoming.deleted)
-  const all = (d: Db) => [...d.members, ...d.accounts, ...d.categories, ...d.transactions, ...d.favorites, ...d.loyaltyCards]
+  const all = (d: Db) => [...d.members, ...d.accounts, ...d.categories, ...d.transactions, ...d.favorites, ...d.loyaltyCards, ...(d.budgets ?? [])]
   const keep = new Set(all(incoming).map((x) => x.id))
   for (const x of all(current)) if (!keep.has(x.id)) deleted[x.id] = t
   const bump = <T extends Rec>(list: T[]): T[] => list.map((x) => (deleted[x.id] && deleted[x.id] >= x.updatedAt ? { ...x, updatedAt: t } : x))
@@ -92,6 +93,7 @@ export function replaceData(current: Db, incoming: Db): Db {
     transactions: bump(incoming.transactions),
     favorites: bump(incoming.favorites),
     loyaltyCards: bump(incoming.loyaltyCards),
+    budgets: bump(incoming.budgets ?? []),
     deleted,
   }
 }
@@ -297,6 +299,15 @@ export function parseDb(input: unknown): Db {
     updatedAt: str(x.updatedAt, EPOCH),
   }))
 
+  const budgets: Budget[] = list(raw.budgets)
+    .map((x) => ({
+      id: x.id as string,
+      categoryId: typeof x.categoryId === 'string' ? x.categoryId : null,
+      amount: Math.abs(Math.round(num(x.amount))),
+      updatedAt: str(x.updatedAt, EPOCH),
+    }))
+    .filter((b) => b.amount > 0)
+
   const deleted: Record<string, string> = {}
   if (isObj(raw.deleted)) for (const [k, v] of Object.entries(raw.deleted)) if (typeof v === 'string') deleted[k] = v
 
@@ -316,6 +327,7 @@ export function parseDb(input: unknown): Db {
     transactions,
     favorites,
     loyaltyCards,
+    ...(budgets.length ? { budgets } : {}),
     ...(isObj(raw.group) ? { group: parseGroup(raw.group) } : {}),
     deleted,
   }

@@ -9,7 +9,7 @@ import { clearInvite, parseFamilyCode, pendingInvite } from '../sync/invite'
 import { dateTimeLabel } from '../lib/format'
 import { linkDatabase } from './linkFlow'
 import { GROUP_FILE_PREFIX, isGroupFile } from '../groups/model'
-import { addCandidates, groupCandidates } from '../groups/discover'
+import { groupCandidates, queueCandidates } from '../groups/discover'
 import { getGroups, hasLeft } from '../groups/registry'
 import { FolderPicker, type PickedFolder } from './FolderPicker'
 import { t } from '../i18n'
@@ -104,8 +104,8 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
       // le famiglie a cui sono stato invitato, aperte dal ponte del Worker (nessun selettore, nessun codice)
       const houses = await engine.houses()
       const extra = houses.filter((h) => !found.some((f) => f.id === h.id) && !h.name.startsWith(GROUP_FILE_PREFIX))
-      // i GRUPPI a cui sono stato invitato (file diretti o dal ponte) si aggiungono da soli all'elenco dei gruppi di questo dispositivo
-      await addCandidates(groupCandidates(all, houses, new Set(getGroups().map((g) => g.id)), hasLeft))
+      // i GRUPPI a cui sono stato invitato (file diretti o dal ponte) vengono proposti per conferma esplicita (nessuna aggiunta automatica)
+      await queueCandidates(groupCandidates(all, houses, new Set(getGroups().map((g) => g.id)), hasLeft))
       setBridgedIds(new Set(extra.map((h) => h.id)))
       const list = [...found, ...extra.map((h): DriveFile => ({ id: h.id, name: h.name, version: '', modifiedTime: h.modifiedTime }))]
       setDbs(list); setOthers(all.filter((f) => !isDatabaseFile(f) && !isGroupFile(f)))

@@ -263,6 +263,90 @@ export function categoryBreakdown(db: Db, txs: Transaction[], type: CategoryType
   return out
 }
 
+export interface TagBreakdownItem {
+  /** chiave normalizzata (minuscolo) */
+  key: string
+  /** etichetta da mostrare (prima occorrenza vista) */
+  tag: string
+  total: number
+  count: number
+}
+
+/** Ripartizione per tag delle transazioni del tipo scelto, ordinata per importo decrescente. */
+export function tagBreakdown(txs: Transaction[], type: CategoryType): TagBreakdownItem[] {
+  const map = new Map<string, TagBreakdownItem>()
+  for (const t of txs) {
+    if (t.type !== type || !t.tags?.length) continue
+    const seen = new Set<string>()
+    for (const raw of t.tags) {
+      const tag = raw.trim()
+      if (!tag) continue
+      const key = tag.toLowerCase()
+      if (seen.has(key)) continue
+      seen.add(key)
+      let item = map.get(key)
+      if (!item) {
+        item = { key, tag, total: 0, count: 0 }
+        map.set(key, item)
+      }
+      item.total += t.amount
+      item.count += 1
+    }
+  }
+  return [...map.values()].sort((a, b) => b.total - a.total || a.tag.localeCompare(b.tag))
+}
+
+export interface BudgetProgress {
+  id: string
+  categoryId: string | null
+  /** nome categoria o null se globale */
+  name: string | null
+  icon: string
+  color: string
+  /** tetto nel periodo (mensile ×12 se si guarda l'intero anno) */
+  limit: number
+  /** speso nel periodo */
+  spent: number
+  /** rapporto spent / limit */
+  ratio: number
+  status: 'ok' | 'warn' | 'over'
+}
+
+/** Avanzamento dei budget mensili (globale e per categoria principale) sul periodo selezionato. */
+export function budgetProgress(db: Db, txs: Transaction[], period: Period): BudgetProgress[] {
+  const list = db.budgets ?? []
+  if (!list.length) return []
+  const cats = categoryById(db)
+  const mult = period === 'year' ? 12 : 1
+  const expenses = txs.filter((t) => t.type === 'expense')
+  const totalExp = expenses.reduce((s, t) => s + t.amount, 0)
+  return list
+    .filter((b) => b.amount > 0)
+    .map((b) => {
+      const limit = b.amount * mult
+      let spent = totalExp
+      let name: string | null = null
+      let icon = '🎯'
+      let color = '#6366f1'
+      if (b.categoryId) {
+        const c = cats.get(b.categoryId)
+        name = c?.name ?? tr('Categoria rimossa')
+        icon = c?.icon ?? '📦'
+        color = c?.color ?? '#64748b'
+        spent = expenses.reduce((s, t) => {
+          if (!t.categoryId) return s
+          if (t.categoryId === b.categoryId) return s + t.amount
+          const tc = cats.get(t.categoryId)
+          return tc?.parentId === b.categoryId ? s + t.amount : s
+        }, 0)
+      }
+      const ratio = limit > 0 ? spent / limit : 0
+      const status: BudgetProgress['status'] = ratio >= 1 ? 'over' : ratio >= 0.8 ? 'warn' : 'ok'
+      return { id: b.id, categoryId: b.categoryId, name, icon, color, limit, spent, ratio, status }
+    })
+    .sort((a, b) => (a.categoryId === null ? -1 : b.categoryId === null ? 1 : b.ratio - a.ratio))
+}
+
 // ---------- divisione spese e saldi tra membri ----------
 
 /** Parti uguali tra gli id dati (il resto in centesimi va ai primi, in ordine di id: deterministico). */

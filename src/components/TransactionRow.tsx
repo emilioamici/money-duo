@@ -5,13 +5,13 @@ import { formatMoney, timeLabel } from '../lib/format'
 import { useMemo } from 'react'
 import { t } from '../i18n'
 import { AlertTriangle, ArrowLeftRight, Check, Copy, Handshake, Pencil, Trash2 } from 'lucide-react'
-import { deleteTransaction } from '../lib/mutations'
+import { deleteTransaction, saveTransaction } from '../lib/mutations'
 import { approveTransaction } from '../lib/wallet'
 import { nowIso } from '../lib/ids'
-import { ask } from './dialogs'
 import { useTxActions } from './txActions'
 import { SwipeRow } from './SwipeRow'
 import { WalletMark } from './WalletBadge'
+import { showUndo } from './UndoToast'
 
 /**
  * Riga della lista: scorrendola verso sinistra compaiono «Modifica», «Copia» ed «Elimina».
@@ -20,8 +20,15 @@ import { WalletMark } from './WalletBadge'
 export function TransactionRow({ tx, onPick, pickDisabled }: { tx: Transaction; onPick?: (tx: Transaction) => void; pickDisabled?: boolean }) {
   const { db, nameOf, openTx, me, commit } = useApp()
   const { copy } = useTxActions()
-  const remove = async () => {
-    if (await ask({ title: t('Eliminare la transazione?'), message: t('I saldi verranno ricalcolati.'), ok: t('Elimina'), danger: true })) commit((d) => deleteTransaction(d, tx.id))
+  const remove = () => {
+    const prev = tx
+    commit((d) => deleteTransaction(d, tx.id))
+    showUndo(t('Transazione eliminata'), () => commit((d) => saveTransaction(d, prev)))
+  }
+  const approve = () => {
+    const prev = tx
+    commit((d) => approveTransaction(d, tx.id, nowIso()))
+    showUndo(t('Transazione approvata'), () => commit((d) => saveTransaction(d, prev)))
   }
   const accs = useMemo(() => accountById(db), [db])
   const cats = useMemo(() => categoryById(db), [db])
@@ -91,10 +98,10 @@ export function TransactionRow({ tx, onPick, pickDisabled }: { tx: Transaction; 
   return (
     <SwipeRow testId="tx-row" onTap={() => openTx({ tx })} buttonClass={`flex w-full items-center gap-3 px-4 py-2 text-left transition hover:bg-line/30 active:bg-line/50 ${tx.pending ? 'bg-warn/10' : ''}`}
       actions={[
-        ...(tx.pending ? [{ label: 'Approva', icon: <Check size={18} />, className: 'bg-inc', onClick: () => commit((d) => approveTransaction(d, tx.id, nowIso())) }] : []),
+        ...(tx.pending ? [{ label: 'Approva', icon: <Check size={18} />, className: 'bg-inc', onClick: approve }] : []),
         { label: 'Modifica', icon: <Pencil size={18} />, className: 'bg-brand', onClick: () => openTx({ tx }) },
         { label: 'Copia', icon: <Copy size={18} />, className: 'bg-trf', onClick: () => copy(tx) },
-        { label: 'Elimina', icon: <Trash2 size={18} />, className: 'bg-exp', onClick: () => void remove() },
+        { label: 'Elimina', icon: <Trash2 size={18} />, className: 'bg-exp', onClick: remove },
       ]}>
       {content}
     </SwipeRow>
