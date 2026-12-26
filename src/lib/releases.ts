@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.13', date: '2026-12-26',
+    it: [
+      'Il menu che si apre dal tasto «+» ora ha lo stile e l\'animazione di Meal Duo: voci più compatte, ombra più leggera e apertura a molla più reattiva.',
+    ],
+    en: [
+      'The menu opened from the «+» button now matches Meal Duo\'s style and animation: more compact items, lighter shadow and a snappier spring opening.',
+    ],
+  },
+  {
     version: '4.1.12', date: '2026-12-26',
     it: [
       'La barra «Annulla» ora segue lo stile Snackbar di Material 3: sfondo scuro ad alto contrasto e tasto «Annulla» ben leggibile.',

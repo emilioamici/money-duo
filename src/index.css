@@ -131,10 +131,11 @@ button { @apply select-none; }
     font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: 500; letter-spacing: 0.15px; }
   .fab-menu-item {
     @apply inline-flex items-center gap-3 whitespace-nowrap;
-    height: 56px; padding: 0 24px 0 20px; border-radius: var(--md-sys-shape-corner-full);
+    min-height: 48px; padding: 10px 20px; border-radius: var(--md-sys-shape-corner-full);
     background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
-    font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); font-weight: 500; letter-spacing: 0.15px;
-    box-shadow: var(--md-sys-elevation-level3);
+    font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking); font-weight: var(--md-sys-typescale-label-large-weight);
+    box-shadow: var(--md-sys-elevation-level2);
   }
 
   /* ── Chip (assist, filter, input, suggestion): altezza 32, angoli small ── */

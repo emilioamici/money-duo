@@ -998,4 +998,5 @@ export const EN: Record<string, string> = {
   "Quasi al limite: restano {amount}": "Near limit: {amount} left",
   "Per tag": "By tag",
   "Nessun tag in questo periodo.": "No tags in this period.",
+  "Cosa vuoi aggiungere?": "What would you like to add?",
 }
