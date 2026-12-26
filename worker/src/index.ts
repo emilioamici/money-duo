@@ -1,4 +1,4 @@
-import { bridgeAccess, bridgeEnabled, dbMeta, dbRead, dbWrite, houseJoin, houseMine, houseRegister, houseRotate } from './bridge'
+import { bridgeAccess, bridgeEnabled, dbMeta, dbRead, dbWrite, houseMine, houseRegister } from './bridge'
 import { authCallback, authConfigured, authLogout, authRefresh, authStart } from './auth'
 import { walletAck, walletIngest, walletPull, walletRevoke, walletToken } from './wallet'
 import { sendWebPush, type PushSubscriptionData, type VapidKeys } from './webpush'
@@ -197,7 +197,7 @@ export default {
     const json = (status: number, data: unknown) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', ...headers } })
     const { pathname } = new URL(req.url)
     if (req.method === 'OPTIONS') return new Response(null, { status: headers['Access-Control-Allow-Origin'] ? 204 : 403, headers })
-    if (pathname === '/health') return json(200, { ok: true, auth: authConfigured(env), bridge: bridgeEnabled(env), loginNonce: true, joinKey: true })
+    if (pathname === '/health') return json(200, { ok: true, auth: authConfigured(env), bridge: bridgeEnabled(env), loginNonce: true })
     // l'accesso persistente passa da due pagine aperte nel browser (GET): Google rimanda qui dopo il consenso
     if (req.method === 'GET' && pathname === '/auth/start') return authStart(env, req)
     if (req.method === 'GET' && pathname === '/auth/callback') return authCallback(env, req)
@@ -212,8 +212,6 @@ export default {
       if (pathname === '/unsubscribe') return json(200, await unsubscribe(env, req))
       if (pathname === '/notify') return json(200, await notify(env, req))
       if (pathname === '/house/register') return json(200, await houseRegister(env, req))
-      if (pathname === '/house/rotate') return json(200, await houseRotate(env, req))
-      if (pathname === '/house/join') return json(200, await houseJoin(env, req))
       if (pathname === '/house/mine') return json(200, await houseMine(env, req))
       if (pathname === '/db/meta') return json(200, await dbMeta(env, req))
       if (pathname === '/db/read') return await dbRead(env, req, headers)

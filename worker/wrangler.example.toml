@@ -14,7 +14,7 @@ VAPID_SUBJECT = "https://money-duo.duoapps.it/"
 # Solo per l'accesso persistente (facoltativo): ID del client OAuth di Google Cloud (è un identificativo pubblico).
 # Il client secret e SESSION_KEY NON vanno qui: si impostano con `npx wrangler secret put` (vedi README).
 # GOOGLE_CLIENT_ID = "xxxx.apps.googleusercontent.com"
-# Facoltativo, per il «ponte» (ingresso con codice famiglia): altri client OAuth i cui token sono accettati, separati da virgola.
+# Facoltativo, per il «ponte» (accesso degli invitati): altri client OAuth i cui token sono accettati, separati da virgola.
 # ALLOWED_CLIENT_IDS = ""
 
 [[kv_namespaces]]

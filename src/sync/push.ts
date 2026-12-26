@@ -2,7 +2,7 @@ import { t } from '../i18n'
 /**
  * Notifiche push dal server (Cloudflare Worker, vedi worker/README.md).
  * Per le notifiche il server conosce solo i dispositivi iscritti: chi fa una modifica gli dice a chi inviare.
- * (Per l'ingresso con codice famiglia, vedi src/sync/bridge.ts: il Worker può fare da tramite verso Drive, senza conservare i dati.)
+ * (Per chi entra con un invito, vedi src/sync/bridge.ts: il Worker può fare da tramite verso Drive, senza conservare i dati.)
  */
 
 const URL_KEY = 'moneyduo:pushUrl'

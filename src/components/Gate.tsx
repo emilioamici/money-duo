@@ -1,11 +1,11 @@
 import { MascotImg } from './Mascots'
 import { useEffect, useRef, useState } from 'react'
-import { Folder, KeyRound, Loader2, RefreshCw, UserRound, Users } from 'lucide-react'
+import { Folder, Loader2, RefreshCw, UserRound, Users } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { engine } from '../sync/engine'
 import { DriveError, isDatabaseFile, setBridged, type DriveFile } from '../sync/drive'
 import { bridgeAvailable } from '../sync/bridge'
-import { clearInvite, parseFamilyCode, pendingInvite } from '../sync/invite'
+import { clearInvite, pendingInvite } from '../sync/invite'
 import { dateTimeLabel } from '../lib/format'
 import { linkDatabase } from './linkFlow'
 import { GROUP_FILE_PREFIX, isGroupFile } from '../groups/model'
@@ -27,7 +27,6 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
   const [others, setOthers] = useState<DriveFile[]>([])
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  const [code, setCode] = useState('')
   /** famiglie trovate dal ponte del Worker: si aprono senza accesso diretto al file */
   const [bridged, setBridgedIds] = useState<Set<string>>(new Set())
   const [familyName, setFamilyName] = useState(() => t('Famiglia'))
@@ -46,32 +45,21 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
     if (!ok) setPhase('choose')
     else clearInvite() // collegata: l'invito è usato (altrimenti riaprirebbe questa schermata a ogni avvio)
   }
-  /** Perché il ponte non ha aperto la famiglia (messaggio del server), se lo ha detto. */
-  const bridgeWhy = useRef('')
   const notFound = (e: unknown) => e instanceof DriveError && e.status === 404
   /** Apre una famiglia dal ponte del Worker. false se il ponte non c'è o non ti riconosce. */
-  const viaBridge = async (id: string, join = false): Promise<boolean> => {
+  const viaBridge = async (id: string): Promise<boolean> => {
     if (!(await bridgeAvailable())) return false
     setBridged(id, true)
-    const attempt = async () => { try { await connect(id); return true } catch (e) { if (notFound(e)) return false; throw e } }
-    try {
-      if (await attempt()) return true
-      if (join) {
-        // con il codice (o il link d'invito) il server ti aggiunge tra gli scrittori del file e poi si riprova
-        const r = await engine.joinFamily(id)
-        if (r.ok) { if (await attempt()) return true }
-        else if (r.status === 404) bridgeWhy.current = r.error ?? ''
-        else if (r.status !== 0) throw new Error(r.error || t('Il server non ha accettato il codice ({status}).', { status: r.status }))
-      }
-    } catch (e) { setBridged(id, false); throw e }
-    setBridged(id, false)
-    return false
+    try { await connect(id); return true } catch (e) {
+      setBridged(id, false)
+      if (notFound(e)) return false
+      throw e
+    }
   }
-  /** Con il codice famiglia: prima l'accesso diretto, poi il ponte del Worker; con `picker` anche il Selettore di Google (serve un tocco). */
-  const openFamily = async (id: string, picker: boolean, join = false): Promise<boolean> => {
-    bridgeWhy.current = ''
+  /** Con il link dell'email d'invito: prima l'accesso diretto, poi il ponte del Worker; con `picker` anche il Selettore di Google (serve un tocco). */
+  const openFamily = async (id: string, picker: boolean): Promise<boolean> => {
     try { await connect(id); return true } catch (e) { if (!notFound(e)) throw e }
-    if (await viaBridge(id, join)) return true
+    if (await viaBridge(id)) return true
     if (picker && pickerConfigured()) {
       const f = await engine.pickDatabase(id)
       if (f) { await connect(f.id); return true }
@@ -79,12 +67,6 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
     }
     return false
   }
-  const joinWithCode = () => guard(async () => {
-    const id = parseFamilyCode(code)
-    if (!id) throw new Error(t('Il codice famiglia non è valido: incolla il codice o il link d\'invito che ti ha mandato il capofamiglia.'))
-    if (!(await openFamily(id, true, true)) && !pickerConfigured()) throw new Error(bridgeWhy.current || t('Non riesco ad aprire la famiglia: controlla il codice e che il capofamiglia ti abbia invitato con questo account Google (e che abbia aperto l\'app di recente).'))
-  })
-
   const connectListed = async (id: string, viaHouse: boolean) => { if (viaHouse) { if (!(await viaBridge(id))) throw new Error(t('Non riesco ad aprire la famiglia dal server: il capofamiglia deve riaprire l\'app con l\'accesso persistente.')) } else await connect(id) }
   const search = async () => {
     setPhase('searching'); setErr('')
@@ -93,10 +75,10 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
       const inv = pendingInvite()
       if (inv) {
         try {
-          if (await openFamily(inv, false, true)) { clearInvite(); return }
+          if (await openFamily(inv, false)) { clearInvite(); return }
           // il Selettore di Google è l'ultimo ripiego (un tocco); senza, si spiega perché e si prosegue con le altre strade
           if (pickerConfigured()) { setPhase('invite'); return }
-          setErr(bridgeWhy.current || t('Non riesco ad aprire la famiglia del link d\'invito: controlla che il capofamiglia ti abbia invitato con questo account Google (e che abbia aperto l\'app di recente).'))
+          setErr(t('Non riesco ad aprire la famiglia del link d\'invito: controlla che il capofamiglia ti abbia invitato con questo account Google (e che abbia aperto l\'app di recente).'))
         } catch (e) { setErr(msg(e)) }
       }
       const all = await engine.listCandidates()
@@ -183,7 +165,7 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
           <>
             <p className="flex items-center gap-2 text-sm font-semibold"><Users size={16} className="text-brand" />{t('Hai ricevuto un invito')}</p>
             <p className="text-sm text-muted">{t('Il capofamiglia ti ha invitato: manca un tocco per dare all\'app il permesso sul database di famiglia (il selettore di Google ti mostra solo quel file).')}</p>
-            <button className="btn-primary w-full" disabled={busy} onClick={() => void guard(async () => { const id = pendingInvite(); if (id && (await openFamily(id, true, true))) clearInvite() })}>{busy ? <Loader2 size={18} className="animate-spin" /> : <Folder size={18} />}{t('Apri la famiglia')}</button>
+            <button className="btn-primary w-full" disabled={busy} onClick={() => void guard(async () => { const id = pendingInvite(); if (id && (await openFamily(id, true))) clearInvite() })}>{busy ? <Loader2 size={18} className="animate-spin" /> : <Folder size={18} />}{t('Apri la famiglia')}</button>
             <button className="btn-ghost w-full !text-xs" disabled={busy} onClick={() => { clearInvite(); void search() }}>{t('Non è il mio invito: cerca o crea un\'altra famiglia')}</button>
           </>
         )}
@@ -205,17 +187,10 @@ export function Gate({ reconnect = false }: { reconnect?: boolean }) {
               <button className="btn-primary w-full" disabled={busy || !familyName.trim()} onClick={() => void create()}>{busy ? <Loader2 size={18} className="animate-spin" /> : <Users size={18} />}{t('Crea famiglia')}</button>
             </div>
 
-            <div className="space-y-2 rounded-2xl border border-line p-3">
-              <p className="flex items-center gap-2 text-sm font-semibold"><KeyRound size={16} className="text-brand" />{t('Hai ricevuto un invito?')}</p>
-              <p className="text-xs text-muted">{t('Incolla il codice famiglia (o il link d\'invito) che ti ha mandato il capofamiglia: lo trova in Impostazioni → Famiglia.')}</p>
-              <input className="input font-mono" placeholder={t('Codice famiglia')} aria-label={t('Codice famiglia')} value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" autoCorrect="off" />
-              <button className="btn-primary w-full" disabled={busy || !code.trim()} onClick={() => void joinWithCode()}>{busy ? <Loader2 size={18} className="animate-spin" /> : <KeyRound size={18} />}{t('Entra in famiglia')}</button>
-              {pickerConfigured() && <button className="btn-ghost w-full !text-xs" disabled={busy} onClick={() => void pickDatabaseNow()}>{t('Scegli il database di famiglia')}</button>}
-            </div>
-
             <div className="rounded-xl bg-brand/10 p-3 text-sm text-muted">
               {tb('Aspetti un invito? Chiedi al capofamiglia di aggiungere <b>{email}</b> tra i membri, poi', { email: sync.email ?? t('questa email') })}
               <button className="ml-1 inline-flex items-center gap-1 font-semibold text-brand" disabled={busy} onClick={() => void search()}><RefreshCw size={14} />{t('cerca di nuovo')}</button>.
+              {pickerConfigured() && <button className="btn-ghost mt-2 w-full !text-xs" disabled={busy} onClick={() => void pickDatabaseNow()}>{t('Scegli il database di famiglia')}</button>}
             </div>
 
             {others.length > 0 && (
