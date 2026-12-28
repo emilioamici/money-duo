@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft, HandCoins, Pencil, Receipt } from 'lucide-react'
 import type { Account } from '../types'
 import { useApp } from '../store/AppProvider'
-import { accountBalances, filterTransactions, periodRange, summarize } from '../lib/calc'
+import { accountBalances, accountById, filterTransactions, periodRange, summarize } from '../lib/calc'
 import { formatMoney } from '../lib/format'
 import { MonthNav } from './Nav'
 import { TxGroups } from './TxGroups'
@@ -17,9 +17,10 @@ export function AccountDetail({ account, onBack, onEdit }: { account: Account; o
   const { db, view, me, openTx } = useApp()
   const [settle, setSettle] = useState(false)
   const balance = useMemo(() => accountBalances(db)[account.id] ?? 0, [db, account.id])
+  const accs = useMemo(() => accountById(db), [db])
   const { from, to } = periodRange(view.month, view.period)
   const txs = useMemo(() => filterTransactions(db, { from, to, scope: 'all', accountId: account.id, q: '', me: me?.id ?? null }), [db, account.id, me, from.getTime(), to.getTime()]) // eslint-disable-line react-hooks/exhaustive-deps
-  const sum = summarize(txs)
+  const sum = summarize(txs, { accs, viewer: me?.id ?? null })
   const unit = voucherUnit(account)
 
   return (

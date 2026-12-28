@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { AlertTriangle, ArrowDownLeft, ArrowUpRight, ChevronRight, Handshake, TrendingDown, TrendingUp } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
-import { countsInTotals, familyBalances, filterTransactions, periodRange, summarize, totalsViewer, ALL_TIME } from '../lib/calc'
+import { accountById, countsInTotals, familyBalances, filterTransactions, periodRange, summarize, totalsViewer, ALL_TIME } from '../lib/calc'
 import { formatMoney } from '../lib/format'
 import { locale, t } from '../i18n'
 
@@ -14,6 +14,7 @@ const monthName = (d: Date): string => new Intl.DateTimeFormat(locale(), { month
 export function HomeSummary({ sum, searching = false }: { sum: { income: number; expense: number; balance: number }; searching?: boolean }) {
   const { db, view, me, openTx, nameOf } = useApp()
   const viewer = totalsViewer(view.scope, me?.id ?? null)
+  const accs = useMemo(() => accountById(db), [db])
 
   // uscite del mese precedente, fino allo stesso giorno se si guarda il mese in corso
   const compare = useMemo(() => {
@@ -25,10 +26,10 @@ export function HomeSummary({ sum, searching = false }: { sum: { income: number;
     const { from, to: fullTo } = periodRange(prev, 'month')
     const to = isCurrent ? new Date(prev.getFullYear(), prev.getMonth(), Math.min(now.getDate(), new Date(prev.getFullYear(), prev.getMonth() + 1, 0).getDate()) + 1) : fullTo
     const txs = filterTransactions(db, { from, to, scope: view.scope, accountId: view.accountId, q: '', me: me?.id ?? null, adv: view.filters, hideSettlements: true })
-    const before = summarize(txs.filter((x) => countsInTotals(db, x, viewer))).expense
+    const before = summarize(txs.filter((x) => countsInTotals(db, x, viewer)), { accs, viewer }).expense
     if (!before) return null
     return { pct: Math.round(((sum.expense - before) / before) * 100), prev, isCurrent, day: now.getDate() }
-  }, [db, view, me, viewer, sum.expense, searching])
+  }, [db, accs, view, me, viewer, sum.expense, searching])
 
   const pending = useMemo(() => filterTransactions(db, { ...ALL_TIME, scope: 'all', accountId: 'all', q: '', me: me?.id ?? null, hideSettlements: true }).filter((x) => x.pending), [db, me])
 

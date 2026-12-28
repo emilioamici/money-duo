@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, CircleX, Receipt, ScanBarcode, Search, Settings, SlidersHorizontal, X } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
-import { ALL_TIME, countFilters, emptyFilters, filterTransactions, periodRange, summarize, countsInTotals, totalsViewer } from '../lib/calc'
+import { ALL_TIME, accountById, countFilters, emptyFilters, filterTransactions, periodRange, summarize, countsInTotals, totalsViewer } from '../lib/calc'
 import { PeriodPicker, SyncChip } from '../components/Nav'
 import { MascotImg } from '../components/Mascots'
 import type { Scope } from '../lib/calc'
@@ -45,7 +45,9 @@ export function HomePage({ onOpenSync, onOpenSettings }: { onOpenSync: () => voi
   const { from, to } = searching ? ALL_TIME : periodRange(view.month, view.period)
   const txs = useMemo(() => filterTransactions(db, { from, to, scope: view.scope, accountId: view.accountId, q: view.q, me: me?.id ?? null, adv: view.filters }), [db, view, me, from.getTime(), to.getTime()]) // eslint-disable-line react-hooks/exhaustive-deps
   // i pareggi sui Conti Split e le spese divise pagate da altri restano in elenco ma non entrano nei totali
-  const sum = useMemo(() => summarize(txs.filter((x) => countsInTotals(db, x, totalsViewer(view.scope, me?.id ?? null)))), [db, txs, view.scope, me])
+  const accs = useMemo(() => accountById(db), [db])
+  const viewer = totalsViewer(view.scope, me?.id ?? null)
+  const sum = useMemo(() => summarize(txs.filter((x) => countsInTotals(db, x, viewer)), { accs, viewer }), [db, accs, txs, viewer])
   return (
     <div>
       {/* strato di navigazione (vetro): gruppi di simboli in alto, titolo grande, ricerca che si apre al posto del titolo */}

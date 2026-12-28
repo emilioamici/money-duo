@@ -205,12 +205,28 @@ export function filterTransactions(db: Db, f: Filters): Transaction[] {
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.createdAt < b.createdAt ? 1 : -1))
 }
 
-export function summarize(txs: Transaction[]): { income: number; expense: number; balance: number } {
+/**
+ * Totali di entrate, uscite e bilancio. Con `settlements`, un pareggio tra due conti privati (non condivisi né Conto Split)
+ * di membri diversi conta come entrata per chi riceve e come uscita per chi paga.
+ */
+export function summarize(
+  txs: Transaction[],
+  settlements?: { accs: Map<string, Account>; viewer: MemberId | null },
+): { income: number; expense: number; balance: number } {
   let income = 0
   let expense = 0
   for (const t of txs) {
     if (t.type === 'income') income += t.amount
     else if (t.type === 'expense') expense += t.amount
+    else if (settlements && t.type === 'transfer' && t.toAccountId) {
+      const from = settlements.accs.get(t.accountId)
+      const to = settlements.accs.get(t.toAccountId)
+      if (!from?.splitAccount && !to?.splitAccount) {
+        const side = settlementSide(settlements.accs, t, settlements.viewer)
+        if (side === 'in') income += t.amount
+        else if (side === 'out') expense += t.amount
+      }
+    }
   }
   return { income, expense, balance: income - expense }
 }
