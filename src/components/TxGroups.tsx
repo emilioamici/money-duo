@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
 import type { Transaction } from '../types'
-import { countsInTotals, summarize, totalsViewer } from '../lib/calc'
+import { accountById, countsInTotals, summarize, totalsViewer } from '../lib/calc'
 import { useApp } from '../store/AppProvider'
 import { dayKey, dayParts, formatMoney } from '../lib/format'
 import { TransactionRow } from './TransactionRow'
@@ -17,6 +17,7 @@ export function TxGroups({ txs, countSplit, onPick, canPick }: {
 }) {
   const { db, view, me } = useApp()
   const viewer = totalsViewer(view.scope, me?.id ?? null)
+  const accs = useMemo(() => accountById(db), [db])
   const groups = useMemo(() => {
     const m = new Map<string, Transaction[]>()
     for (const t of txs) { const k = dayKey(t.date); const l = m.get(k); if (l) l.push(t); else m.set(k, [t]) }
@@ -27,7 +28,7 @@ export function TxGroups({ txs, countSplit, onPick, canPick }: {
       {groups.map(([k, list], gi) => {
         // i Conti Split e le spese divise pagate da altri non entrano nel totale del giorno
         const p = dayParts(k)
-        const day = summarize(countSplit ? list : list.filter((x) => countsInTotals(db, x, viewer)))
+        const day = summarize(countSplit ? list : list.filter((x) => countsInTotals(db, x, viewer)), { accs, viewer: countSplit ? (me?.id ?? null) : viewer })
         return (
           <m.section key={k} className="-mx-4 overflow-hidden border-y border-line bg-surface" initial={gi < 8 ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 34, delay: Math.min(gi, 6) * 0.04 }}>
             {/* intestazione del giorno: numero grande, giorno della settimana e i due totali (entrate e uscite) */}

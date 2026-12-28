@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.15', date: '2026-12-28',
+    it: [
+      'I rimborsi tra conti privati (non condivisi né Conti Split) ora entrano nel bilancio del mese e nel totale del giorno: come entrata per chi riceve e come uscita per chi paga.',
+    ],
+    en: [
+      'Repayments between private accounts (not shared or Split accounts) now count in the monthly balance and daily totals: as income for the receiver and as an expense for the payer.',
+    ],
+  },
+  {
     version: '4.1.14', date: '2026-12-28',
     it: [
       'Quando registri un rimborso («Rimborsa») per un altro membro, ora puoi scegliere da quale dei suoi conti escono i soldi.',

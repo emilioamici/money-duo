@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDefaultDb, createFamilyDb, isPristine } from './defaults'
-import { accountBalances, countsInTotals, isSettlement, settlementSide, accountById, payableAccounts, paidByOthers, splitAccountOf, touchesSplitAccount, allTags, categoryBreakdown, expenseShares, familyBalances, filterTransactions, involvedAccountIds, isSharedAccount, isSplit, liquiditySeries, normalizeTag, totalLiquidity, txPayerIds, visibleTo } from './calc'
+import { accountBalances, countsInTotals, isSettlement, settlementSide, summarize, accountById, payableAccounts, paidByOthers, splitAccountOf, touchesSplitAccount, allTags, categoryBreakdown, expenseShares, familyBalances, filterTransactions, involvedAccountIds, isSharedAccount, isSplit, liquiditySeries, normalizeTag, totalLiquidity, txPayerIds, visibleTo } from './calc'
 import { mergeDb, parseDb, replaceData, sameData } from './merge'
 import { deactivateMember, deleteCategory, deleteTransaction, newMember, saveAccount, saveFamilyName, saveMember, saveTransaction, setCategoryHidden } from './mutations'
 import { parseAmount } from './format'
@@ -542,6 +542,21 @@ describe('Pareggio tra membri: uscita per chi paga, entrata per chi riceve', () 
     const accs = accountById(db)
     expect(settlementSide(accs, base({ type: 'transfer', accountId: 'acc-m1', toAccountId: 'acc-m1-split' }), 'm1')).toBeNull()
     expect(settlementSide(accs, base({ type: 'transfer', accountId: 'acc-cash', toAccountId: 'acc-m1' }), 'm1')).toBeNull()
+  })
+  it('un rimborso tra conti privati (non comuni né Split) entra nel bilancio del mese per chi paga e chi riceve', () => {
+    const db = saveAccount(saveAccount(family3(), acc('acc-m1', ['m1'])), { ...acc('acc-m2-split', ['m2']), splitAccount: true })
+    const accs = accountById(db)
+    const privateRepay = base({ id: 'rep', type: 'transfer', accountId: 'acc-m1', toAccountId: 'acc-m2', amount: 24567 })
+    const splitRepay = base({ id: 'rep-split', type: 'transfer', accountId: 'acc-m1', toAccountId: 'acc-m2-split', amount: 5000 })
+    const sharedTransfer = base({ id: 'trf-shared', type: 'transfer', accountId: 'acc-shared', toAccountId: 'acc-m2', amount: 3000 })
+    const sameMember = base({ id: 'trf-same', type: 'transfer', accountId: 'acc-m1', toAccountId: 'acc-cash', amount: 1000 })
+    const txs = [privateRepay, splitRepay, sharedTransfer, sameMember]
+
+    expect(summarize(txs, { accs, viewer: 'm2' })).toEqual({ income: 24567, expense: 0, balance: 24567 })
+    expect(summarize(txs, { accs, viewer: 'm1' })).toEqual({ income: 0, expense: 24567, balance: -24567 })
+    expect(summarize(txs, { accs, viewer: 'm3' })).toEqual({ income: 0, expense: 0, balance: 0 })
+    expect(summarize(txs, { accs, viewer: null })).toEqual({ income: 0, expense: 0, balance: 0 })
+    expect(summarize(txs)).toEqual({ income: 0, expense: 0, balance: 0 })
   })
 })
 
