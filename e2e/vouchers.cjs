@@ -27,11 +27,20 @@ run(async (b) => {
   await p.locator('.fab-menu-item', { hasText: 'Nuova transazione' }).click()
   const form = p.getByRole('dialog', { name: /Nuova transazione/ })
   const more = form.getByTestId('voucher-more'), less = form.getByTestId('voucher-less')
-  const select = form.locator('select').first()
-  const options = await select.locator('option').evaluateAll((o) => o.map((x) => ({ v: x.value, l: x.textContent })))
-  await select.selectOption(options.find((o) => !o.l.startsWith('Ticket')).v)
+  const pickAcc = async (match) => {
+    await form.getByTestId('tx-account').click()
+    const sheet = p.getByRole('dialog').last()
+    const opts = sheet.getByTestId('acc-option')
+    const count = await opts.count()
+    for (let i = 0; i < count; i++) {
+      const txt = await opts.nth(i).innerText()
+      if (match(txt)) { await opts.nth(i).click(); return }
+    }
+    throw new Error('conto non trovato')
+  }
+  await pickAcc((t) => !t.startsWith('Ticket'))
   ok(await more.count() === 0, 'con un conto normale le frecce non ci sono')
-  await select.selectOption(options.find((o) => o.l.startsWith('Ticket')).v)
+  await pickAcc((t) => t.startsWith('Ticket'))
   const amount = form.getByPlaceholder('0,00')
   await more.click(); await more.click(); await more.click()
   ok(await amount.inputValue() === '24', 'tre tocchi = 24 € (letto: ' + await amount.inputValue() + ')')

@@ -7,7 +7,7 @@ import { saveTransaction } from '../lib/mutations'
 import { allocateSettlement, type GroupDebtRow } from '../groups/model'
 import { settleInGroup } from '../groups/sync'
 import { Field, Sheet } from './ui'
-import { SelectField, accountLabel } from './formParts'
+import { AccountField } from './formParts'
 import { t } from '../i18n'
 
 /**
@@ -57,7 +57,7 @@ export function SettleSplit({ debt, groups = [], onClose }: { debt: Debt; /** sa
       ) : (
         <>
           <Field label={t('Da quale tuo conto')}>
-            <SelectField ariaLabel={t('Da quale tuo conto')} value={from} onChange={setFrom} className="input" options={mine.map((a) => ({ value: a.id, label: accountLabel(a, nameOf) }))} />
+            <AccountField ariaLabel={t('Da quale tuo conto')} value={from} onChange={setFrom} className="input" accounts={mine} nameOf={nameOf} />
           </Field>
           <Field label={t('Importo')} hint={t('Puoi pareggiare solo una parte: il resto resta da saldare.')}>
             <input className="input" inputMode="decimal" data-testid="settle-amount" value={amount} onChange={(e) => { setAmount(e.target.value); setError('') }} />

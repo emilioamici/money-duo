@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.14', date: '2026-12-28',
+    it: [
+      'Quando registri un rimborso («Rimborsa») per un altro membro, ora puoi scegliere da quale dei suoi conti escono i soldi.',
+      'La scelta del conto in tutta l\'app ora ha lo stesso stile della scelta delle categorie: una griglia ordinata con l\'icona o il logo di ogni conto.',
+    ],
+    en: [
+      'When you record a repayment («Repay») for another member, you can now choose which of their accounts the money came from.',
+      'Account selection across the app now matches the category picker style: a clean grid showing each account\'s icon or logo.',
+    ],
+  },
+  {
     version: '4.1.13', date: '2026-12-26',
     it: [
       'Il menu che si apre dal tasto «+» ora ha lo stile e l\'animazione di Meal Duo: voci più compatte, ombra più leggera e apertura a molla più reattiva.',

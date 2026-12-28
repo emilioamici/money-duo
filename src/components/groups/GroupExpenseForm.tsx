@@ -12,7 +12,7 @@ import { GROUP_CATEGORIES } from '../../groups/categories'
 import { shrinkToReceipt } from '../../lib/groupIcon'
 import { SplitEditor, resolveSplit, equalPrefill, type SplitState } from '../SplitEditor'
 import { Field, Sheet } from '../ui'
-import { SelectField, accountLabel } from '../formParts'
+import { AccountField } from '../formParts'
 import { ask } from '../dialogs'
 import { t } from '../../i18n'
 import { AmountField } from '../AmountField'
@@ -148,7 +148,7 @@ export function GroupExpenseForm({ groupId, groupName, db, me, tx, onSave, onDel
                 <span className="text-sm">{t('Registrala anche sul mio conto')}</span>
                 <span className="md-switch" aria-hidden><span className="md-switch-handle"><Check strokeWidth={3} /></span></span>
               </button>
-              {onMyAccount && <SelectField ariaLabel={t('Conto da cui hai pagato')} value={accountId} onChange={setAccountId} className="input" options={myAccounts.map((a) => ({ value: a.id, label: accountLabel(a, family.nameOf) }))} />}
+              {onMyAccount && <AccountField ariaLabel={t('Conto da cui hai pagato')} value={accountId} onChange={setAccountId} className="input" accounts={myAccounts} nameOf={family.nameOf} />}
               <button type="button" className="btn-soft w-full !text-sm" data-testid="gx-pick" onClick={() => setPicking(true)}>{t('Scegli da una spesa dei miei conti')}</button>
             </>
           )}

@@ -4,6 +4,7 @@ import type { Account } from '../types'
 import { useApp } from '../store/AppProvider'
 import { allTags, childCategories, normalizeTag, titleSuggestions, topCategories } from '../lib/calc'
 import { CatBubble, Sheet } from './ui'
+import { AccountBadge } from './AccountBadge'
 import { lang, t } from '../i18n'
 
 /** Riga del form in stile elenco iOS (dentro un `.form-list`): etichetta a sinistra, valore a destra, separatore sottile tra le righe. */
@@ -149,6 +150,138 @@ export function TagsRow({ value, onChange }: { value: string[]; onChange: (tags:
 
 export const accountLabel = (a: Account, nameOf: (id: string | null) => string) =>
   `${a.name}${a.members.length === 1 ? ` · ${nameOf(a.members[0])}` : a.members.length === 0 ? ' · ' + t('Famiglia') : ' · ' + t('condiviso')}${a.hidden ? ' ' + t('(nascosto)') : ''}`
+
+const accountOwner = (a: Account, nameOf: (id: string | null) => string) =>
+  a.members.length === 1 ? nameOf(a.members[0]) : a.members.length === 0 ? t('Famiglia') : t('condiviso')
+
+/**
+ * Scelta del conto a griglia a tre colonne, con lo stesso stile di `CategoryPicker`:
+ * badge/logo del conto, nome e proprietario; toccando un conto si sceglie e la finestra si chiude.
+ */
+export function AccountPicker({ accounts, value, onChange, nameOf, emptyLabel }: {
+  accounts: Account[]
+  value: string
+  onChange: (id: string) => void
+  nameOf: (id: string | null) => string
+  /** etichetta per la scelta vuota (es. «Nessuno», «Da associare») */
+  emptyLabel?: string
+}) {
+  return (
+    <div>
+      <div className="grid grid-cols-3 gap-1.5" role="listbox" aria-label={t('Conto')}>
+        {accounts.map((a) => {
+          const on = a.id === value
+          return (
+            <button key={a.id} type="button" role="option" aria-selected={on} data-testid="acc-option" onClick={() => onChange(a.id)}
+              className={`flex min-h-[4.25rem] flex-col items-center justify-center gap-1 rounded-xl bg-[var(--md-sys-color-surface-container-highest)] px-1.5 py-2 text-center transition state-layer ${on ? 'font-semibold text-brand ring-1 ring-brand/40' : ''}`}>
+              <AccountBadge account={a} size={28} />
+              <span className="max-w-full truncate text-xs leading-tight">{a.name}</span>
+              <span className="max-w-full truncate text-[10px] font-normal leading-tight text-muted">
+                {accountOwner(a, nameOf)}{a.hidden ? ' ' + t('(nascosto)') : ''}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+      {emptyLabel && (
+        <button type="button" data-testid="acc-option-empty" className="btn-ghost mt-3 w-full !text-xs" onClick={() => onChange('')}>
+          {emptyLabel}
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** Finestra di scelta del conto: si chiude da sola appena si sceglie. */
+export function AccountSheet({ title, accounts, value, onChange, onClose, nameOf, emptyLabel }: {
+  title: string
+  accounts: Account[]
+  value: string
+  onChange: (id: string) => void
+  onClose: () => void
+  nameOf: (id: string | null) => string
+  emptyLabel?: string
+}) {
+  return (
+    <Sheet open onClose={onClose} title={title}>
+      <AccountPicker accounts={accounts} value={value} nameOf={nameOf} emptyLabel={emptyLabel} onChange={(id) => { onChange(id); onClose() }} />
+    </Sheet>
+  )
+}
+
+/** Pulsante di selezione conto con icona che apre `AccountSheet` (per form fuori da `.form-list` o dentro `.form-group`). */
+export function AccountField({ accounts, value, onChange, nameOf, title, ariaLabel, placeholder, emptyLabel, testId, className = plain, disabled }: {
+  accounts: Account[]
+  value: string
+  onChange: (id: string) => void
+  nameOf: (id: string | null) => string
+  title?: string
+  ariaLabel?: string
+  placeholder?: string
+  emptyLabel?: string
+  testId?: string
+  className?: string
+  disabled?: boolean
+}) {
+  const [open, setOpen] = useState(false)
+  const acc = accounts.find((a) => a.id === value)
+  return (
+    <>
+      <button type="button" disabled={disabled} data-testid={testId} aria-label={ariaLabel} onClick={() => setOpen(true)}
+        className={`flex w-full items-center gap-2 text-left disabled:opacity-50 ${className}`}>
+        {acc ? (
+          <>
+            <AccountBadge account={acc} size={22} />
+            <span className="min-w-0 flex-1 truncate">{accountLabel(acc, nameOf)}</span>
+          </>
+        ) : (
+          <span className="min-w-0 flex-1 truncate text-muted/70">{placeholder ?? emptyLabel ?? t('Seleziona')}</span>
+        )}
+        <ChevronDown size={16} className="shrink-0 text-muted" />
+      </button>
+      {open && (
+        <AccountSheet title={title ?? ariaLabel ?? t('Conto')} accounts={accounts} value={value} nameOf={nameOf} emptyLabel={emptyLabel}
+          onChange={onChange} onClose={() => setOpen(false)} />
+      )}
+    </>
+  )
+}
+
+/** Riga «Conto» dentro `.form-list`: mostra icona e nome del conto scelto e apre `AccountSheet`. */
+export function AccountRow({ label, accounts, value, onChange, nameOf, title, emptyLabel, testId }: {
+  label: string
+  accounts: Account[]
+  value: string
+  onChange: (id: string) => void
+  nameOf: (id: string | null) => string
+  title?: string
+  emptyLabel?: string
+  testId?: string
+}) {
+  const [open, setOpen] = useState(false)
+  const acc = accounts.find((a) => a.id === value)
+  return (
+    <>
+      <Row label={label} onClick={() => setOpen(true)}>
+        <span className="flex items-center gap-2 py-1.5 text-[15px]" data-testid={testId}>
+          {acc ? (
+            <>
+              <AccountBadge account={acc} size={24} />
+              <span className="min-w-0 flex-1 truncate">{accountLabel(acc, nameOf)}</span>
+            </>
+          ) : (
+            <span className="flex-1 text-muted/70">{emptyLabel ?? t('Seleziona')}</span>
+          )}
+          <ChevronRight size={16} className="shrink-0 text-muted" />
+        </span>
+      </Row>
+      {open && (
+        <AccountSheet title={title ?? label} accounts={accounts} value={value} nameOf={nameOf} emptyLabel={emptyLabel}
+          onChange={onChange} onClose={() => setOpen(false)} />
+      )}
+    </>
+  )
+}
 
 /** Menu a tendina nativo (comodo su mobile) con la freccia, in stile "valore a destra". */
 export function SelectField({ value, onChange, options, ariaLabel, className = plain }: {

@@ -10,6 +10,7 @@ import { accountMemberIds, sortedAccounts } from '../lib/calc'
 import { nowIso } from '../lib/ids'
 import { cardsOf, merchantsOf, removeCard, removeMerchant, setCardAccount, setMerchantTx, templateForMerchant, txLinkable } from '../lib/wallet'
 import { TxPickerSheet } from './TxPickerSheet'
+import { AccountField } from './formParts'
 import { dateTimeLabel } from '../lib/format'
 import { t } from '../i18n'
 
@@ -111,7 +112,7 @@ export function WalletCard() {
 
 /** Le carte di Wallet usate finora: ognuna si associa a un conto (le nuove compaiono qui «da associare» al primo pagamento). */
 function CardList() {
-  const { db, commit, me } = useApp()
+  const { db, commit, me, nameOf } = useApp()
   if (!me) return null
   const cards = cardsOf(db, me.id)
   const accounts = sortedAccounts(db).filter((a) => !a.hidden && accountMemberIds(db, a).includes(me.id))
@@ -130,11 +131,9 @@ function CardList() {
               <li key={c.name} data-testid="wallet-card" className="flex items-center gap-2">
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{c.name}</p>
-                  <select aria-label={t('Conto per la carta {name}', { name: c.name })} value={linked ? c.accountId! : ''} className="input mt-1 !py-1.5 text-sm"
-                    onChange={(e) => commit((d) => setCardAccount(d, me.id, c.name, e.target.value || null, nowIso()))}>
-                    <option value="">{t('Da associare')}</option>
-                    {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-                  </select>
+                  <AccountField ariaLabel={t('Conto per la carta {name}', { name: c.name })} value={linked ? c.accountId! : ''} className="input mt-1 !py-1.5 text-sm"
+                    accounts={accounts} nameOf={nameOf} emptyLabel={t('Da associare')}
+                    onChange={(id) => commit((d) => setCardAccount(d, me.id, c.name, id || null, nowIso()))} />
                 </div>
                 <button className="icon-btn text-muted" aria-label={t('Rimuovi la carta {name}', { name: c.name })} onClick={() => commit((d) => removeCard(d, me.id, c.name, nowIso()))}><Trash2 size={16} /></button>
               </li>

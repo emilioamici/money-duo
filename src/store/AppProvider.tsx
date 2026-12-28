@@ -32,6 +32,8 @@ export interface TxFormState {
   kind?: 'normal' | 'split'
   /** conto di un altro membro da proporre come destinazione di un trasferimento (pareggio verso il suo Conto Split): selezionabile solo come «A» */
   payeeAccountId?: string
+  /** membro che paga un rimborso (può essere diverso da chi usa l'app): permette di scegliere da quale suo conto escono i soldi */
+  payerId?: string
   /** cambia a ogni apertura: forza un form nuovo anche se ne è già aperto uno (es. copia o preferito) */
   nonce?: number
 }
