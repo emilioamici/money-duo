@@ -5,7 +5,7 @@ import { centsToInput, formatMoney, parseAmount } from '../lib/format'
 import { nowIso, uid } from '../lib/ids'
 import { saveTransaction } from '../lib/mutations'
 import { Field, Sheet } from './ui'
-import { SelectField, accountLabel } from './formParts'
+import { AccountField } from './formParts'
 import { t } from '../i18n'
 import type { Account } from '../types'
 
@@ -47,7 +47,7 @@ export function SettleCard({ account, onClose, onEdit }: { account: Account; onC
         <>
           <p className="mb-4 text-sm">{debt > 0 ? t('Da saldare sulla carta: {amount}.', { amount: formatMoney(debt) }) : t('La carta non ha debiti da saldare: puoi comunque versare un importo.')}</p>
           <Field label={t('Da quale conto')}>
-            <SelectField ariaLabel={t('Da quale conto')} value={from} onChange={setFrom} className="input" options={sources.map((a) => ({ value: a.id, label: accountLabel(a, nameOf) }))} />
+            <AccountField ariaLabel={t('Da quale conto')} value={from} onChange={setFrom} className="input" accounts={sources} nameOf={nameOf} />
           </Field>
           <Field label={t('Importo da trasferire')}>
             <input className="input" inputMode="decimal" data-testid="card-settle-amount" placeholder={t('0,00')} value={amount} onChange={(e) => { setAmount(e.target.value); setError('') }} />

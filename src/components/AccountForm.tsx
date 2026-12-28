@@ -7,6 +7,7 @@ import { accountInUse, deleteAccount, nextOrder, saveAccount, saveTransaction } 
 import { accountBalances, sortedAccounts, visibleTo } from '../lib/calc'
 import { Field, MemberChips, Sheet, Toggle } from './ui'
 import { AccountIconPicker } from './AccountBadge'
+import { AccountField } from './formParts'
 import { ask } from './dialogs'
 import { vouchersLabel } from '../lib/vouchers'
 import { t } from '../i18n'
@@ -92,12 +93,10 @@ export function AccountForm({ account, onClose }: { account?: Account; onClose: 
       </Field>
       {group === 'credit' && (
         <Field label={t('Conto da cui pareggiare')} hint={t('Il conto da cui versare per saldare la carta: toccando «Pareggia» lo trovi già scelto.')}>
-          <select className="input" data-testid="settle-from" value={settleFrom[0] ?? ''} onChange={(e) => setSettleFrom(e.target.value ? [e.target.value] : [])}>
-            <option value="">{t('Nessuno')}</option>
-            {sortedAccounts(db).filter((a) => a.id !== account?.id && a.group !== 'credit' && a.group !== 'voucher' && !a.splitAccount && (settleFrom.includes(a.id) || (!a.hidden && visibleTo(db, a, me?.id ?? null)))).map((a) => (
-              <option key={a.id} value={a.id}>{a.name}</option>
-            ))}
-          </select>
+          <AccountField testId="settle-from" className="input" ariaLabel={t('Conto da cui pareggiare')}
+            value={settleFrom[0] ?? ''} onChange={(id) => setSettleFrom(id ? [id] : [])} nameOf={(id) => (id ? db.members.find((m) => m.id === id)?.name ?? t('Ex membro') : t('Conto condiviso'))}
+            emptyLabel={t('Nessuno')}
+            accounts={sortedAccounts(db).filter((a) => a.id !== account?.id && a.group !== 'credit' && a.group !== 'voucher' && !a.splitAccount && (settleFrom.includes(a.id) || (!a.hidden && visibleTo(db, a, me?.id ?? null))))} />
         </Field>
       )}
       {!(split && !everyone && ids.length === 1) && (

@@ -35,7 +35,7 @@ export function MemberBalances() {
     const accs = sortedAccounts(db).filter((a) => !a.hidden && !a.splitAccount)
     const personal = (id: string) => accs.find((a) => a.members.length === 1 && a.members[0] === id) ?? accs.find((a) => a.members.includes(id))
     const to = splitAccountOf(db, d.creditor) ?? personal(d.creditor)
-    openTx({ initial: { type: 'transfer', amount: d.amount, title: t('Rimborso spese'), accountId: personal(d.debtor)?.id, toAccountId: to?.id ?? null }, payeeAccountId: to?.id })
+    openTx({ initial: { type: 'transfer', amount: d.amount, title: t('Rimborso spese'), accountId: personal(d.debtor)?.id, toAccountId: to?.id ?? null }, payeeAccountId: to?.id, payerId: d.debtor })
   }
 
   const payTo = (id: string) => db.members.find((m) => m.id === id)?.paypal ?? null

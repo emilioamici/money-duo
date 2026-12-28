@@ -10,7 +10,7 @@ import { deleteTransaction, saveTransaction } from '../lib/mutations'
 import { Sheet } from './ui'
 import { ask } from './dialogs'
 import { TxFooterActions } from './txActions'
-import { CategoryRow, Row, SelectField, TagsRow, TitleRow, accountLabel, plain } from './formParts'
+import { AccountField, CategoryRow, Row, SelectField, TagsRow, TitleRow, plain } from './formParts'
 import { SplitEditor, resolveSplit, type SplitState } from './SplitEditor'
 import { t } from '../i18n'
 import { tb } from '../i18n/rich'
@@ -187,8 +187,11 @@ export function SplitForm({ state, onClose }: { state: TxFormState; onClose: () 
               <div className="flex items-center gap-2 border-t border-line/60 pt-1">
                 <span className="shrink-0 text-xs text-muted">{t('dal conto')}</span>
                 <div className="min-w-0 flex-1">
-                  <SelectField ariaLabel={t('Conto di {name}', { name: nameOf(r.member) })} className={`${plain} !text-sm`} value={r.accountId} onChange={(v) => setRow(r.key, { accountId: v })}
-                    options={list.length ? list.map((a) => ({ value: a.id, label: accountLabel(a, nameOf) })) : [{ value: '', label: t('{name} non ha conti utilizzabili', { name: nameOf(r.member) }), disabled: true }]} />
+                  {list.length ? (
+                    <AccountField ariaLabel={t('Conto di {name}', { name: nameOf(r.member) })} className={`${plain} !text-sm`} value={r.accountId} onChange={(v) => setRow(r.key, { accountId: v })} accounts={list} nameOf={nameOf} />
+                  ) : (
+                    <p className="py-1.5 text-sm text-muted">{t('{name} non ha conti utilizzabili', { name: nameOf(r.member) })}</p>
+                  )}
                 </div>
               </div>
               {multi && (

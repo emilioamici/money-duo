@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { AlertTriangle, Trash2, Users } from 'lucide-react'
 import type { Transaction, TxType } from '../types'
 import { useApp, type TxFormState } from '../store/AppProvider'
-import { accountById, payableAccounts, sortedAccounts, visibleTo } from '../lib/calc'
+import { accountById, accountMemberIds, payableAccounts, sortedAccounts, visibleTo } from '../lib/calc'
 import { centsToInput, fromLocalInput, toLocalInput } from '../lib/format'
 import { nowIso, uid } from '../lib/ids'
 import { deleteTransaction, saveTransaction } from '../lib/mutations'
@@ -10,7 +10,7 @@ import { Segmented, Sheet } from './ui'
 import { ask } from './dialogs'
 import { WalletTag } from './WalletBadge'
 import { TxFooterActions } from './txActions'
-import { CategoryRow, Row, SelectField, TagsRow, TitleRow, accountLabel, plain } from './formParts'
+import { AccountRow, CategoryRow, Row, TagsRow, TitleRow, plain } from './formParts'
 import { t } from '../i18n'
 import { AmountField } from './AmountField'
 import { evalAmount } from '../lib/calcExpr'
@@ -19,14 +19,24 @@ import { voucherError, voucherUnit } from '../lib/vouchers'
 /** Nuova transazione "normale": uscita, entrata o trasferimento. Le spese condivise hanno un form dedicato (Nuovo split). */
 export function TransactionForm({ state, onClose }: { state: TxFormState; onClose: () => void }) {
   const { db, commit, prefs, setPrefs, me, nameOf, openSplit } = useApp()
-  const { tx, initial, payeeAccountId } = state
+  const { tx, initial, payeeAccountId, payerId } = state
   const accs = useMemo(() => accountById(db), [db])
-  const accounts = useMemo(
-    () => sortedAccounts(db).filter((a) => a.id === tx?.accountId || a.id === tx?.toAccountId || a.id === payeeAccountId || (!a.hidden && visibleTo(db, a, me?.id ?? null))),
-    [db, tx, me, payeeAccountId],
+  // se si registra un rimborso per un altro membro (`payerId`), in «Da» servono i conti di chi ha pagato
+  const payerAccounts = useMemo(
+    () => (payerId && payerId !== me?.id
+      ? sortedAccounts(db).filter((a) => a.id !== payeeAccountId && (a.id === tx?.accountId || a.id === initial?.accountId || (!a.hidden && !a.splitAccount && accountMemberIds(db, a).includes(payerId))))
+      : []),
+    [db, payerId, me, payeeAccountId, tx, initial],
   )
-  /** i conti da cui si può partire: il conto di chi riceve il pareggio va solo in «A» */
-  const fromAccounts = useMemo(() => accounts.filter((a) => a.id !== payeeAccountId), [accounts, payeeAccountId])
+  const accounts = useMemo(
+    () => sortedAccounts(db).filter((a) => a.id === tx?.accountId || a.id === tx?.toAccountId || a.id === payeeAccountId || payerAccounts.some((p) => p.id === a.id) || (!a.hidden && visibleTo(db, a, me?.id ?? null))),
+    [db, tx, me, payeeAccountId, payerAccounts],
+  )
+  /** i conti da cui si può partire: per un rimborso altrui quelli del pagatore (se ne ha); il conto di chi riceve il pareggio va solo in «A» */
+  const fromAccounts = useMemo(
+    () => (payerAccounts.length > 0 ? payerAccounts : accounts.filter((a) => a.id !== payeeAccountId)),
+    [accounts, payeeAccountId, payerAccounts],
+  )
   const seed = { ...initial, ...tx }
 
   // nelle nuove uscite si propongono solo i conti «disponibili per i pagamenti» (se ce ne sono)
@@ -116,7 +126,7 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
     } })
   }
 
-  const options = (skip?: string, list = fromAccounts) => (type === 'expense' ? payableAccounts(list, accountId) : list).filter((a) => a.id !== skip).map((a) => ({ value: a.id, label: accountLabel(a, nameOf) }))
+  const available = (skip?: string, list = fromAccounts) => (type === 'expense' ? payableAccounts(list, accountId) : list).filter((a) => a.id !== skip)
 
   return (
     <Sheet open onClose={onClose} title={tx ? t('Modifica transazione') : t('Nuova transazione')} onSave={save}
@@ -150,11 +160,11 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
           <p className="my-3 rounded-xl bg-exp/10 p-3 text-sm text-exp">{t('Nessun conto visibile: crea o mostra un conto dalla sezione Conti.')}</p>
         ) : type === 'transfer' ? (
           <>
-            <Row label={t('Da')}><SelectField value={accountId} onChange={pickAccount} options={options()} /></Row>
-            <Row label="A"><SelectField value={toAccountId} onChange={setToAccountId} options={options(accountId, accounts)} /></Row>
+            <AccountRow label={t('Da')} testId="tx-account-from" accounts={available()} value={accountId} onChange={pickAccount} nameOf={nameOf} />
+            <AccountRow label="A" testId="tx-account-to" accounts={available(accountId, accounts)} value={toAccountId} onChange={setToAccountId} nameOf={nameOf} />
           </>
         ) : (
-          <Row label={t('Conto')}><SelectField value={accountId} onChange={pickAccount} options={options()} /></Row>
+          <AccountRow label={t('Conto')} testId="tx-account" accounts={available()} value={accountId} onChange={pickAccount} nameOf={nameOf} />
         )}
         <TitleRow value={title} onChange={setTitle} placeholder={type === 'transfer' ? t('Es. Quota mensile') : t('Es. Spesa settimanale')} />
         <Row label={t('Note')}><textarea className={`${plain} resize-none`} rows={1} value={note} onChange={(e) => setNote(e.target.value)} /></Row>
