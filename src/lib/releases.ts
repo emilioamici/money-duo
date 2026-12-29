@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.16', date: '2026-12-29',
+    it: [
+      'Scorrendo le transazioni, l\'intestazione del giorno ora resta fissa in alto sotto la barra così sai sempre quale giorno stai guardando.',
+      'Anche nella pagina Conti l\'intestazione con il tipo di conto resta fissa in alto mentre scorri l\'elenco.',
+    ],
+    en: [
+      'When scrolling through transactions, the day header now sticks below the top bar so you always know which day you are viewing.',
+      'On the Accounts page, the account type header also sticks to the top as you scroll through the list.',
+    ],
+  },
+  {
     version: '4.1.15', date: '2026-12-28',
     it: [
       'I rimborsi tra conti privati (non condivisi né Conti Split) ora entrano nel bilancio del mese e nel totale del giorno: come entrata per chi riceve e come uscita per chi paga.',

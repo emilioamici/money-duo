@@ -58,7 +58,7 @@ export function TxPickerSheet({ title, intro, canPick, onPick, onClear, clearLab
         ) : (
           <>
             <p className="px-1 text-xs font-semibold text-muted">{txs.length === 1 ? t('1 risultato') : t('{n} risultati', { n: txs.length })}</p>
-            <TxGroups txs={txs.length > shown ? txs.slice(0, shown) : txs} onPick={onPick} canPick={canPick} />
+            <TxGroups txs={txs.length > shown ? txs.slice(0, shown) : txs} onPick={onPick} canPick={canPick} stickyTop="0px" />
             {txs.length > shown && <button type="button" className="btn-ghost w-full" onClick={() => setShown((n) => n + PAGE)}>{t('Mostra altre ({n})', { n: txs.length - shown })}</button>}
           </>
         )}
