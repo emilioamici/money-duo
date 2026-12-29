@@ -20,7 +20,7 @@ body {
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   overscroll-behavior: none;
-  overflow-x: hidden;
+  overflow-x: clip;
   touch-action: pan-y pinch-zoom;
 }
 /* importi grandi: Google Sans Flex con l'asse «Roundness» al massimo (tocco Expressive) */

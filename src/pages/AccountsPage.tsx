@@ -109,7 +109,7 @@ export function AccountsPage() {
           )
           return (
             <section key={g}>
-              <h2 className="mb-1.5 px-1 text-xs font-bold text-muted">{t(GROUP_LABEL[g])}</h2>
+              <h2 className="sticky top-[calc(max(env(safe-area-inset-top),0px)+80px)] z-10 -mx-4 mb-1.5 bg-surface px-5 py-1.5 text-xs font-bold text-muted" data-testid="account-group-header">{t(GROUP_LABEL[g])}</h2>
               <div className="card divide-y divide-line/50 overflow-hidden">
                 {personal.map((a, i) => renderRow(a, i, personal))}
                 {shared.length > 0 && (
