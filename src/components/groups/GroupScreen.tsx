@@ -52,7 +52,7 @@ export function GroupScreen({ id, onBack, embedded = false, initialShareMsg }: {
   const isQuick = !!db?.group?.quick
   const copyQuickLink = async () => {
     const link = quickSplitLink(id)
-    try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { /* fallback: prompt */ }
+    try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { window.prompt(t('Copia link'), link) }
   }
 
   return (
@@ -72,7 +72,7 @@ export function GroupScreen({ id, onBack, embedded = false, initialShareMsg }: {
             {db && dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale()) && <p className="text-sm text-muted" data-testid="group-dates">{dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale())}</p>}
           </div>
         </div>
-        {isQuick && state.canShare && (
+        {isQuick && (
           <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-surface-container-low px-3 py-2 text-xs" data-testid="quick-share-bar">
             <span className="flex min-w-0 items-center gap-1.5 text-muted"><Link2 size={14} className="shrink-0 text-brand" /><span className="truncate">{t('Link sola lettura per chiunque')}</span></span>
             <button type="button" className="btn-soft shrink-0 !px-3 !py-1.5 !text-xs" data-testid="quick-copy-link" onClick={() => void copyQuickLink()}>

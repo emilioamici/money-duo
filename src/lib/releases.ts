@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.19', date: '2026-12-30',
+    it: [
+      'Nei gruppi split rapidi il pulsante «Copia link» ora è sempre visibile (anche offline o prima della sincronizzazione).',
+    ],
+    en: [
+      'In quick split groups, the «Copy link» button is now always visible (even offline or before sync finishes).',
+    ],
+  },
+  {
     version: '4.1.18', date: '2026-12-30',
     it: [
       'Aprendo un gruppo split rapido da un link in incognito, ora mostra il motivo reale o propone subito l\'accesso con Google invece di un generico «Error».',
