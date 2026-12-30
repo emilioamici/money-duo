@@ -17,7 +17,7 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
-    version: '4.1.20', date: '2026-12-30',
+    version: '4.1.21', date: '2026-12-30',
     it: [
       'Nei gruppi condivisi tramite link ora c\'è il pulsante «Info App» in alto che apre un popup con le informazioni sull\'app.',
       'Rimosso il collegamento a Instagram dalla sezione «Info sull\'app».',
@@ -25,6 +25,15 @@ export const RELEASES: Release[] = [
     en: [
       'Groups opened from a shared link now show an «App Info» button at the top that opens a popup with app information.',
       'Removed the Instagram link from the «App info» section.',
+    ],
+  },
+  {
+    version: '4.1.20', date: '2026-12-30',
+    it: [
+      'Il pulsante per copiare il link del gruppo ora è sempre presente nella barra in alto, vicino alle impostazioni e allo stato di sincronizzazione.',
+    ],
+    en: [
+      'The button to copy the group link is now always shown in the top bar, next to settings and sync status.',
     ],
   },
   {
