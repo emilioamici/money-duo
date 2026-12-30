@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.20', date: '2026-12-30',
+    it: [
+      'Il pulsante per copiare il link del gruppo ora è sempre presente nella barra in alto, vicino alle impostazioni e allo stato di sincronizzazione.',
+    ],
+    en: [
+      'The button to copy the group link is now always shown in the top bar, next to settings and sync status.',
+    ],
+  },
+  {
     version: '4.1.19', date: '2026-12-30',
     it: [
       'Nei gruppi split rapidi il pulsante «Copia link» ora è sempre visibile (anche offline o prima della sincronizzazione).',
