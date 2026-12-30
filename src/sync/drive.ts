@@ -204,8 +204,12 @@ export async function shareAnyoneRead(token: string, id: string): Promise<void> 
 export async function downloadPublic(id: string): Promise<unknown> {
   const key = (import.meta.env.VITE_GOOGLE_API_KEY as string | undefined)?.trim()
   if (!key) throw new DriveError(401, t('Accedi con Google per aprire questo gruppo.'))
-  const res = await fetch(`${API}/files/${enc(id)}?alt=media&key=${enc(key)}`)
-  if (!res.ok) throw new DriveError(res.status, res.statusText || 'Error')
+  const res = await fetch(`${API}/files/${enc(id)}?alt=media&supportsAllDrives=true&key=${enc(key)}`, { cache: 'no-store' })
+  if (!res.ok) {
+    let msg = res.statusText || `HTTP ${res.status}`
+    try { msg = ((await res.json()) as { error?: { message?: string } }).error?.message || msg } catch { /* corpo non JSON */ }
+    throw new DriveError(res.status, msg)
+  }
   return res.json()
 }
 

@@ -1,9 +1,15 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseDb } from '../lib/merge'
+import { downloadPublic, DriveError } from '../sync/drive'
 import { parseQuickSplitHash } from '../sync/invite'
 import { createQuickGroupDb, debtsOf, totalSpent, totalsOf } from './model'
 
 describe('gruppo split rapido', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+  })
+
   it('crea membri senza inviti, una spesa per chi ha pagato e calcola i saldi come un gruppo normale', () => {
     const db = createQuickGroupDb('Cena sabato', { name: 'Anna', email: 'anna@example.com' }, [
       { name: 'Anna', paid: 6000 },
@@ -34,5 +40,19 @@ describe('gruppo split rapido', () => {
     expect(parseQuickSplitHash('#split=1aBcDeFgHiJkLmNoPqRsTuVwXyZ')).toBe('1aBcDeFgHiJkLmNoPqRsTuVwXyZ')
     expect(parseQuickSplitHash('#join=1aBcDeFgHiJkLmNoPqRsTuVwXyZ')).toBeNull()
     expect(parseQuickSplitHash('#split=short')).toBeNull()
+  })
+
+  it('downloadPublic legge il messaggio JSON reale di Drive invece di restituire un generico Error', async () => {
+    vi.stubEnv('VITE_GOOGLE_API_KEY', 'test-key')
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 403,
+      statusText: '',
+      json: async () => ({ error: { message: 'Requests from referer https://example.com are blocked.' } }),
+    }))
+    await expect(downloadPublic('1aBcDeFgHiJkLmNoPqRsTuVwXyZ')).rejects.toMatchObject<Partial<DriveError>>({
+      status: 403,
+      message: 'Requests from referer https://example.com are blocked.',
+    })
   })
 })

@@ -16,6 +16,7 @@ type Tab = 'spese' | 'saldi' | 'statistiche'
 export function QuickGroupViewer({ id, onClose }: { id: string; onClose: () => void }) {
   const [db, setDb] = useState<Db | null>(null)
   const [error, setError] = useState('')
+  const [authDetail, setAuthDetail] = useState('')
   const [needAuth, setNeedAuth] = useState(false)
   const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState<Tab>('saldi')
@@ -23,6 +24,7 @@ export function QuickGroupViewer({ id, onClose }: { id: string; onClose: () => v
   const load = async () => {
     setLoading(true)
     setError('')
+    setAuthDetail('')
     setNeedAuth(false)
     try {
       const token = engine.currentToken()
@@ -31,8 +33,11 @@ export function QuickGroupViewer({ id, onClose }: { id: string; onClose: () => v
       if (!isGroupDb(parsed)) throw new Error(t('Questo link non corrisponde a un gruppo Money Duo.'))
       setDb(parsed)
     } catch (e) {
-      if (e instanceof drive.DriveError && e.status === 401) {
+      if (e instanceof drive.DriveError && (e.status === 401 || e.status === 403)) {
         setNeedAuth(true)
+        if (e.status === 403) setAuthDetail(e.message)
+      } else if (e instanceof drive.DriveError && e.status === 404) {
+        setError(t('Gruppo non trovato o non condiviso in sola lettura.'))
       } else {
         setError(e instanceof Error ? e.message : String(e))
       }
@@ -72,6 +77,7 @@ export function QuickGroupViewer({ id, onClose }: { id: string; onClose: () => v
         <div className="px-4 py-10 text-center">
           <p className="mb-3 text-sm text-muted">{t('Accedi con Google per aprire questo gruppo in sola lettura.')}</p>
           <button className="btn-primary" onClick={() => void signIn()}>{t('Accedi con Google')}</button>
+          {authDetail && <p className="mt-4 break-words text-xs text-muted/80" data-testid="quick-auth-detail">{authDetail}</p>}
         </div>
       ) : error ? (
         <div className="px-4 py-10 text-center">

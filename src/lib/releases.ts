@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.18', date: '2026-12-30',
+    it: [
+      'Aprendo un gruppo split rapido da un link in incognito, ora mostra il motivo reale o propone subito l\'accesso con Google invece di un generico «Error».',
+    ],
+    en: [
+      'When opening a quick split group from a link in incognito mode, it now shows the actual reason or offers Google Sign-In instead of a generic «Error».',
+    ],
+  },
+  {
     version: '4.1.17', date: '2026-12-30',
     it: [
       'Il tasto «+» in basso ora si adatta alla scheda: su Transazioni e Statistiche apre il menu spese/split/preferiti, su Conti crea subito un nuovo conto e su Gruppi offre «Nuovo gruppo» e «Gruppo split rapido».',
