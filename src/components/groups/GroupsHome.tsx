@@ -1,10 +1,12 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { Archive, ArchiveRestore, Check, Loader2, LogOut, Mail, Pin, PinOff, Plus, RefreshCw, X } from 'lucide-react'
+import { Archive, ArchiveRestore, Check, Loader2, LogOut, Mail, Pin, PinOff, Plus, RefreshCw, Users, X, Zap } from 'lucide-react'
+import { AnimatePresence, m } from 'framer-motion'
 import { engine } from '../../sync/engine'
 import { clearLeft, getGroups, markLeft, removeGroup, subscribeGroups, updateGroup } from '../../groups/registry'
 import { createGroup, forgetGroupSync, groupSync, syncAllGroups } from '../../groups/sync'
 import { discoverGroups } from '../../groups/discover'
 import { GroupScreen } from './GroupScreen'
+import { QuickSplitSheet } from './QuickSplitSheet'
 import { SwipeRow } from '../SwipeRow'
 import { MascotImg } from '../Mascots'
 import { Field, GroupAvatar, Sheet } from '../ui'
@@ -16,20 +18,34 @@ import { locale, t } from '../../i18n'
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 /**
- * Elenco dei gruppi: crea un gruppo, entra con un codice, apri un gruppo. Chi ha la famiglia lo trova come scheda della barra in basso (`embedded`);
+ * Elenco dei gruppi: crea un gruppo (normale o split rapido) dal tasto +, apri un gruppo. Chi ha la famiglia lo trova come scheda della barra in basso (`embedded`);
  * un ospite (solo gruppi) lo vede come unica schermata dell'app.
  */
-export function GroupsHome({ guest = false, embedded = false, onFamily, top, hideKeys }: { /** persone già nei saldi tra i membri (email): non si ripetono nel riquadro in cima */ hideKeys?: string[]; guest?: boolean; /** dentro l'app con la barra delle schede in basso */ embedded?: boolean; onFamily?: () => void; /** una sezione in cima, prima dei gruppi (in famiglia: i saldi tra i membri) */ top?: ReactNode }) {
+export function GroupsHome({ guest = false, embedded = false, onFamily, top, hideKeys, onOpenChange }: { /** persone già nei saldi tra i membri (email): non si ripetono nel riquadro in cima */ hideKeys?: string[]; guest?: boolean; /** dentro l'app con la barra delle schede in basso */ embedded?: boolean; onFamily?: () => void; /** una sezione in cima, prima dei gruppi (in famiglia: i saldi tra i membri) */ top?: ReactNode; /** notifica l'app quando un gruppo è aperto (così nasconde il FAB +) */ onOpenChange?: (open: boolean) => void }) {
   const groups = useSyncExternalStore(subscribeGroups, getGroups)
   const signedIn = useSyncExternalStore(engine.subscribe, () => !!engine.getSnapshot().signedIn)
   const email = useSyncExternalStore(engine.subscribe, () => engine.getSnapshot().email)
   const [openId, setOpenId] = useState<string | null>(null)
-  const [mode, setMode] = useState<'new' | null>(null)
+  const [mode, setMode] = useState<'new' | 'quick' | null>(null)
+  const [fabOpen, setFabOpen] = useState(false)
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [searching, setSearching] = useState(false)
   const [found, setFound] = useState<string | null>(null)
+  const [quickWarn, setQuickWarn] = useState('')
+  const isOpen = !!openId && groups.some((g) => g.id === openId)
+  useEffect(() => { onOpenChange?.(isOpen); return () => onOpenChange?.(false) }, [isOpen, onOpenChange])
+  useEffect(() => {
+    const openNew = () => { if (signedIn) setMode('new') }
+    const openQuick = () => { if (signedIn) setMode('quick') }
+    window.addEventListener('moneyduo:new-group', openNew)
+    window.addEventListener('moneyduo:new-quick-group', openQuick)
+    return () => {
+      window.removeEventListener('moneyduo:new-group', openNew)
+      window.removeEventListener('moneyduo:new-quick-group', openQuick)
+    }
+  }, [signedIn])
   // entrando nella tab: si cercano i gruppi condivisi con me (nuovi inviti, telefono nuovo, uscita da Google, dati del sito cancellati) e si aggiornano tutti, così anche i saldi sono freschi
   const token = useSyncExternalStore(engine.subscribe, () => engine.currentToken())
   useEffect(() => { if (signedIn && token) void discoverGroups().then(() => syncAllGroups()) }, [signedIn, !!token]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -46,7 +62,7 @@ export function GroupsHome({ guest = false, embedded = false, onFamily, top, hid
     markLeft(id); forgetGroupSync(id); removeGroup(id)
   }
 
-  if (openId && groups.some((g) => g.id === openId)) return <GroupScreen id={openId} embedded={embedded} onBack={() => setOpenId(null)} />
+  if (isOpen && openId) return <GroupScreen id={openId} embedded={embedded} initialShareMsg={quickWarn || undefined} onBack={() => { setOpenId(null); setQuickWarn('') }} />
   // in cima i gruppi fissati, poi quelli con l'attività più recente (chi non l'ha ancora è in fondo, nell'ordine di creazione)
   const sorted = [...groups].sort((x, y) => (+!!y.pinned - +!!x.pinned) || (y.lastAt ?? '').localeCompare(x.lastAt ?? ''))
   const invites = sorted.filter((g) => g.pending)
@@ -102,10 +118,6 @@ export function GroupsHome({ guest = false, embedded = false, onFamily, top, hid
         </div>
       )}
 
-      <div className="mb-4">
-        <button className="btn-primary w-full" data-testid="group-new" disabled={!signedIn} onClick={() => setMode('new')}><Plus size={18} />{t('Nuovo gruppo')}</button>
-      </div>
-
       {invites.length > 0 && (
         <div className="mb-4" data-testid="groups-invites">
           <h2 className="text-xl font-extrabold tracking-tight">{t('Inviti da accettare')}</h2>
@@ -155,12 +167,51 @@ export function GroupsHome({ guest = false, embedded = false, onFamily, top, hid
         </div>
       )}
 
+      {!embedded && signedIn && (
+        <>
+          <AnimatePresence>
+            {fabOpen && <m.div className="md-scrim fixed inset-0 z-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} onClick={() => setFabOpen(false)} />}
+          </AnimatePresence>
+          <div className="fixed bottom-6 right-4 z-30 flex flex-col items-end gap-2.5" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
+            <AnimatePresence>
+              {fabOpen && (
+                <m.div key="guest-fab-menu" role="menu" aria-label={t('Cosa vuoi aggiungere?')} className="flex flex-col items-end gap-2.5">
+                  {([
+                    [t('Gruppo split rapido'), <Zap size={20} />, () => setMode('quick')],
+                    [t('Nuovo gruppo'), <Users size={20} />, () => setMode('new')],
+                  ] as const).map(([label, icon, run], i) => (
+                    <m.button key={label} type="button" role="menuitem" onClick={() => { setFabOpen(false); run() }} className="fab-menu-item"
+                      initial={{ opacity: 0, y: 10, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.92 }}
+                      transition={{ type: 'spring', stiffness: 800, damping: 2 * 0.6 * Math.sqrt(800), delay: (1 - i) * 0.03 }}>
+                      {icon}{label}
+                    </m.button>
+                  ))}
+                </m.div>
+              )}
+            </AnimatePresence>
+            <button onClick={() => setFabOpen((o) => !o)} aria-label={fabOpen ? t('Chiudi') : t('Aggiungi')} aria-expanded={fabOpen} className="fab mt-2">
+              <m.span animate={{ rotate: fabOpen ? 135 : 0 }} transition={{ type: 'spring', stiffness: 800, damping: 2 * 0.6 * Math.sqrt(800) }} className="flex"><Plus size={24} /></m.span>
+            </button>
+          </div>
+        </>
+      )}
+
       {mode === 'new' && (
         <Sheet open onClose={() => setMode(null)} title={t('Nuovo gruppo')} footer={<button className="btn-primary w-full" data-testid="group-create" disabled={busy || !name.trim()} onClick={() => void create()}>{busy ? <Loader2 size={18} className="animate-spin" /> : null}{t('Crea il gruppo')}</button>}>
           <Field label={t('Nome del gruppo')} hint={t('Per esempio il viaggio o l\'evento. Poi inviti le persone dal gruppo.')}><input className="input" autoFocus data-testid="group-name" placeholder={t('Es. Viaggio in Grecia')} value={name} onChange={(e) => setName(e.target.value)} /></Field>
           <p className="text-xs text-muted">{t('Il gruppo è un file nel tuo Google Drive: lo vedono solo le persone che inviti.')}</p>
           {err && <p className="mt-2 text-sm font-medium text-exp" data-testid="group-err">{err}</p>}
         </Sheet>
+      )}
+      {mode === 'quick' && (
+        <QuickSplitSheet
+          onClose={() => setMode(null)}
+          onCreated={(id, shared) => {
+            setMode(null)
+            setQuickWarn(shared ? '' : t('Gruppo creato, ma Google Drive non ha permesso di renderlo pubblico via link. Puoi condividere il file in sola lettura da Google Drive.'))
+            setOpenId(id)
+          }}
+        />
       )}
       {err && !mode && <p className="mt-3 text-sm font-medium text-exp">{err}</p>}
     </div>

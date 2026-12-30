@@ -27,3 +27,12 @@ export function pendingInvite(): string | null {
 }
 export function setPendingInvite(id: string): void { try { if (ID.test(id)) localStorage.setItem(KEY, id) } catch { /* noop */ } }
 export function clearInvite(): void { try { localStorage.removeItem(KEY) } catch { /* noop */ } }
+
+/** Link di sola lettura per un gruppo split rapido: `…/#split=<ID del file su Drive>`. */
+export const quickSplitLink = (fileId: string): string => `${window.location.origin}${import.meta.env.BASE_URL}#split=${fileId}`
+
+/** Estrae l'ID del gruppo split rapido da un hash `#split=<fileId>`, se valido. */
+export function parseQuickSplitHash(hash: string): string | null {
+  const m = /^#split=([\w-]+)$/.exec(hash)
+  return m && ID.test(m[1]) ? m[1] : null
+}

@@ -52,6 +52,57 @@ export function createGroupDb(name: string, me: { name: string; email: string },
   }
 }
 
+export interface QuickSplitEntry {
+  name: string
+  /** centesimi pagati da questa persona (>= 0) */
+  paid: number
+}
+
+/**
+ * Nuovo «gruppo split rapido»: senza invitare nessuno, crea un gruppo con i nomi delle persone coinvolte
+ * e una spesa in parti uguali per ciascuna persona che ha pagato (> 0). Accessibile via link in sola lettura;
+ * modificabile solo dal creatore.
+ */
+export function createQuickGroupDb(name: string, owner: { name: string; email: string }, entries: QuickSplitEntry[], guest = false): Db {
+  const now = nowIso()
+  const cleaned = entries.map((e) => ({ name: e.name.trim(), paid: Math.max(0, Math.round(e.paid)) })).filter((e) => e.name.length > 0)
+  const members: Member[] = cleaned.map((e, i) => ({
+    id: uid(),
+    name: e.name,
+    // il primo partecipante è collegato al creatore così è riconosciuto come `me` e può modificare il gruppo
+    email: i === 0 ? owner.email : null,
+    color: MEMBER_COLORS[i % MEMBER_COLORS.length],
+    active: true,
+    joinedAt: i === 0 ? now : null,
+    ...(guest && i === 0 ? { guest: true } : i > 0 ? { guest: true } : {}),
+    updatedAt: now,
+  }))
+  const allIds = members.map((m) => m.id)
+  const ownerId = members[0]?.id ?? null
+  const transactions: Transaction[] = cleaned
+    .map((e, i) => (e.paid > 0 ? buildExpense({
+      title: t('Spese di {name}', { name: e.name }),
+      amount: e.paid,
+      date: now,
+      payers: [{ member: members[i].id, amount: e.paid }],
+      participants: allIds,
+      splitMode: 'equal',
+      splitValues: null,
+      by: ownerId,
+    }) : null))
+    .filter((x): x is Transaction => !!x)
+
+  return {
+    ...createDefaultDb(),
+    family: { name: name.trim() || t('Split rapido'), updatedAt: now },
+    members,
+    accounts: members.map((m, i) => splitAccount(m, i)),
+    categories: [],
+    transactions,
+    group: { quick: true, simplify: true },
+  }
+}
+
 /** Ogni persona attiva ha il suo conto split (se manca lo si crea). */
 export function ensureAccounts(db: Db): Db {
   const have = new Set(db.accounts.map((a) => a.id))

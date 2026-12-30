@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.17', date: '2026-12-30',
+    it: [
+      'Il tasto «+» in basso ora si adatta alla scheda: su Transazioni e Statistiche apre il menu spese/split/preferiti, su Conti crea subito un nuovo conto e su Gruppi offre «Nuovo gruppo» e «Gruppo split rapido».',
+      'Nuovo «Gruppo split rapido»: inserisci i nomi delle persone e quanto hanno pagato senza invitare nessuno, con anteprima dei saldi. Il gruppo è modificabile solo da chi l\'ha creato e condivisibile in sola lettura con un link.',
+    ],
+    en: [
+      'The bottom «+» button now adapts to the current tab: on Transactions and Statistics it opens the expenses/split/favorites menu, on Accounts it creates a new account directly, and on Groups it offers «New group» and «Quick split group».',
+      'New «Quick split group»: enter people\'s names and what they paid without inviting anyone, with a live balance preview. Only the creator can edit the group, and anyone with the link can view it read-only.',
+    ],
+  },
+  {
     version: '4.1.16', date: '2026-12-29',
     it: [
       'Scorrendo le transazioni, l\'intestazione del giorno ora resta fissa in alto sotto la barra così sai sempre quale giorno stai guardando.',
