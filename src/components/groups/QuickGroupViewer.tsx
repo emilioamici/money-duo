@@ -17,8 +17,7 @@ type Tab = 'spese' | 'saldi' | 'statistiche'
 export function QuickGroupViewer({ id, onClose }: { id: string; onClose: () => void }) {
   const [db, setDb] = useState<Db | null>(null)
   const [error, setError] = useState('')
-  const [authDetail, setAuthDetail] = useState('')
-  const [needAuth, setNeedAuth] = useState(false)
+  const [detail, setDetail] = useState('')
   const [loading, setLoading] = useState(true)
   const [infoOpen, setInfoOpen] = useState(false)
   const [tab, setTab] = useState<Tab>('saldi')
@@ -26,19 +25,17 @@ export function QuickGroupViewer({ id, onClose }: { id: string; onClose: () => v
   const load = async () => {
     setLoading(true)
     setError('')
-    setAuthDetail('')
-    setNeedAuth(false)
+    setDetail('')
     try {
-      const token = engine.currentToken()
-      const raw = token ? await drive.download(token, id) : await drive.downloadPublic(id)
-      const parsed = parseDb(raw)
+      const parsed = parseDb(await drive.downloadShared(id, engine.currentToken()))
       if (!isGroupDb(parsed)) throw new Error(t('Questo link non corrisponde a un gruppo Money Duo.'))
       if (parsed.group?.closed) throw new Error(t('Questo gruppo è stato chiuso da chi l\'ha creato e non è più accessibile tramite link.'))
       setDb(parsed)
     } catch (e) {
       if (e instanceof drive.DriveError && (e.status === 401 || e.status === 403)) {
-        setNeedAuth(true)
-        if (e.status === 403) setAuthDetail(e.message)
+        // la lettura pubblica è stata rifiutata (di solito la configurazione della chiave API): accedere non servirebbe
+        setError(t('Al momento non riesco ad aprire questo gruppo. Riprova più tardi o avvisa chi ti ha mandato il link.'))
+        setDetail(e.message)
       } else if (e instanceof drive.DriveError && e.status === 404) {
         setError(t('Gruppo non trovato o non condiviso in sola lettura.'))
       } else {
@@ -52,15 +49,6 @@ export function QuickGroupViewer({ id, onClose }: { id: string; onClose: () => v
   useEffect(() => {
     void load()
   }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const signIn = async () => {
-    try {
-      await engine.signIn()
-      await load()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-    }
-  }
 
   const nameOf = (mid: string | null | undefined) => db?.members.find((m) => m.id === mid)?.name ?? '?'
 
@@ -79,15 +67,11 @@ export function QuickGroupViewer({ id, onClose }: { id: string; onClose: () => v
 
       {loading ? (
         <div className="flex flex-1 items-center justify-center py-12 text-muted"><Loader2 className="animate-spin" /></div>
-      ) : needAuth ? (
-        <div className="px-4 py-10 text-center">
-          <p className="mb-3 text-sm text-muted">{t('Accedi con Google per aprire questo gruppo in sola lettura.')}</p>
-          <button className="btn-primary" onClick={() => void signIn()}>{t('Accedi con Google')}</button>
-          {authDetail && <p className="mt-4 break-words text-xs text-muted/80" data-testid="quick-auth-detail">{authDetail}</p>}
-        </div>
       ) : error ? (
         <div className="px-4 py-10 text-center">
           <p className="rounded-xl bg-exp/10 p-4 text-sm text-exp">{error}</p>
+          <button className="btn-soft mt-4" data-testid="quick-retry" onClick={() => void load()}>{t('Riprova')}</button>
+          {detail && <p className="mt-4 break-words text-xs text-muted/80" data-testid="quick-error-detail">{detail}</p>}
         </div>
       ) : db ? (
         <>

@@ -42,6 +42,8 @@ jobs:
       - run: npm install --no-save playwright@1.63.0
       - run: npx playwright install --with-deps chromium
       - run: npm run build
+        env:
+          VITE_GOOGLE_API_KEY: e2e # finta: le risposte di Google sono simulate
       - name: Avvia il sito
         run: |
           npx vite preview --port 4173 > preview.log 2>&1 &

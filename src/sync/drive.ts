@@ -213,7 +213,7 @@ export async function unshareAnyone(token: string, id: string): Promise<void> {
 /** Legge un file condiviso in sola lettura senza token OAuth (usa VITE_GOOGLE_API_KEY se configurata). */
 export async function downloadPublic(id: string): Promise<unknown> {
   const key = (import.meta.env.VITE_GOOGLE_API_KEY as string | undefined)?.trim()
-  if (!key) throw new DriveError(401, t('Accedi con Google per aprire questo gruppo.'))
+  if (!key) throw new DriveError(403, t('Manca la chiave API di Google nella configurazione dell\'app.'))
   const res = await fetch(`${API}/files/${enc(id)}?alt=media&supportsAllDrives=true&key=${enc(key)}`, { cache: 'no-store' })
   if (!res.ok) {
     let msg = res.statusText || `HTTP ${res.status}`
@@ -221,6 +221,17 @@ export async function downloadPublic(id: string): Promise<unknown> {
     throw new DriveError(res.status, msg)
   }
   return res.json()
+}
+
+/**
+ * Legge un gruppo rapido dal suo link: prima senza account (chi ha il link non deve accedere). Solo se non riesce e c'è già una
+ * sessione si prova con quella (il creatore apre anche un gruppo non pubblico); se fallisce anche lì vale l'errore della lettura pubblica.
+ */
+export async function downloadShared(id: string, token: string | null): Promise<unknown> {
+  try { return await downloadPublic(id) } catch (e) {
+    if (!token) throw e
+    try { return await download(token, id) } catch { throw e }
+  }
 }
 
 /** Sposta il file nel cestino di Drive (solo il proprietario). */

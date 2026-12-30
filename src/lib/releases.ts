@@ -17,6 +17,11 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.23', date: '2026-12-30',
+    it: ['Il link di un gruppo rapido non chiede più di accedere con Google: chi lo riceve vede il gruppo in sola lettura.'],
+    en: ['A quick group\'s link no longer asks you to sign in with Google: whoever receives it sees the group as read-only.'],
+  },
+  {
     version: '4.1.22', date: '2026-12-30',
     it: [
       'Il link di condivisione di un gruppo rapido si disattiva automaticamente quando chi l\'ha creato chiude il gruppo (e si riattiva se lo riapre).',

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseDb } from '../lib/merge'
-import { downloadPublic, DriveError, unshareAnyone } from '../sync/drive'
+import { downloadPublic, downloadShared, DriveError, unshareAnyone } from '../sync/drive'
 import { parseQuickSplitHash } from '../sync/invite'
 import { createQuickGroupDb, debtsOf, totalSpent, totalsOf } from './model'
 
@@ -54,6 +54,23 @@ describe('gruppo split rapido', () => {
       status: 403,
       message: 'Requests from referer https://example.com are blocked.',
     })
+  })
+
+  it('downloadShared legge senza account anche se c\'è una sessione, che serve solo di riserva', async () => {
+    vi.stubEnv('VITE_GOOGLE_API_KEY', 'test-key')
+    const ok = { ok: true, json: async () => ({ a: 1 }) }
+    const no = (status: number) => ({ ok: false, status, statusText: 'no', json: async () => ({}) })
+    const fetchMock = vi.fn().mockResolvedValueOnce(ok)
+    vi.stubGlobal('fetch', fetchMock)
+    expect(await downloadShared('file-1', 'tok')).toEqual({ a: 1 })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls[0][1]?.headers).toBeUndefined()
+    fetchMock.mockResolvedValueOnce(no(404)).mockResolvedValueOnce(ok)
+    expect(await downloadShared('file-1', 'tok')).toEqual({ a: 1 })
+    fetchMock.mockResolvedValueOnce(no(403)).mockResolvedValueOnce(no(404))
+    await expect(downloadShared('file-1', 'tok')).rejects.toMatchObject({ status: 403 })
+    fetchMock.mockResolvedValueOnce(no(404))
+    await expect(downloadShared('file-1', null)).rejects.toMatchObject({ status: 404 })
   })
 
   it('unshareAnyone rimuove solo il permesso pubblico anyone su Drive', async () => {

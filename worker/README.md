@@ -147,7 +147,7 @@ Con il permesso minimo `drive.file` un'app vede solo i file che ha creato o che 
 ### Se compare «API key invalid» (Google Picker)
 - Il **numero del progetto** (`VITE_GOOGLE_APP_ID`) e la **chiave API** (`VITE_GOOGLE_API_KEY`) vanno creati **nello stesso progetto** del Client ID.
 - Sono **valori pubblici**: in GitHub vanno in *Settings → Secrets and variables → Actions → **Variables***, non *Secrets* (i Secrets non arrivano alla build).
-- Restrizioni della chiave: *Restrizioni delle applicazioni → Siti web* con `https://<utente>.github.io/*`; *Restrizioni API* → **Google Picker API**.
+- Restrizioni della chiave: *Restrizioni delle applicazioni → Siti web* con `https://<utente>.github.io/*`; *Restrizioni API* → **Google Picker API** e **Google Drive API** (senza la seconda i link dei gruppi rapidi non si aprono).
 - Dopo aver cambiato le variabili, rilancia il deploy del sito (*Actions → Deploy su GitHub Pages → Run workflow*).
 - Con il ponte attivo il Picker non serve per entrare in una famiglia: la chiave non valida non blocca più gli invitati.
 

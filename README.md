@@ -44,6 +44,7 @@ Gli script in `e2e/` aprono l'app vera in Chromium con Playwright, senza account
 npm install --no-save playwright@1.63.0 && npx playwright install chromium
 npm run build && npx vite preview --port 4173 &
 node e2e/transaction.cjs     # oppure: for f in e2e/[!_]*.cjs; do node "$f"; done
+# e2e/quicklink.cjs vuole una build con una chiave finta: VITE_GOOGLE_API_KEY=e2e npm run build
 ```
 Ogni riga stampa `OK` o `FAIL`; un `FAIL` fa fallire il controllo della pull request. Per una nuova prova basta aggiungere un file `e2e/<nome>.cjs` (il CI li esegue tutti, tranne quelli che iniziano con `_`).
 
@@ -149,7 +150,7 @@ Di base l'app chiede l'accesso a **tutto Drive**. Con il selettore di Google con
 
 **Attivarlo** (una volta sola):
 1. *Google Cloud Console → API e servizi → Libreria*: abilita **Google Picker API**.
-2. *Credenziali → Crea credenziali → Chiave API*: limitala a **Siti web** (`https://<utente>.github.io/*`) e alla sola **Google Picker API**.
+2. *Credenziali → Crea credenziali → Chiave API*: limitala a **Siti web** (`https://<utente>.github.io/*`) e a **Google Picker API** e **Google Drive API** (la seconda serve ai link dei gruppi rapidi, che si leggono senza accesso; va anche abilitata nella Libreria).
 3. Il **numero del progetto** è in *Dashboard → Informazioni sul progetto*.
 4. In GitHub, *Settings → Secrets and variables → Actions → Variables*: crea `VITE_GOOGLE_API_KEY` (la chiave) e `VITE_GOOGLE_APP_ID` (il numero del progetto), poi rilancia il deploy. Sono valori pubblici.
 5. Dopo aver provato, in *Google Auth Platform → Accesso ai dati* aggiungi `drive.file` e togli `drive`.
