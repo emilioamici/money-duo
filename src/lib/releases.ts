@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.24', date: '2026-12-30',
+    it: [
+      'Nell\'elenco delle spese aperto dal link rapido ora sono visibili anche la data (raggruppata per giorno) e la categoria di ogni spesa.',
+    ],
+    en: [
+      'The expenses list opened from a quick link now shows the date (grouped by day) and the category of each expense.',
+    ],
+  },
+  {
     version: '4.1.23', date: '2026-12-30',
     it: ['Il link di un gruppo rapido non chiede più di accedere con Google: chi lo riceve vede il gruppo in sola lettura.'],
     en: ['A quick group\'s link no longer asks you to sign in with Google: whoever receives it sees the group as read-only.'],
