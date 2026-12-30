@@ -1007,7 +1007,8 @@ export const EN: Record<string, string> = {
   "Gruppo creato, ma Google Drive non ha permesso di renderlo pubblico via link. Puoi condividere il file in sola lettura da Google Drive.": "Group created, but Google Drive did not allow making it public via link. You can share the file as view-only from Google Drive.",
   "Questo link non corrisponde a un gruppo Money Duo.": "This link does not match a Money Duo group.",
   "Sola lettura": "Read-only",
-  "Accedi con Google per aprire questo gruppo in sola lettura.": "Sign in with Google to view this read-only group.",
+  "Riprova": "Try again",
+  "Al momento non riesco ad aprire questo gruppo. Riprova più tardi o avvisa chi ti ha mandato il link.": "I can't open this group right now. Try again later or tell whoever sent you the link.",
   "Split rapido": "Quick split",
   "Inserisci almeno 2 persone con un nome.": "Enter at least 2 people with a name.",
   "Inserisci almeno un importo maggiore di zero.": "Enter at least one amount greater than zero.",
@@ -1019,7 +1020,7 @@ export const EN: Record<string, string> = {
   "Aggiungi persona": "Add person",
   "Quota a testa": "Share per person",
   "Spese di {name}": "{name}'s expenses",
-  "Accedi con Google per aprire questo gruppo.": "Sign in with Google to open this group.",
+  "Manca la chiave API di Google nella configurazione dell'app.": "The app's configuration is missing the Google API key.",
   "Gruppo non trovato o non condiviso in sola lettura.": "Group not found or not shared as read-only.",
   "Questo gruppo è stato chiuso da chi l'ha creato e non è più accessibile tramite link.": "This group was closed by its creator and is no longer accessible via link.",
 }
