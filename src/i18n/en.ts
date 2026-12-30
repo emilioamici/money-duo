@@ -1025,4 +1025,9 @@ export const EN: Record<string, string> = {
   "Questo gruppo è stato chiuso da chi l'ha creato e non è più accessibile tramite link.": "This group was closed by its creator and is no longer accessible via link.",
   "Modifica nome": "Edit name",
   "Modifica nome di {name}": "Edit {name}'s name",
+  "Impossibile aprire il gruppo selezionato. Riprova quando sei online.": "Could not open the selected group. Try again when you're online.",
+  "Questo gruppo è in sola lettura.": "This group is read-only.",
+  "Nessun membro attivo nel gruppo selezionato.": "No active members in the selected group.",
+  "Transazione": "Transaction",
+  "Verrà riportata automaticamente anche in «{name}» (divisa in parti uguali).": "It will also be added automatically to “{name}” (split equally).",
 }
