@@ -200,6 +200,16 @@ export async function shareAnyoneRead(token: string, id: string): Promise<void> 
   })
 }
 
+/** Rimuove il permesso pubblico «chiunque abbia il link» su Drive (usato quando il creatore chiude il gruppo rapido). */
+export async function unshareAnyone(token: string, id: string): Promise<void> {
+  const j = (await (await call(token, `${API}/files/${enc(id)}/permissions?fields=permissions(id,type)&supportsAllDrives=true`)).json()) as { permissions?: Array<{ id: string; type?: string }> }
+  for (const p of j.permissions ?? []) {
+    if (p.type === 'anyone' && p.id) {
+      await call(token, `${API}/files/${enc(id)}/permissions/${enc(p.id)}?supportsAllDrives=true`, { method: 'DELETE' })
+    }
+  }
+}
+
 /** Legge un file condiviso in sola lettura senza token OAuth (usa VITE_GOOGLE_API_KEY se configurata). */
 export async function downloadPublic(id: string): Promise<unknown> {
   const key = (import.meta.env.VITE_GOOGLE_API_KEY as string | undefined)?.trim()

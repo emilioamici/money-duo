@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseDb } from '../lib/merge'
-import { downloadPublic, DriveError } from '../sync/drive'
+import { downloadPublic, DriveError, unshareAnyone } from '../sync/drive'
 import { parseQuickSplitHash } from '../sync/invite'
 import { createQuickGroupDb, debtsOf, totalSpent, totalsOf } from './model'
 
@@ -54,5 +54,19 @@ describe('gruppo split rapido', () => {
       status: 403,
       message: 'Requests from referer https://example.com are blocked.',
     })
+  })
+
+  it('unshareAnyone rimuove solo il permesso pubblico anyone su Drive', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ permissions: [{ id: 'p-owner', type: 'user' }, { id: 'p-any', type: 'anyone' }] }),
+      })
+      .mockResolvedValueOnce({ ok: true })
+    vi.stubGlobal('fetch', fetchMock)
+    await unshareAnyone('tok', 'file-123')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock.mock.calls[1][0]).toContain('/permissions/p-any')
+    expect(fetchMock.mock.calls[1][1]).toMatchObject({ method: 'DELETE' })
   })
 })

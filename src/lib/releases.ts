@@ -17,6 +17,17 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.22', date: '2026-12-30',
+    it: [
+      'Il link di condivisione di un gruppo rapido si disattiva automaticamente quando chi l\'ha creato chiude il gruppo (e si riattiva se lo riapre).',
+      'Modificando nome, date o icona di un gruppo rapido ora non si perdono più le sue impostazioni.',
+    ],
+    en: [
+      'A quick group\'s share link is automatically disabled when its creator closes the group (and re-enabled if reopened).',
+      'Editing a quick group\'s name, dates, or icon no longer clears its settings.',
+    ],
+  },
+  {
     version: '4.1.21', date: '2026-12-30',
     it: [
       'Nei gruppi condivisi tramite link ora c\'è il pulsante «Info App» in alto che apre un popup con le informazioni sull\'app.',
