@@ -21,7 +21,7 @@ const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
  * Elenco dei gruppi: crea un gruppo (normale o split rapido) dal tasto +, apri un gruppo. Chi ha la famiglia lo trova come scheda della barra in basso (`embedded`);
  * un ospite (solo gruppi) lo vede come unica schermata dell'app.
  */
-export function GroupsHome({ guest = false, embedded = false, onFamily, top, hideKeys, onOpenChange }: { /** persone già nei saldi tra i membri (email): non si ripetono nel riquadro in cima */ hideKeys?: string[]; guest?: boolean; /** dentro l'app con la barra delle schede in basso */ embedded?: boolean; onFamily?: () => void; /** una sezione in cima, prima dei gruppi (in famiglia: i saldi tra i membri) */ top?: ReactNode; /** notifica l'app quando un gruppo è aperto (così nasconde il FAB +) */ onOpenChange?: (open: boolean) => void }) {
+export function GroupsHome({ guest = false, embedded = false, onFamily, top, hideKeys, onOpenChange, openMode, onModeOpened }: { /** persone già nei saldi tra i membri (email): non si ripetono nel riquadro in cima */ hideKeys?: string[]; guest?: boolean; /** dentro l'app con la barra delle schede in basso */ embedded?: boolean; onFamily?: () => void; /** una sezione in cima, prima dei gruppi (in famiglia: i saldi tra i membri) */ top?: ReactNode; /** notifica l'app quando un gruppo è aperto (così nasconde il FAB +) */ onOpenChange?: (open: boolean) => void; /** richiesta pendente dal FAB + dell'app (evita corse con il caricamento lazy) */ openMode?: 'new' | 'quick' | null; onModeOpened?: () => void }) {
   const groups = useSyncExternalStore(subscribeGroups, getGroups)
   const signedIn = useSyncExternalStore(engine.subscribe, () => !!engine.getSnapshot().signedIn)
   const email = useSyncExternalStore(engine.subscribe, () => engine.getSnapshot().email)
@@ -37,15 +37,10 @@ export function GroupsHome({ guest = false, embedded = false, onFamily, top, hid
   const isOpen = !!openId && groups.some((g) => g.id === openId)
   useEffect(() => { onOpenChange?.(isOpen); return () => onOpenChange?.(false) }, [isOpen, onOpenChange])
   useEffect(() => {
-    const openNew = () => { if (signedIn) setMode('new') }
-    const openQuick = () => { if (signedIn) setMode('quick') }
-    window.addEventListener('moneyduo:new-group', openNew)
-    window.addEventListener('moneyduo:new-quick-group', openQuick)
-    return () => {
-      window.removeEventListener('moneyduo:new-group', openNew)
-      window.removeEventListener('moneyduo:new-quick-group', openQuick)
-    }
-  }, [signedIn])
+    if (!openMode) return
+    if (signedIn) setMode(openMode)
+    onModeOpened?.()
+  }, [openMode, signedIn]) // eslint-disable-line react-hooks/exhaustive-deps
   // entrando nella tab: si cercano i gruppi condivisi con me (nuovi inviti, telefono nuovo, uscita da Google, dati del sito cancellati) e si aggiornano tutti, così anche i saldi sono freschi
   const token = useSyncExternalStore(engine.subscribe, () => engine.currentToken())
   useEffect(() => { if (signedIn && token) void discoverGroups().then(() => syncAllGroups()) }, [signedIn, !!token]) // eslint-disable-line react-hooks/exhaustive-deps

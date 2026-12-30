@@ -47,8 +47,10 @@ function Shell() {
   const [fabOpen, setFabOpen] = useState(false)
   const [favOpen, setFavOpen] = useState(false)
   const [groupOpen, setGroupOpen] = useState(false)
+  const [newAccountReq, setNewAccountReq] = useState(0)
+  const [groupAction, setGroupAction] = useState<'new' | 'quick' | null>(null)
   const [tab, setTab] = useState<Tab>('home')
-  useEffect(() => { setFabOpen(false) }, [tab])
+  useEffect(() => { setFabOpen(false); setNewAccountReq(0); setGroupAction(null) }, [tab])
   const syncRef = useRef<HTMLDivElement>(null)
   const [syncReq, setSyncReq] = useState(0)
   const [tour, setTour] = useState(false)
@@ -135,8 +137,8 @@ function Shell() {
             <Suspense fallback={<div className="py-12" aria-hidden />}>
               {tab === 'home' && <HomePage onOpenSync={goSync} onOpenSettings={() => setTab('settings')} />}
               {tab === 'stats' && <StatsPage />}
-              {tab === 'accounts' && <AccountsPage />}
-              {tab === 'groups' && <GroupsHome embedded onOpenChange={setGroupOpen} top={<MemberBalances />} hideKeys={db.members.filter((x) => x.id !== me?.id && x.email).map((x) => x.email!.trim().toLowerCase())} />}
+              {tab === 'accounts' && <AccountsPage openNew={newAccountReq} onNewOpened={() => setNewAccountReq(0)} />}
+              {tab === 'groups' && <GroupsHome embedded onOpenChange={setGroupOpen} openMode={groupAction} onModeOpened={() => setGroupAction(null)} top={<MemberBalances />} hideKeys={db.members.filter((x) => x.id !== me?.id && x.email).map((x) => x.email!.trim().toLowerCase())} />}
               {tab === 'settings' && <SettingsPage syncRef={syncRef} openSync={syncReq} onBack={() => setTab('home')} />}
             </Suspense>
           </m.div>
@@ -173,8 +175,8 @@ function Shell() {
             {fabOpen && tab === 'groups' && !groupOpen && (
               <m.div key="fab-menu-groups" role="menu" aria-label={t('Cosa vuoi aggiungere?')} className="flex flex-col items-end gap-2.5">
                 {([
-                  [t('Gruppo split rapido'), <Zap size={20} />, () => window.dispatchEvent(new Event('moneyduo:new-quick-group'))],
-                  [t('Nuovo gruppo'), <Users size={20} />, () => window.dispatchEvent(new Event('moneyduo:new-group'))],
+                  [t('Gruppo split rapido'), <Zap size={20} />, () => setGroupAction('quick')],
+                  [t('Nuovo gruppo'), <Users size={20} />, () => setGroupAction('new')],
                 ] as const).map(([label, icon, run], i) => (
                   <m.button key={label} type="button" role="menuitem" onClick={() => { setFabOpen(false); run() }} className="fab-menu-item"
                     initial={{ opacity: 0, y: 10, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.92 }}
@@ -186,7 +188,7 @@ function Shell() {
             )}
           </AnimatePresence>
           {tab === 'accounts' ? (
-            <button data-tour="add" data-testid="add-account-btn" onClick={() => window.dispatchEvent(new Event('moneyduo:new-account'))} aria-label={t('Aggiungi conto')} className="fab mt-2">
+            <button data-tour="add" data-testid="add-account-btn" onClick={() => setNewAccountReq((n) => n + 1)} aria-label={t('Aggiungi conto')} className="fab mt-2">
               <Plus size={24} />
             </button>
           ) : (

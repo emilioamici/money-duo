@@ -19,7 +19,7 @@ import { t } from '../i18n'
 
 const GROUP_ORDER: AccountGroup[] = ['cash', 'bank', 'card', 'voucher', 'credit', 'savings', 'investment', 'other']
 
-export function AccountsPage() {
+export function AccountsPage({ openNew = 0, onNewOpened }: { openNew?: number; onNewOpened?: () => void } = {}) {
   const { db, commit, me, members } = useApp()
   const [showHidden, setShowHidden] = useState(false)
   const [form, setForm] = useState<{ account?: Account } | null>(null)
@@ -28,10 +28,10 @@ export function AccountsPage() {
   const [reorder, setReorder] = useState(false)
   const [sharedClosed, setSharedClosed] = useState<Record<string, boolean>>({})
   useEffect(() => {
-    const openNew = () => setForm({})
-    window.addEventListener('moneyduo:new-account', openNew)
-    return () => window.removeEventListener('moneyduo:new-account', openNew)
-  }, [])
+    if (!openNew) return
+    setForm({})
+    onNewOpened?.()
+  }, [openNew]) // eslint-disable-line react-hooks/exhaustive-deps
   const bal = useMemo(() => accountBalances(db), [db])
   const mine = (a: Account) => visibleTo(db, a, me?.id ?? null)
   const total = totalLiquidity(db, bal, mine)
