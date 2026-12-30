@@ -33,6 +33,7 @@ export function QuickGroupViewer({ id, onClose }: { id: string; onClose: () => v
       const raw = token ? await drive.download(token, id) : await drive.downloadPublic(id)
       const parsed = parseDb(raw)
       if (!isGroupDb(parsed)) throw new Error(t('Questo link non corrisponde a un gruppo Money Duo.'))
+      if (parsed.group?.closed) throw new Error(t('Questo gruppo è stato chiuso da chi l\'ha creato e non è più accessibile tramite link.'))
       setDb(parsed)
     } catch (e) {
       if (e instanceof drive.DriveError && (e.status === 401 || e.status === 403)) {

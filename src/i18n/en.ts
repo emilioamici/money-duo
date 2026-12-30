@@ -1021,4 +1021,5 @@ export const EN: Record<string, string> = {
   "Spese di {name}": "{name}'s expenses",
   "Accedi con Google per aprire questo gruppo.": "Sign in with Google to open this group.",
   "Gruppo non trovato o non condiviso in sola lettura.": "Group not found or not shared as read-only.",
+  "Questo gruppo è stato chiuso da chi l'ha creato e non è più accessibile tramite link.": "This group was closed by its creator and is no longer accessible via link.",
 }

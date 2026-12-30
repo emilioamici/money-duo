@@ -279,7 +279,15 @@ function Settings({ id, db, me, owner, commit, onGone }: { id: string; db: Db; m
     if (token && m.email) { await drive.removeShare(token, id, m.email).catch(() => false); await retireOldCodes(id, token) }
     commit((d) => removePerson(d, m.id))
   }
-  const toggleClosed = () => commit((d) => ({ ...d, group: closed ? { ...d.group, closed: undefined } : { ...d.group, closed: true } }))
+  const toggleClosed = () => {
+    const nextClosed = !closed
+    commit((d) => ({ ...d, group: nextClosed ? { ...d.group, closed: true } : { ...d.group, closed: undefined } }))
+    const token = engine.currentToken()
+    if (owner && token) {
+      if (nextClosed) void drive.unshareAnyone(token, id).catch(() => {})
+      else if (db.group?.quick) void drive.shareAnyoneRead(token, id).catch(() => {})
+    }
+  }
   const [editing, setEditing] = useState(false)
   const archived = !!getGroups().find((g) => g.id === id)?.archived
   // archiviare: il gruppo passa tra i «gruppi vecchi» di questo dispositivo (per gli altri non cambia nulla)
@@ -383,7 +391,7 @@ function EditGroupSheet({ db, commit, onClose }: { db: Db; commit: (fn: (d: Db) 
     commit((d) => ({
       ...d,
       family: { name: name.trim(), updatedAt: now },
-      group: { ...(d.group?.closed ? { closed: true } : {}), ...(d.group?.simplify ? { simplify: true } : {}), ...(icon ? { icon } : {}), ...(start ? { startsAt: start } : {}), ...(end ? { endsAt: end } : {}) },
+      group: { ...d.group, icon: icon || undefined, startsAt: start || undefined, endsAt: end || undefined },
     }))
     onClose()
   }
