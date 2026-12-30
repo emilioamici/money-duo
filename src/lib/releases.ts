@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.27', date: '2026-12-30',
+    it: [
+      'In «Nuova transazione», sotto i tag, ora puoi selezionare uno dei tuoi gruppi: la spesa viene riportata automaticamente anche in quel gruppo (divisa in parti uguali).',
+    ],
+    en: [
+      'In «New transaction», below tags, you can now pick one of your groups: the expense is automatically added to that group too (split equally).',
+    ],
+  },
+  {
     version: '4.1.26', date: '2026-12-30',
     it: [
       'Chi ha creato un gruppo ora può modificare il nome dei membri dalla sezione Persone nelle impostazioni del gruppo.',

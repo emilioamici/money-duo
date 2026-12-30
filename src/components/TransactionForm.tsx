@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
 import { AlertTriangle, Trash2, Users } from 'lucide-react'
 import type { Transaction, TxType } from '../types'
 import { useApp, type TxFormState } from '../store/AppProvider'
@@ -15,6 +15,10 @@ import { t } from '../i18n'
 import { AmountField } from './AmountField'
 import { evalAmount } from '../lib/calcExpr'
 import { voucherError, voucherUnit } from '../lib/vouchers'
+import { getGroups, subscribeGroups } from '../groups/registry'
+import { groupSync } from '../groups/sync'
+import { buildExpense, memberByEmail, withLog } from '../groups/model'
+import { engine } from '../sync/engine'
 
 /** Nuova transazione "normale": uscita, entrata o trasferimento. Le spese condivise hanno un form dedicato (Nuovo split). */
 export function TransactionForm({ state, onClose }: { state: TxFormState; onClose: () => void }) {
@@ -61,6 +65,14 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
   const [title, setTitle] = useState(seed.title ?? '')
   const [note, setNote] = useState(seed.note ?? '')
   const [tags, setTags] = useState<string[]>(seed.tags ?? [])
+  const allGroups = useSyncExternalStore(subscribeGroups, getGroups)
+  const eligibleGroups = useMemo(
+    () => allGroups.filter((g) => !g.pending && !g.archived && !g.closed && !groupSync(g.id).getSnapshot().readOnly),
+    [allGroups],
+  )
+  const [groupId, setGroupId] = useState('')
+  const [saving, setSaving] = useState(false)
+  const selectedGroup = eligibleGroups.find((g) => g.id === groupId)
   // chi ha pagato non si sceglie qui: segue il conto (personale = il suo proprietario); si conserva se la transazione ne aveva uno
   const keepPayer = seed.paidBy !== undefined && (!!tx || usable(seed.accountId) === seed.accountId)
   const [paidBy, setPaidBy] = useState<string | null>(keepPayer ? seed.paidBy! : payerFor(startAcc))
@@ -84,22 +96,55 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
   }
   const changeType = (t: TxType) => {
     setType(t)
+    if (t !== 'expense') setGroupId('')
     // passando a «Uscita» in una nuova transazione, un conto non disponibile per i pagamenti cede il posto al primo che lo è
     if (t === 'expense' && !tx && !spendable.some((a) => a.id === accountId) && spendable[0]) pickAccount(spendable[0].id)
     if (t === 'transfer' || (categoryId && db.categories.find((c) => c.id === categoryId)?.type !== t)) setCategoryId(null)
   }
 
-  const save = () => {
+  const save = async () => {
     if (!cents || cents <= 0) return setError(t('Inserisci un importo maggiore di zero.'))
     if (!accountId) return setError(t('Seleziona un conto.'))
     if (type === 'transfer' && (!toAccountId || toAccountId === accountId)) return setError(t('Scegli due conti diversi per il trasferimento.'))
     const voucherErr = checkVouchers()
     if (voucherErr) return setError(voucherErr)
+    const txDate = fromLocalInput(date || toLocalInput(nowIso()))
+    let groupLink = tx?.group
+    if (type === 'expense' && !groupLink && selectedGroup) {
+      const gs = groupSync(selectedGroup.id)
+      if (!gs.getSnapshot().db) {
+        setSaving(true)
+        try { await gs.syncNow() } finally { setSaving(false) }
+      }
+      const snap = gs.getSnapshot()
+      if (!snap.db) return setError(t('Impossibile aprire il gruppo selezionato. Riprova quando sei online.'))
+      if (snap.readOnly) return setError(t('Questo gruppo è in sola lettura.'))
+      const email = engine.getSnapshot().email
+      const gMe = (email ? memberByEmail(snap.db, email) : null) ?? snap.db.members.find((m) => m.active)
+      const participants = snap.db.members.filter((m) => m.active).map((m) => m.id)
+      if (!gMe || participants.length === 0) return setError(t('Nessun membro attivo nel gruppo selezionato.'))
+      const groupTxId = uid()
+      const txTitle = title.trim() || db.categories.find((c) => c.id === categoryId)?.name || t('Transazione')
+      const gTx = buildExpense({
+        id: groupTxId,
+        title: txTitle,
+        amount: cents,
+        date: txDate,
+        payers: [{ member: gMe.id, amount: cents }],
+        participants,
+        splitMode: 'equal',
+        splitValues: null,
+        by: gMe.id,
+      })
+      gs.commit((d) => withLog(d, { ...d, transactions: [...d.transactions, gTx] }, gMe.id))
+      groupLink = { id: selectedGroup.id, name: snap.db.family.name || selectedGroup.name, tx: groupTxId }
+    }
     const next: Transaction = {
-      id: tx?.id ?? uid(), type, amount: cents, date: fromLocalInput(date || toLocalInput(nowIso())), accountId,
+      id: tx?.id ?? uid(), type, amount: cents, date: txDate, accountId,
       toAccountId: type === 'transfer' ? toAccountId : null, categoryId: type === 'transfer' ? null : categoryId,
       title: title.trim(), note: note.trim(), paidBy: type === 'transfer' ? payerFor(accountId) : paidBy,
       participants: [], splitMode: 'equal', splitValues: null, payments: null, tags,
+      ...(groupLink ? { group: groupLink } : {}),
       by: me?.id ?? null, createdAt: tx?.createdAt ?? nowIso(), updatedAt: nowIso(),
     }
     commit((d) => saveTransaction(d, next))
@@ -169,7 +214,28 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
         <TitleRow value={title} onChange={setTitle} placeholder={type === 'transfer' ? t('Es. Quota mensile') : t('Es. Spesa settimanale')} />
         <Row label={t('Note')}><textarea className={`${plain} resize-none`} rows={1} value={note} onChange={(e) => setNote(e.target.value)} /></Row>
         <TagsRow value={tags} onChange={setTags} />
+        {type === 'expense' && (tx?.group || eligibleGroups.length > 0) && (
+          <Row label={t('Gruppo')}>
+            {tx?.group ? (
+              <span className="flex items-center gap-1.5 text-sm font-medium text-ink" data-testid="tx-group-linked">
+                <Users size={15} className="shrink-0 text-brand" />
+                <span className="truncate">{tx.group.name}</span>
+              </span>
+            ) : (
+              <select className={plain} data-testid="tx-group" value={groupId} disabled={saving} onChange={(e) => { setGroupId(e.target.value); setError('') }}>
+                <option value="">{t('Nessuno')}</option>
+                {eligibleGroups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+              </select>
+            )}
+          </Row>
+        )}
       </div>
+
+      {type === 'expense' && !tx?.group && selectedGroup && (
+        <p className="mt-2 text-xs text-muted" data-testid="tx-group-hint">
+          {t('Verrà riportata automaticamente anche in «{name}» (divisa in parti uguali).', { name: selectedGroup.name })}
+        </p>
+      )}
 
       {tx && type === 'expense' && (
         <button type="button" className="btn-soft mt-4 w-full" onClick={toSplit}><Users size={18} />{t('Dividi questa spesa')}</button>
