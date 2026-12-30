@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.25', date: '2026-12-30',
+    it: [
+      'Nell\'elenco delle spese aperto dal link rapido ora sono visibili anche la data (raggruppata per giorno) e la categoria di ogni spesa.',
+    ],
+    en: [
+      'The expenses list opened from a quick link now shows the date (grouped by day) and the category of each expense.',
+    ],
+  },
+  {
     version: '4.1.24', date: '2026-12-30',
     it: [
       'Corretto il link copiato per inviti e gruppi split rapidi: non compare più un punto prima dello slash dopo il dominio.',

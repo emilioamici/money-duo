@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, Eye, Info, Loader2 } from 'lucide-react'
-import type { Db } from '../../types'
+import type { Db, Transaction } from '../../types'
 import { parseDb } from '../../lib/merge'
 import * as drive from '../../sync/drive'
 import { engine } from '../../sync/engine'
+import { groupCategory } from '../../groups/categories'
 import { dateRangeLabel, debtsOf, isGroupDb, totalSpent, totalsOf } from '../../groups/model'
 import { GroupStats } from './GroupStats'
-import { formatMoney } from '../../lib/format'
+import { dayKey, dayParts, formatMoney } from '../../lib/format'
 import { AppInfoContent } from '../AppInfo'
 import { GroupAvatar, MemberAvatar, Segmented, Sheet } from '../ui'
 import { locale, t } from '../../i18n'
@@ -51,6 +52,17 @@ export function QuickGroupViewer({ id, onClose }: { id: string; onClose: () => v
   }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const nameOf = (mid: string | null | undefined) => db?.members.find((m) => m.id === mid)?.name ?? '?'
+  const days = useMemo(() => {
+    if (!db) return []
+    const map = new Map<string, Transaction[]>()
+    for (const tx of [...db.transactions].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.createdAt < b.createdAt ? 1 : -1))) {
+      const k = dayKey(tx.date)
+      const list = map.get(k)
+      if (list) list.push(tx)
+      else map.set(k, [tx])
+    }
+    return [...map.entries()]
+  }, [db])
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col bg-bg">
@@ -136,27 +148,51 @@ export function QuickGroupViewer({ id, onClose }: { id: string; onClose: () => v
               </>
             )}
             {tab === 'spese' && (
-              <div className="card divide-y divide-line/50 overflow-hidden">
-                {db.transactions.filter((x) => x.type === 'expense').length === 0 ? (
-                  <p className="p-6 text-center text-sm text-muted">{t('Nessuna spesa')}</p>
-                ) : (
-                  db.transactions.map((tx) => (
-                    <div key={tx.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-semibold">{tx.title}</p>
-                        <p className="truncate text-xs text-muted">
-                          {tx.type === 'transfer'
-                            ? t('Pagamento tra persone')
-                            : tx.paidBy
-                              ? t('Pagata da {name} · divisa tra {n}', { name: nameOf(tx.paidBy), n: tx.participants.length })
-                              : t('Pagata da più persone · divisa tra {n}', { n: tx.participants.length })}
-                        </p>
-                      </div>
-                      <b className={`shrink-0 tabular-nums ${tx.type === 'transfer' ? 'text-trf' : 'text-exp'}`}>{formatMoney(tx.amount)}</b>
-                    </div>
-                  ))
-                )}
-              </div>
+              days.length === 0 ? (
+                <div className="card p-6 text-center text-sm text-muted">{t('Nessuna spesa')}</div>
+              ) : (
+                days.map(([k, list]) => {
+                  const p = dayParts(k)
+                  return (
+                    <section key={k} className="card overflow-hidden" data-testid="quick-day-card">
+                      <header className="flex items-center gap-2 border-b border-line/60 bg-line/20 px-4 py-1.5" data-testid="quick-day-header">
+                        <span className="text-xl font-bold leading-none tabular-nums">{p.day}</span>
+                        <span className="rounded bg-line px-1.5 py-0.5 text-[11px] font-semibold leading-none text-muted">{p.weekday}</span>
+                        <span className="text-[11px] text-muted">{p.monthYear}</span>
+                      </header>
+                      <ul className="divide-y divide-line/50">
+                        {list.map((tx) => {
+                          const settle = tx.type === 'transfer'
+                          const from = settle ? db.accounts.find((a) => a.id === tx.accountId)?.members[0] : tx.paidBy
+                          const to = settle ? db.accounts.find((a) => a.id === tx.toAccountId)?.members[0] : null
+                          const cat = groupCategory(tx.categoryId)
+                          return (
+                            <li key={tx.id} className="flex items-center gap-3 px-4 py-3 text-sm" data-testid="quick-expense-row">
+                              {cat && (
+                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand" data-testid="quick-expense-cat-icon" title={cat.label()}>
+                                  <cat.icon size={17} />
+                                </span>
+                              )}
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate font-semibold">{settle ? t('{a} ha pagato {b}', { a: nameOf(from), b: nameOf(to) }) : tx.title}</p>
+                                <p className="truncate text-xs text-muted">
+                                  {cat && <span className="font-medium text-ink/80" data-testid="quick-expense-cat">{cat.label()} · </span>}
+                                  {settle
+                                    ? t('Pagamento tra persone')
+                                    : tx.paidBy
+                                      ? t('Pagata da {name} · divisa tra {n}', { name: nameOf(tx.paidBy), n: tx.participants.length })
+                                      : t('Pagata da più persone · divisa tra {n}', { n: tx.participants.length })}
+                                </p>
+                              </div>
+                              <b className={`shrink-0 tabular-nums ${settle ? 'text-trf' : 'text-exp'}`}>{formatMoney(tx.amount)}</b>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    </section>
+                  )
+                })
+              )
             )}
             {tab === 'statistiche' && <GroupStats db={db} />}
           </div>
