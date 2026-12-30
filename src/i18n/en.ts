@@ -1020,4 +1020,5 @@ export const EN: Record<string, string> = {
   "Quota a testa": "Share per person",
   "Spese di {name}": "{name}'s expenses",
   "Accedi con Google per aprire questo gruppo.": "Sign in with Google to open this group.",
+  "Gruppo non trovato o non condiviso in sola lettura.": "Group not found or not shared as read-only.",
 }
