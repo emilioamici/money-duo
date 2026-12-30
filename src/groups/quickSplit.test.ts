@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseDb } from '../lib/merge'
 import { downloadPublic, downloadShared, DriveError, unshareAnyone } from '../sync/drive'
 import { parseQuickSplitHash } from '../sync/invite'
-import { createQuickGroupDb, debtsOf, totalSpent, totalsOf } from './model'
+import { accountIdOf, createQuickGroupDb, debtsOf, renamePerson, totalSpent, totalsOf } from './model'
 
 describe('gruppo split rapido', () => {
   afterEach(() => {
@@ -85,5 +85,17 @@ describe('gruppo split rapido', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(fetchMock.mock.calls[1][0]).toContain('/permissions/p-any')
     expect(fetchMock.mock.calls[1][1]).toMatchObject({ method: 'DELETE' })
+  })
+
+  it('renamePerson aggiorna sia il nome del membro che il relativo conto split e ignora nomi vuoti', () => {
+    const db = createQuickGroupDb('Cena', { name: 'Anna', email: 'anna@example.com' }, [
+      { name: 'Anna', paid: 2000 },
+      { name: 'Luca', paid: 0 },
+    ])
+    const lucaId = db.members[1].id
+    const updated = renamePerson(db, lucaId, '  Lorenzo  ')
+    expect(updated.members.find((m) => m.id === lucaId)?.name).toBe('Lorenzo')
+    expect(updated.accounts.find((a) => a.id === accountIdOf(lucaId))?.name).toBe('Lorenzo')
+    expect(renamePerson(updated, lucaId, '   ')).toBe(updated)
   })
 })

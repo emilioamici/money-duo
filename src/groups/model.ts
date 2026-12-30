@@ -144,6 +144,21 @@ export function removePerson(db: Db, id: string): Db {
   return { ...db, members: db.members.map((m) => (m.id === id ? { ...m, active: false, updatedAt: now } : m)) }
 }
 
+/** Rinomina una persona del gruppo e il relativo conto split (ignora nomi vuoti). */
+export function renamePerson(db: Db, id: string, name: string): Db {
+  const clean = name.trim()
+  if (!clean) return db
+  const target = db.members.find((m) => m.id === id)
+  if (!target || target.name === clean) return db
+  const now = nowIso()
+  const accId = accountIdOf(id)
+  return {
+    ...db,
+    members: db.members.map((m) => (m.id === id ? { ...m, name: clean, updatedAt: now } : m)),
+    accounts: db.accounts.map((a) => (a.id === accId ? { ...a, name: clean, updatedAt: now } : a)),
+  }
+}
+
 export interface ExpenseInput {
   title: string
   /** centesimi, > 0 */
