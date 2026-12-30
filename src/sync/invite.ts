@@ -7,7 +7,10 @@ const KEY = 'moneyduo:joinId'
 const OLD_KEYS = 'moneyduo:joinKeys' // chiavi dei codici famiglia, tolti nella 4.1.8
 const ID = /^[\w-]{10,100}$/
 
-export const inviteLink = (fileId: string): string => `${window.location.origin}${import.meta.env.BASE_URL}#join=${fileId}`
+/** Base assoluta dell'app senza il `.` di `import.meta.env.BASE_URL` (che con `base: './'` produrrebbe `https://dominio./`). */
+const appBase = (): string => new URL('./', `${window.location.origin}${window.location.pathname || '/'}`).href
+
+export const inviteLink = (fileId: string): string => `${appBase()}#join=${fileId}`
 
 /** All'apertura: se l'indirizzo contiene un invito lo si ricorda (sopravvive al giro su Google) e lo si toglie dalla barra. */
 export function consumeInviteFromUrl(): boolean {
@@ -29,7 +32,7 @@ export function setPendingInvite(id: string): void { try { if (ID.test(id)) loca
 export function clearInvite(): void { try { localStorage.removeItem(KEY) } catch { /* noop */ } }
 
 /** Link di sola lettura per un gruppo split rapido: `…/#split=<ID del file su Drive>`. */
-export const quickSplitLink = (fileId: string): string => `${window.location.origin}${import.meta.env.BASE_URL}#split=${fileId}`
+export const quickSplitLink = (fileId: string): string => `${appBase()}#split=${fileId}`
 
 /** Estrae l'ID del gruppo split rapido da un hash `#split=<fileId>`, se valido. */
 export function parseQuickSplitHash(hash: string): string | null {
