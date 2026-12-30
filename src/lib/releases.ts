@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.24', date: '2026-12-30',
+    it: [
+      'Corretto il link copiato per inviti e gruppi split rapidi: non compare più un punto prima dello slash dopo il dominio.',
+    ],
+    en: [
+      'Fixed the copied link for invites and quick split groups: there is no longer a dot before the slash after the domain.',
+    ],
+  },
+  {
     version: '4.1.23', date: '2026-12-30',
     it: ['Il link di un gruppo rapido non chiede più di accedere con Google: chi lo riceve vede il gruppo in sola lettura.'],
     en: ['A quick group\'s link no longer asks you to sign in with Google: whoever receives it sees the group as read-only.'],

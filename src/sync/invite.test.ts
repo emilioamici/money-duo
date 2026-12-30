@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { clearInvite, consumeInviteFromUrl, inviteLink, pendingInvite } from './invite'
+import { clearInvite, consumeInviteFromUrl, inviteLink, pendingInvite, quickSplitLink } from './invite'
 
 const store = new Map<string, string>()
 let hash = ''
@@ -27,8 +27,12 @@ describe('link nell\'email d\'invito', () => {
     expect(consumeInviteFromUrl()).toBe(true)
     expect(pendingInvite()).toBeNull()
   })
-  it('il link contiene solo l\'ID del file', () => {
-    expect(inviteLink('ABCDEFGHIJK')).toMatch(/^https:\/\/utente\.github\.io\/.*#join=ABCDEFGHIJK$/)
+  it('il link contiene solo l\'ID del file senza punti prima dello slash', () => {
+    expect(inviteLink('ABCDEFGHIJK')).toBe('https://utente.github.io/money-duo/#join=ABCDEFGHIJK')
+    expect(quickSplitLink('ABCDEFGHIJK')).toBe('https://utente.github.io/money-duo/#split=ABCDEFGHIJK')
+    vi.stubGlobal('window', { location: { origin: 'https://money-duo.duoapps.it', pathname: '/', search: '', get hash() { return hash } } })
+    expect(inviteLink('ABCDEFGHIJK')).toBe('https://money-duo.duoapps.it/#join=ABCDEFGHIJK')
+    expect(quickSplitLink('ABCDEFGHIJK')).toBe('https://money-duo.duoapps.it/#split=ABCDEFGHIJK')
   })
   it('un link di prima, con la chiave, vale come invito ma la chiave si ignora e quelle salvate si cancellano', () => {
     store.set('moneyduo:joinKeys', '{"a":"b"}')
