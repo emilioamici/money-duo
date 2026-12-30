@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Archive, ArrowLeft, BarChart3, Camera, Check, Cloud, CloudAlert, CloudOff, Copy, Eye, History, Link2, Loader2, LogOut, MessageCircle, Pencil, Plus, Settings as GearIcon, Settings2, Trash2, UserPlus, Users, Wallet } from 'lucide-react'
+import { Archive, ArrowLeft, BarChart3, Camera, Check, Cloud, CloudAlert, CloudOff, Eye, History, Loader2, LogOut, MessageCircle, Pencil, Plus, Settings as GearIcon, Settings2, Share2, Trash2, UserPlus, Users, Wallet } from 'lucide-react'
 import type { Db, Member, Transaction } from '../../types'
 import { dayKey, dayParts, formatMoney, parseAmount, centsToInput } from '../../lib/format'
 import { engine } from '../../sync/engine'
@@ -49,7 +49,6 @@ export function GroupScreen({ id, onBack, embedded = false, initialShareMsg }: {
   const closed = db ? isClosed(db) : false
   const readOnly = !!state.readOnly
   const canEdit = !!me && !readOnly
-  const isQuick = !!db?.group?.quick
   const copyQuickLink = async () => {
     const link = quickSplitLink(id)
     try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { window.prompt(t('Copia link'), link) }
@@ -57,10 +56,11 @@ export function GroupScreen({ id, onBack, embedded = false, initialShareMsg }: {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
-      {/* riga in alto: indietro, a destra impostazioni (ingranaggio) e stato della sincronizzazione; il titolo sta sotto, su tutta la larghezza, così si legge per intero */}
+      {/* riga in alto: indietro, a destra condivisione link, impostazioni (ingranaggio) e stato della sincronizzazione; il titolo sta sotto, su tutta la larghezza, così si legge per intero */}
       <div className="top-app-bar flex items-center gap-2 px-4 pb-2 pt-safe">
         <button className="tool-btn" aria-label={t('Torna ai gruppi')} data-testid="group-back" onClick={onBack}><ArrowLeft size={22} /></button>
         <span className="flex-1" />
+        <button className={`tool-btn ${copied ? 'text-inc' : ''}`} aria-label={copied ? t('Copiato') : t('Copia link')} title={t('Link sola lettura per chiunque')} data-testid="quick-copy-link" onClick={() => void copyQuickLink()}>{copied ? <Check size={20} /> : <Share2 size={20} />}</button>
         <button className={`tool-btn ${tab === 'impostazioni' ? 'pill-on' : ''}`} aria-label={t('Impostazioni')} aria-pressed={tab === 'impostazioni'} data-testid="seg-impostazioni" onClick={() => setTab(tab === 'impostazioni' ? 'spese' : 'impostazioni')}><GearIcon size={22} /></button>
         <button className={`flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[11px] font-semibold ${st.cls}`} onClick={syncNow}>{st.icon}{t(st.label)}</button>
       </div>
@@ -72,14 +72,7 @@ export function GroupScreen({ id, onBack, embedded = false, initialShareMsg }: {
             {db && dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale()) && <p className="text-sm text-muted" data-testid="group-dates">{dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale())}</p>}
           </div>
         </div>
-        {isQuick && (
-          <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-surface-container-low px-3 py-2 text-xs" data-testid="quick-share-bar">
-            <span className="flex min-w-0 items-center gap-1.5 text-muted"><Link2 size={14} className="shrink-0 text-brand" /><span className="truncate">{t('Link sola lettura per chiunque')}</span></span>
-            <button type="button" className="btn-soft shrink-0 !px-3 !py-1.5 !text-xs" data-testid="quick-copy-link" onClick={() => void copyQuickLink()}>
-              {copied ? <Check size={14} /> : <Copy size={14} />}{copied ? t('Copiato') : t('Copia link')}
-            </button>
-          </div>
-        )}
+        {copied && <p className="mt-2 rounded-xl bg-inc/15 px-3 py-1.5 text-xs font-medium text-inc" data-testid="quick-copy-toast">{t('Copiato')}</p>}
         {initialShareMsg && <p className="mt-2 rounded-xl bg-warn/15 p-2.5 text-xs text-warn">{initialShareMsg}</p>}
       </div>
       {/* Spese, Saldi e Statistiche: selettore a segmenti con la «lente» di vetro (Impostazioni si apre dall'ingranaggio) */}
