@@ -1023,4 +1023,6 @@ export const EN: Record<string, string> = {
   "Manca la chiave API di Google nella configurazione dell'app.": "The app's configuration is missing the Google API key.",
   "Gruppo non trovato o non condiviso in sola lettura.": "Group not found or not shared as read-only.",
   "Questo gruppo è stato chiuso da chi l'ha creato e non è più accessibile tramite link.": "This group was closed by its creator and is no longer accessible via link.",
+  "Modifica nome": "Edit name",
+  "Modifica nome di {name}": "Edit {name}'s name",
 }

@@ -10,7 +10,7 @@ import { useAppIfAny } from '../../store/AppProvider'
 import { forgetGroupSync, useGroup, type GroupStatus } from '../../groups/sync'
 import { shrinkToGroupIcon } from '../../lib/groupIcon'
 import { getGroups, markLeft, removeGroup, updateGroup } from '../../groups/registry'
-import { addPerson, buildSettlement, withLog, canDeleteGroup, dateRangeLabel, debtsOf, isClosed, memberByEmail, removePerson, totalSpent, totalsOf } from '../../groups/model'
+import { addPerson, buildSettlement, withLog, canDeleteGroup, dateRangeLabel, debtsOf, isClosed, memberByEmail, removePerson, renamePerson, totalSpent, totalsOf } from '../../groups/model'
 import { GroupExpenseForm } from './GroupExpenseForm'
 import { GroupHistory } from './GroupHistory'
 import { GroupStats } from './GroupStats'
@@ -289,6 +289,16 @@ function Settings({ id, db, me, owner, commit, onGone }: { id: string; db: Db; m
     }
   }
   const [editing, setEditing] = useState(false)
+  const [renaming, setRenaming] = useState<Member | null>(null)
+  const [renameVal, setRenameVal] = useState('')
+  const openRename = (m: Member) => { setRenaming(m); setRenameVal(m.name) }
+  const saveRename = () => {
+    if (!renaming) return
+    const clean = renameVal.trim()
+    if (!clean) return
+    commit((d) => renamePerson(d, renaming.id, clean))
+    setRenaming(null)
+  }
   const archived = !!getGroups().find((g) => g.id === id)?.archived
   // archiviare: il gruppo passa tra i «gruppi vecchi» di questo dispositivo (per gli altri non cambia nulla)
   const archive = () => { updateGroup(id, { archived: !archived }); onGone() }
@@ -317,12 +327,20 @@ function Settings({ id, db, me, owner, commit, onGone }: { id: string; db: Db; m
             <li key={m.id} className="flex items-center gap-3 py-2" data-testid="gx-person">
               <MemberAvatar name={m.name} color={m.color} size={32} />
               <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{m.name}{me?.id === m.id ? ' ' + t('(tu)') : ''}</span><span className="block truncate text-xs text-muted">{m.email}{!m.joinedAt ? ' · ' + t('invitato') : m.guest ? ' · ' + t('ospite') : ''}</span></span>
+              {owner && <button className="icon-btn text-muted" data-testid="gx-person-edit" aria-label={t('Modifica nome di {name}', { name: m.name })} onClick={() => openRename(m)}><Pencil size={16} /></button>}
               {owner && me?.id !== m.id && <button className="icon-btn text-muted" aria-label={t('Togli {name}', { name: m.name })} onClick={() => void remove(m)}><Trash2 size={16} /></button>}
             </li>
           ))}
         </ul>
         {me && <PaypalRow key={me.id + (me.paypal ?? '')} handle={me.paypal ?? ''} onSave={(h) => commit((d) => ({ ...d, members: d.members.map((x) => (x.id === me.id ? { ...x, paypal: h, updatedAt: nowIso() } : x)) }))} />}
       </Accordion>
+      {renaming && (
+        <Sheet open onClose={() => setRenaming(null)} title={t('Modifica nome')} onSave={saveRename}>
+          <Field label={t('Nome')}>
+            <input className="input" autoFocus data-testid="gx-person-name-input" value={renameVal} onChange={(e) => setRenameVal(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveRename() }} />
+          </Field>
+        </Sheet>
+      )}
 
       {owner && !closed && (
         <Accordion title={t('Invita')} icon={<UserPlus size={20} />} open={open.invite} onToggle={() => flip('invite')} summary={t('Con la loro email Google')}>

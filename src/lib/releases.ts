@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.26', date: '2026-12-30',
+    it: [
+      'Chi ha creato un gruppo ora può modificare il nome dei membri dalla sezione Persone nelle impostazioni del gruppo.',
+    ],
+    en: [
+      'The group creator can now edit members\' names from the People section in group settings.',
+    ],
+  },
+  {
     version: '4.1.25', date: '2026-12-30',
     it: [
       'Nell\'elenco delle spese aperto dal link rapido ora sono visibili anche la data (raggruppata per giorno) e la categoria di ogni spesa.',
