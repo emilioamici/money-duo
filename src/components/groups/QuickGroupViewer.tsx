@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Eye, Loader2 } from 'lucide-react'
+import { ArrowLeft, Eye, Info, Loader2 } from 'lucide-react'
 import type { Db } from '../../types'
 import { parseDb } from '../../lib/merge'
 import * as drive from '../../sync/drive'
@@ -7,7 +7,8 @@ import { engine } from '../../sync/engine'
 import { dateRangeLabel, debtsOf, isGroupDb, totalSpent, totalsOf } from '../../groups/model'
 import { GroupStats } from './GroupStats'
 import { formatMoney } from '../../lib/format'
-import { GroupAvatar, MemberAvatar, Segmented } from '../ui'
+import { AppInfoContent } from '../AppInfo'
+import { GroupAvatar, MemberAvatar, Segmented, Sheet } from '../ui'
 import { locale, t } from '../../i18n'
 
 type Tab = 'spese' | 'saldi' | 'statistiche'
@@ -19,6 +20,7 @@ export function QuickGroupViewer({ id, onClose }: { id: string; onClose: () => v
   const [authDetail, setAuthDetail] = useState('')
   const [needAuth, setNeedAuth] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [infoOpen, setInfoOpen] = useState(false)
   const [tab, setTab] = useState<Tab>('saldi')
 
   const load = async () => {
@@ -66,6 +68,9 @@ export function QuickGroupViewer({ id, onClose }: { id: string; onClose: () => v
       <div className="top-app-bar flex items-center gap-2 px-4 pb-2 pt-safe">
         <button className="tool-btn" aria-label={t('Chiudi')} onClick={onClose}><ArrowLeft size={22} /></button>
         <span className="flex-1" />
+        <button type="button" className="btn-soft shrink-0 !gap-1 !px-2.5 !py-1 !text-[11px]" data-testid="quick-info-btn" onClick={() => setInfoOpen(true)}>
+          <Info size={13} />{t('Info App')}
+        </button>
         <span className="inline-flex items-center gap-1 rounded-full bg-line/60 px-2.5 py-1 text-[11px] font-semibold text-muted" data-testid="quick-readonly-badge">
           <Eye size={13} />{t('Sola lettura')}
         </span>
@@ -172,6 +177,11 @@ export function QuickGroupViewer({ id, onClose }: { id: string; onClose: () => v
           </div>
         </>
       ) : null}
+      {infoOpen && (
+        <Sheet open onClose={() => setInfoOpen(false)} title={t('Info sull’app')}>
+          <AppInfoContent hideTour />
+        </Sheet>
+      )}
     </div>
   )
 }
