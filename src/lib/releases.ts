@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.28', date: '2026-12-30',
+    it: [
+      'In «Nuova transazione» il gruppo ora si sceglie da una griglia con le icone, con lo stesso stile di Conti e Categorie.',
+    ],
+    en: [
+      'In «New transaction», the group is now chosen from a grid with icons, matching the style of Accounts and Categories.',
+    ],
+  },
+  {
     version: '4.1.27', date: '2026-12-30',
     it: [
       'In «Nuova transazione», sotto i tag, ora puoi selezionare uno dei tuoi gruppi: la spesa viene riportata automaticamente anche in quel gruppo (divisa in parti uguali).',

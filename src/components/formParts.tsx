@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ChevronDown, ChevronRight, Plus, X } from 'lucide-react'
 import type { Account } from '../types'
+import type { KnownGroup } from '../groups/registry'
 import { useApp } from '../store/AppProvider'
 import { allTags, childCategories, normalizeTag, titleSuggestions, topCategories } from '../lib/calc'
-import { CatBubble, Sheet } from './ui'
+import { CatBubble, GroupAvatar, Sheet } from './ui'
 import { AccountBadge } from './AccountBadge'
 import { lang, t } from '../i18n'
 
@@ -277,6 +278,87 @@ export function AccountRow({ label, accounts, value, onChange, nameOf, title, em
       </Row>
       {open && (
         <AccountSheet title={title ?? label} accounts={accounts} value={value} nameOf={nameOf} emptyLabel={emptyLabel}
+          onChange={onChange} onClose={() => setOpen(false)} />
+      )}
+    </>
+  )
+}
+
+/** Griglia di scelta del gruppo con icona/avatar (stesso stile di `AccountPicker` e `CategoryPicker`). */
+export function GroupPicker({ groups, value, onChange, emptyLabel }: {
+  groups: KnownGroup[]
+  value: string
+  onChange: (id: string) => void
+  emptyLabel?: string
+}) {
+  return (
+    <div>
+      <div className="grid grid-cols-3 gap-1.5" role="listbox" aria-label={t('Gruppo')}>
+        {groups.map((g) => {
+          const on = g.id === value
+          return (
+            <button key={g.id} type="button" role="option" aria-selected={on} data-testid="group-option" onClick={() => onChange(g.id)}
+              className={`flex min-h-[4.25rem] flex-col items-center justify-center gap-1 rounded-xl bg-[var(--md-sys-color-surface-container-highest)] px-1.5 py-2 text-center transition state-layer ${on ? 'font-semibold text-brand ring-1 ring-brand/40' : ''}`}>
+              <GroupAvatar name={g.name} icon={g.icon} size={28} />
+              <span className="max-w-full truncate text-xs leading-tight">{g.name}</span>
+            </button>
+          )
+        })}
+      </div>
+      {emptyLabel && value && (
+        <button type="button" data-testid="group-option-empty" className="btn-ghost mt-3 w-full !text-xs" onClick={() => onChange('')}>
+          {emptyLabel}
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** Finestra di scelta del gruppo: si chiude da sola appena si sceglie. */
+export function GroupSheet({ title, groups, value, onChange, onClose, emptyLabel }: {
+  title: string
+  groups: KnownGroup[]
+  value: string
+  onChange: (id: string) => void
+  onClose: () => void
+  emptyLabel?: string
+}) {
+  return (
+    <Sheet open onClose={onClose} title={title}>
+      <GroupPicker groups={groups} value={value} emptyLabel={emptyLabel} onChange={(id) => { onChange(id); onClose() }} />
+    </Sheet>
+  )
+}
+
+/** Riga «Gruppo» dentro `.form-list`: mostra icona e nome del gruppo scelto e apre `GroupSheet`. */
+export function GroupRow({ label = t('Gruppo'), groups, value, onChange, emptyLabel = t('Nessuno'), testId = 'tx-group', disabled }: {
+  label?: string
+  groups: KnownGroup[]
+  value: string
+  onChange: (id: string) => void
+  emptyLabel?: string
+  testId?: string
+  disabled?: boolean
+}) {
+  const [open, setOpen] = useState(false)
+  const grp = groups.find((g) => g.id === value)
+  return (
+    <>
+      <Row label={label} onClick={() => { if (!disabled) setOpen(true) }}>
+        <span className={`flex items-center gap-2 py-1.5 text-[15px] ${disabled ? 'opacity-50' : ''}`} data-testid={testId}>
+          {grp ? (
+            <>
+              <GroupAvatar name={grp.name} icon={grp.icon} size={24} />
+              <span className="min-w-0 flex-1 truncate">{grp.name}</span>
+            </>
+          ) : (
+            <span className="flex-1 text-muted/70">{emptyLabel}</span>
+          )}
+          <ChevronRight size={16} className="shrink-0 text-muted" />
+        </span>
+      </Row>
+      {open && (
+        <GroupSheet title={label} groups={groups} value={value} emptyLabel={emptyLabel}
           onChange={onChange} onClose={() => setOpen(false)} />
       )}
     </>

@@ -6,11 +6,11 @@ import { accountById, accountMemberIds, payableAccounts, sortedAccounts, visible
 import { centsToInput, fromLocalInput, toLocalInput } from '../lib/format'
 import { nowIso, uid } from '../lib/ids'
 import { deleteTransaction, saveTransaction } from '../lib/mutations'
-import { Segmented, Sheet } from './ui'
+import { GroupAvatar, Segmented, Sheet } from './ui'
 import { ask } from './dialogs'
 import { WalletTag } from './WalletBadge'
 import { TxFooterActions } from './txActions'
-import { AccountRow, CategoryRow, Row, TagsRow, TitleRow, plain } from './formParts'
+import { AccountRow, CategoryRow, GroupRow, Row, TagsRow, TitleRow, plain } from './formParts'
 import { t } from '../i18n'
 import { AmountField } from './AmountField'
 import { evalAmount } from '../lib/calcExpr'
@@ -215,19 +215,16 @@ export function TransactionForm({ state, onClose }: { state: TxFormState; onClos
         <Row label={t('Note')}><textarea className={`${plain} resize-none`} rows={1} value={note} onChange={(e) => setNote(e.target.value)} /></Row>
         <TagsRow value={tags} onChange={setTags} />
         {type === 'expense' && (tx?.group || eligibleGroups.length > 0) && (
-          <Row label={t('Gruppo')}>
-            {tx?.group ? (
-              <span className="flex items-center gap-1.5 text-sm font-medium text-ink" data-testid="tx-group-linked">
-                <Users size={15} className="shrink-0 text-brand" />
-                <span className="truncate">{tx.group.name}</span>
+          tx?.group ? (
+            <Row label={t('Gruppo')}>
+              <span className="flex items-center gap-2 py-1.5 text-[15px]" data-testid="tx-group-linked">
+                <GroupAvatar name={tx.group.name} icon={allGroups.find((g) => g.id === tx.group!.id)?.icon} size={24} />
+                <span className="min-w-0 flex-1 truncate">{tx.group.name}</span>
               </span>
-            ) : (
-              <select className={plain} data-testid="tx-group" value={groupId} disabled={saving} onChange={(e) => { setGroupId(e.target.value); setError('') }}>
-                <option value="">{t('Nessuno')}</option>
-                {eligibleGroups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
-              </select>
-            )}
-          </Row>
+            </Row>
+          ) : (
+            <GroupRow groups={eligibleGroups} value={groupId} disabled={saving} onChange={(id) => { setGroupId(id); setError('') }} />
+          )
         )}
       </div>
 
