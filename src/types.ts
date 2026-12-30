@@ -220,6 +220,8 @@ export interface GroupInfo {
   endsAt?: string
   /** «Semplifica debiti»: i saldi si riducono al minor numero di pagamenti. Lo decide il creatore. */
   simplify?: boolean
+  /** gruppo split rapido: accessibile in sola lettura da chiunque abbia il link, modificabile solo dal creatore */
+  quick?: boolean
   /** foto-icona del gruppo (JPEG piccolo in data URL, vedi `src/lib/groupIcon.ts`); la UI la mostra rotonda */
   icon?: string
   /** cronologia delle modifiche alle spese (le ultime), per capire chi ha cambiato cosa */

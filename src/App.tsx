@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
-import { ListChecks, PieChart, Plus, Receipt, Settings, Star, Users, Wallet } from 'lucide-react'
+import { ListChecks, PieChart, Plus, Receipt, Settings, Star, Users, Wallet, Zap } from 'lucide-react'
 import { AppProvider, useApp } from './store/AppProvider'
 import { DialogHost } from './components/dialogs'
 import { WhatsNewAuto } from './components/WhatsNew'
@@ -18,11 +18,13 @@ import { HomePage } from './pages/HomePage'
 import { Gate } from './components/Gate'
 import { MemberBalances } from './components/MemberBalances'
 import { getGroups, subscribeGroups } from './groups/registry'
+import { parseQuickSplitHash } from './sync/invite'
 
 const StatsPage = lazy(() => import('./pages/StatsPage').then((r) => ({ default: r.StatsPage })))
 const AccountsPage = lazy(() => import('./pages/AccountsPage').then((r) => ({ default: r.AccountsPage })))
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((r) => ({ default: r.SettingsPage })))
 const GroupsHome = lazy(() => import('./components/groups/GroupsHome').then((r) => ({ default: r.GroupsHome })))
+const QuickGroupViewer = lazy(() => import('./components/groups/QuickGroupViewer').then((r) => ({ default: r.QuickGroupViewer })))
 import { useInviteToGroup } from './groups/invite'
 import { IdentityGuard } from './components/IdentityGuard'
 import { NotificationCenter, NotificationToast } from './components/Notifications'
@@ -44,7 +46,11 @@ function Shell() {
   const { txForm, openTx, openSplit, closeTx, db, me } = useApp()
   const [fabOpen, setFabOpen] = useState(false)
   const [favOpen, setFavOpen] = useState(false)
+  const [groupOpen, setGroupOpen] = useState(false)
+  const [newAccountReq, setNewAccountReq] = useState(0)
+  const [groupAction, setGroupAction] = useState<'new' | 'quick' | null>(null)
   const [tab, setTab] = useState<Tab>('home')
+  useEffect(() => { setFabOpen(false); setNewAccountReq(0); setGroupAction(null) }, [tab])
   const syncRef = useRef<HTMLDivElement>(null)
   const [syncReq, setSyncReq] = useState(0)
   const [tour, setTour] = useState(false)
@@ -131,8 +137,8 @@ function Shell() {
             <Suspense fallback={<div className="py-12" aria-hidden />}>
               {tab === 'home' && <HomePage onOpenSync={goSync} onOpenSettings={() => setTab('settings')} />}
               {tab === 'stats' && <StatsPage />}
-              {tab === 'accounts' && <AccountsPage />}
-              {tab === 'groups' && <GroupsHome embedded top={<MemberBalances />} hideKeys={db.members.filter((x) => x.id !== me?.id && x.email).map((x) => x.email!.trim().toLowerCase())} />}
+              {tab === 'accounts' && <AccountsPage openNew={newAccountReq} onNewOpened={() => setNewAccountReq(0)} />}
+              {tab === 'groups' && <GroupsHome embedded onOpenChange={setGroupOpen} openMode={groupAction} onModeOpened={() => setGroupAction(null)} top={<MemberBalances />} hideKeys={db.members.filter((x) => x.id !== me?.id && x.email).map((x) => x.email!.trim().toLowerCase())} />}
               {tab === 'settings' && <SettingsPage syncRef={syncRef} openSync={syncReq} onBack={() => setTab('home')} />}
             </Suspense>
           </m.div>
@@ -140,31 +146,58 @@ function Shell() {
       </main>
 
       <AnimatePresence>
-        {fabOpen && <m.div className="md-scrim fixed inset-0 z-20 md:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} onClick={() => setFabOpen(false)} />}
+        {fabOpen && (tab === 'home' || tab === 'stats' || (tab === 'groups' && !groupOpen)) && (
+          <m.div className="md-scrim fixed inset-0 z-20 md:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} onClick={() => setFabOpen(false)} />
+        )}
       </AnimatePresence>
-      {/* FAB menu (come in Meal Duo, M3 Expressive): pillole compatte con molla SPATIAL_FAST e scrim sfumato */}
-      <div className={`fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] fab-stack right-4 z-30 flex-col items-end gap-2.5 md:hidden ${tab === 'groups' ? 'hidden' : 'flex'}`}>
-        <AnimatePresence>
-          {fabOpen && (
-            <m.div key="fab-menu" role="menu" aria-label={t('Cosa vuoi aggiungere?')} className="flex flex-col items-end gap-2.5">
-              {([
-                [t('Preferiti'), <Star size={20} />, () => setFavOpen(true)],
-                [t('Nuovo split'), <Users size={20} />, () => openSplit()],
-                [t('Nuova transazione'), <Receipt size={20} />, () => openTx()],
-              ] as const).map(([label, icon, run], i) => (
-                <m.button key={label} type="button" role="menuitem" onClick={() => { setFabOpen(false); run() }} className="fab-menu-item"
-                  initial={{ opacity: 0, y: 10, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.92 }}
-                  transition={{ type: 'spring', stiffness: 800, damping: 2 * 0.6 * Math.sqrt(800), delay: (2 - i) * 0.03 }}>
-                  {icon}{label}
-                </m.button>
-              ))}
-            </m.div>
+      {/* FAB contestuale:
+          - Transazioni / Statistiche: menu (Preferiti, Nuovo split, Nuova transazione)
+          - Conti: apre subito «Nuovo conto»
+          - Gruppi (elenco): menu (Gruppo split rapido, Nuovo gruppo) */}
+      {(tab === 'home' || tab === 'stats' || tab === 'accounts' || (tab === 'groups' && !groupOpen)) && (
+        <div className={`fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] fab-stack right-4 z-30 flex flex-col items-end gap-2.5 ${tab === 'accounts' || tab === 'groups' ? '' : 'md:hidden'}`}>
+          <AnimatePresence>
+            {fabOpen && (tab === 'home' || tab === 'stats') && (
+              <m.div key="fab-menu-tx" role="menu" aria-label={t('Cosa vuoi aggiungere?')} className="flex flex-col items-end gap-2.5">
+                {([
+                  [t('Preferiti'), <Star size={20} />, () => setFavOpen(true)],
+                  [t('Nuovo split'), <Users size={20} />, () => openSplit()],
+                  [t('Nuova transazione'), <Receipt size={20} />, () => openTx()],
+                ] as const).map(([label, icon, run], i) => (
+                  <m.button key={label} type="button" role="menuitem" onClick={() => { setFabOpen(false); run() }} className="fab-menu-item"
+                    initial={{ opacity: 0, y: 10, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.92 }}
+                    transition={{ type: 'spring', stiffness: 800, damping: 2 * 0.6 * Math.sqrt(800), delay: (2 - i) * 0.03 }}>
+                    {icon}{label}
+                  </m.button>
+                ))}
+              </m.div>
+            )}
+            {fabOpen && tab === 'groups' && !groupOpen && (
+              <m.div key="fab-menu-groups" role="menu" aria-label={t('Cosa vuoi aggiungere?')} className="flex flex-col items-end gap-2.5">
+                {([
+                  [t('Gruppo split rapido'), <Zap size={20} />, () => setGroupAction('quick')],
+                  [t('Nuovo gruppo'), <Users size={20} />, () => setGroupAction('new')],
+                ] as const).map(([label, icon, run], i) => (
+                  <m.button key={label} type="button" role="menuitem" onClick={() => { setFabOpen(false); run() }} className="fab-menu-item"
+                    initial={{ opacity: 0, y: 10, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.92 }}
+                    transition={{ type: 'spring', stiffness: 800, damping: 2 * 0.6 * Math.sqrt(800), delay: (1 - i) * 0.03 }}>
+                    {icon}{label}
+                  </m.button>
+                ))}
+              </m.div>
+            )}
+          </AnimatePresence>
+          {tab === 'accounts' ? (
+            <button data-tour="add" data-testid="add-account-btn" onClick={() => setNewAccountReq((n) => n + 1)} aria-label={t('Aggiungi conto')} className="fab mt-2">
+              <Plus size={24} />
+            </button>
+          ) : (
+            <button data-tour="add" onClick={() => setFabOpen((o) => !o)} aria-label={fabOpen ? t('Chiudi') : t('Aggiungi')} aria-expanded={fabOpen} className="fab mt-2">
+              <m.span animate={{ rotate: fabOpen ? 135 : 0 }} transition={{ type: 'spring', stiffness: 800, damping: 2 * 0.6 * Math.sqrt(800) }} className="flex"><Plus size={24} /></m.span>
+            </button>
           )}
-        </AnimatePresence>
-        <button data-tour="add" onClick={() => setFabOpen((o) => !o)} aria-label={fabOpen ? t('Chiudi') : t('Aggiungi')} aria-expanded={fabOpen} className="fab mt-2">
-          <m.span animate={{ rotate: fabOpen ? 135 : 0 }} transition={{ type: 'spring', stiffness: 800, damping: 2 * 0.6 * Math.sqrt(800) }} className="flex"><Plus size={24} /></m.span>
-        </button>
-      </div>
+        </div>
+      )}
 
       {/* Navigation bar M3: icona nell'indicatore a capsula ed etichetta sotto */}
       <nav className="nav-bar tabbar" aria-label={t('Navigazione')}>
@@ -196,7 +229,23 @@ function Root() {
   useLang()   // al cambio lingua si ridisegna tutto
   const groups = useSyncExternalStore(subscribeGroups, getGroups)
   const [family, setFamily] = useState(false)
+  const [splitId, setSplitId] = useState<string | null>(() => parseQuickSplitHash(window.location.hash))
+  useEffect(() => {
+    const onHash = () => {
+      const id = parseQuickSplitHash(window.location.hash)
+      if (id) setSplitId(id)
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
   useInviteToGroup(!!sync.fileId && sync.signedIn)
+  if (splitId) {
+    return (
+      <Suspense fallback={<div className="py-12" aria-hidden />}>
+        <QuickGroupViewer id={splitId} onClose={() => { setSplitId(null); history.replaceState(null, '', window.location.pathname + window.location.search) }} />
+      </Suspense>
+    )
+  }
   // senza famiglia ma con dei gruppi (un ospite): l'app è l'elenco dei gruppi; da lì si può passare a usare anche le proprie spese
   if (!sync.fileId && groups.length > 0 && !family) return <><Suspense fallback={<div className="py-12" aria-hidden />}><GroupsHome guest onFamily={() => setFamily(true)} /></Suspense><DialogHost /></>
   if (!sync.fileId) return <><Gate />{groups.length > 0 && <button className="btn-elevated fixed left-3 top-3 z-50" onClick={() => setFamily(false)}>{t('← Gruppi')}</button>}<DialogHost /></>

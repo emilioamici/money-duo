@@ -1,10 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Archive, ArrowLeft, BarChart3, Camera, Cloud, History, MessageCircle, Pencil, Wallet, Settings as GearIcon, Settings2, Users, CloudAlert, CloudOff, Loader2, LogOut, Plus, Trash2, UserPlus } from 'lucide-react'
+import { Archive, ArrowLeft, BarChart3, Camera, Check, Cloud, CloudAlert, CloudOff, Copy, Eye, History, Link2, Loader2, LogOut, MessageCircle, Pencil, Plus, Settings as GearIcon, Settings2, Trash2, UserPlus, Users, Wallet } from 'lucide-react'
 import type { Db, Member, Transaction } from '../../types'
 import { dayKey, dayParts, formatMoney, parseAmount, centsToInput } from '../../lib/format'
 import { engine } from '../../sync/engine'
 import * as drive from '../../sync/drive'
 import { ensureRegistered, retireOldCodes } from '../../sync/bridge'
+import { quickSplitLink } from '../../sync/invite'
 import { useAppIfAny } from '../../store/AppProvider'
 import { forgetGroupSync, useGroup, type GroupStatus } from '../../groups/sync'
 import { shrinkToGroupIcon } from '../../lib/groupIcon'
@@ -36,15 +37,23 @@ const STATUS: Record<GroupStatus, { icon: ReactNode; label: string; cls: string 
 }
 
 /** Un gruppo: spese, saldi tra le persone e persone. */
-export function GroupScreen({ id, onBack, embedded = false }: { id: string; onBack: () => void; /** dentro l'app con la barra delle schede in basso: il pulsante «Aggiungi spesa» sta sopra la barra */ embedded?: boolean }) {
+export function GroupScreen({ id, onBack, embedded = false, initialShareMsg }: { id: string; onBack: () => void; /** dentro l'app con la barra delle schede in basso: il pulsante «Aggiungi spesa» sta sopra la barra */ embedded?: boolean; initialShareMsg?: string }) {
   const { state, commit: rawCommit, syncNow, me } = useGroup(id)
   // ogni modifica alle spese finisce anche nella cronologia del gruppo (chi, cosa, quando)
   const commit = (fn: (d: Db) => Db) => rawCommit((d) => withLog(d, fn(d), me?.id ?? null))
   const [tab, setTab] = useState<Tab>('spese')
   const [form, setForm] = useState<{ tx?: Transaction } | null>(null)
+  const [copied, setCopied] = useState(false)
   const db = state.db
   const st = STATUS[state.status]
   const closed = db ? isClosed(db) : false
+  const readOnly = !!state.readOnly
+  const canEdit = !!me && !readOnly
+  const isQuick = !!db?.group?.quick
+  const copyQuickLink = async () => {
+    const link = quickSplitLink(id)
+    try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { /* fallback: prompt */ }
+  }
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
@@ -63,6 +72,15 @@ export function GroupScreen({ id, onBack, embedded = false }: { id: string; onBa
             {db && dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale()) && <p className="text-sm text-muted" data-testid="group-dates">{dateRangeLabel(db.group?.startsAt, db.group?.endsAt, locale())}</p>}
           </div>
         </div>
+        {isQuick && state.canShare && (
+          <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-surface-container-low px-3 py-2 text-xs" data-testid="quick-share-bar">
+            <span className="flex min-w-0 items-center gap-1.5 text-muted"><Link2 size={14} className="shrink-0 text-brand" /><span className="truncate">{t('Link sola lettura per chiunque')}</span></span>
+            <button type="button" className="btn-soft shrink-0 !px-3 !py-1.5 !text-xs" data-testid="quick-copy-link" onClick={() => void copyQuickLink()}>
+              {copied ? <Check size={14} /> : <Copy size={14} />}{copied ? t('Copiato') : t('Copia link')}
+            </button>
+          </div>
+        )}
+        {initialShareMsg && <p className="mt-2 rounded-xl bg-warn/15 p-2.5 text-xs text-warn">{initialShareMsg}</p>}
       </div>
       {/* Spese, Saldi e Statistiche: selettore a segmenti con la «lente» di vetro (Impostazioni si apre dall'ingranaggio) */}
       <div className="px-4">
@@ -77,10 +95,11 @@ export function GroupScreen({ id, onBack, embedded = false }: { id: string; onBa
           </div>
         )}
         {state.status === 'error' && state.error && <p className="rounded-xl bg-exp/10 p-3 text-sm text-exp" data-testid="group-error">{state.error}</p>}
+        {readOnly && <p className="flex items-center gap-1.5 rounded-xl bg-line/40 p-3 text-sm text-muted" data-testid="group-readonly"><Eye size={16} className="shrink-0" />{t('Gruppo condiviso in sola lettura: solo chi l\'ha creato può modificarlo.')}</p>}
         {closed && <p className="rounded-xl bg-line/40 p-3 text-sm text-muted" data-testid="group-closed">{t('Gruppo chiuso: resta leggibile ma non si aggiungono più spese.')}</p>}
         {!db && state.status !== 'error' && state.status !== 'auth' && <div className="flex justify-center py-10 text-muted"><Loader2 className="animate-spin" /></div>}
 
-        {db && tab === 'spese' && <Expenses db={db} me={me} onOpen={(tx) => setForm({ tx })} onDelete={me ? (tx) => {
+        {db && tab === 'spese' && <Expenses db={db} me={me} onOpen={(tx) => { if (canEdit) setForm({ tx }) }} onDelete={canEdit ? (tx) => {
           commit((d) => ({ ...d, transactions: d.transactions.filter((x) => x.id !== tx.id), deleted: { ...d.deleted, [tx.id]: new Date().toISOString() } }))
           showUndo(tx.type === 'transfer' ? t('Pagamento eliminato') : t('Spesa eliminata'), () => {
             commit((d) => {
@@ -90,17 +109,17 @@ export function GroupScreen({ id, onBack, embedded = false }: { id: string; onBa
             })
           })
         } : undefined} />}
-        {db && tab === 'saldi' && <Balances db={db} me={me} owner={state.canShare} closed={closed} commit={commit} />}
+        {db && tab === 'saldi' && <Balances db={db} me={me} owner={state.canShare} closed={closed || readOnly} commit={commit} />}
         {db && tab === 'statistiche' && <GroupStats db={db} />}
         {db && tab === 'impostazioni' && <Settings id={id} db={db} me={me} owner={state.canShare} commit={commit} onGone={onBack} />}
       </div>
 
-      {db && me && tab !== 'impostazioni' && tab !== 'statistiche' && !closed && (
+      {db && canEdit && tab !== 'impostazioni' && tab !== 'statistiche' && !closed && (
         <div className={`fixed inset-x-0 z-30 mx-auto max-w-lg px-4 ${embedded ? 'bottom-[calc(5.75rem+env(safe-area-inset-bottom))] md:bottom-6' : 'bottom-0 pb-6'}`}>
           <button className="btn-primary w-full !py-3.5" data-testid="gx-add" onClick={() => setForm({})}><Plus size={20} />{t('Aggiungi spesa')}</button>
         </div>
       )}
-      {db && me && form && (
+      {db && canEdit && form && (
         <GroupExpenseForm onComment={form.tx ? (text) => commit((d) => ({ ...d, group: { ...d.group, comments: [...(d.group?.comments ?? []), { id: uid(), tx: form.tx!.id, by: me.id, at: nowIso(), text }] } })) : undefined}
           onDeleteComment={(cid) => commit((d) => ({ ...d, group: { ...d.group, comments: (d.group?.comments ?? []).filter((c) => c.id !== cid) }, deleted: { ...d.deleted, [cid]: nowIso() } }))} groupId={id} groupName={db.family.name} db={db} me={me} tx={form.tx} onClose={() => setForm(null)}
           onSave={(tx) => commit((d) => ({ ...d, transactions: d.transactions.some((x) => x.id === tx.id) ? d.transactions.map((x) => (x.id === tx.id ? tx : x)) : [...d.transactions, tx] }))}

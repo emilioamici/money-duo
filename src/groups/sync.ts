@@ -9,7 +9,7 @@ import { engine } from '../sync/engine'
 import { ensureRegistered } from '../sync/bridge'
 import { hasSession } from '../sync/auth'
 import { addGroup, getGroups, isPending, LOCAL, updateGroup } from './registry'
-import { buildSettlement, createGroupDb, ensureMe, groupFileName, isGroupDb, lastActivity, memberByEmail, netOf, peopleOf } from './model'
+import { buildSettlement, createGroupDb, createQuickGroupDb, ensureMe, groupFileName, isGroupDb, lastActivity, memberByEmail, netOf, peopleOf, type QuickSplitEntry } from './model'
 
 /**
  * Sincronizzazione di UN gruppo con il suo file su Drive: stesso ciclo del database di famiglia (leggi la versione →
@@ -25,6 +25,8 @@ export interface GroupState {
   error: string | null
   /** posso invitare e togliere persone (proprietario del file) */
   canShare: boolean
+  /** true se il gruppo è in sola lettura (es. gruppo split rapido aperto da chi non è il creatore) */
+  readOnly?: boolean
   ownerEmail: string | null
 }
 
@@ -129,7 +131,6 @@ export class GroupSync {
       let version = meta.version
       const ownerEmail = meta.owners?.[0]?.emailAddress ?? this.state.ownerEmail
       const canShare = !!(meta.ownedByMe || meta.capabilities?.canShare)
-      this.set({ ownerEmail, canShare })
       let needPush = this.dirty
 
       if (!this.state.db || this.version === null || meta.version !== this.version) {
@@ -141,9 +142,13 @@ export class GroupSync {
         if (local && !sameData(merged, remote)) needPush = true
       }
 
+      const readOnly = meta.capabilities?.canEdit === false || (!!this.state.db?.group?.quick && !meta.ownedByMe)
+      this.set({ ownerEmail, canShare, readOnly })
+      if (readOnly) needPush = false
+
       // chi apre il gruppo con il suo account: se manca tra le persone si aggiunge, se era solo invitato si segna come entrato
       const me = await this.identity(token)
-      if (me && this.state.db) {
+      if (!readOnly && me && this.state.db) {
         const withMe = ensureMe(this.state.db, me, me.guest)
         if (withMe !== this.state.db) { this.set({ db: withMe }); needPush = true }
       }
@@ -232,6 +237,26 @@ export async function createGroup(name: string): Promise<string> {
   try { localStorage.setItem(LOCAL + f.id, JSON.stringify({ db, version: f.version, dirty: false })) } catch { /* noop */ }
   void ensureRegistered(f.id, token, { owner: true, force: true })
   return f.id
+}
+
+/** Crea un gruppo split rapido e lo condivide in sola lettura con chiunque abbia il link (se i permessi Drive lo consentono). */
+export async function createQuickGroup(name: string, entries: QuickSplitEntry[]): Promise<{ id: string; shared: boolean }> {
+  const token = engine.currentToken()
+  const s = engine.getSnapshot()
+  if (!token || !s.email) throw new Error(t('Accedi con Google per creare un gruppo.'))
+  const db = createQuickGroupDb(name, { name: (await googleName(token)) ?? s.email.split('@')[0], email: s.email }, entries, !s.fileId)
+  const folderId = await drive.ensureDefaultFolder(token).catch(() => null)
+  const f = await drive.createFile(token, JSON.stringify(db), groupFileName(name), folderId, 'group')
+  let shared = false
+  try {
+    await drive.shareAnyoneRead(token, f.id)
+    shared = true
+  } catch {
+    shared = false
+  }
+  addGroup({ id: f.id, name: db.family.name, owner: true })
+  try { localStorage.setItem(LOCAL + f.id, JSON.stringify({ db, version: f.version, dirty: false })) } catch { /* noop */ }
+  return { id: f.id, shared }
 }
 
 export { ensureMe }

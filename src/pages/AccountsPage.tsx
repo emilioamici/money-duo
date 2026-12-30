@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, ChevronDown, CircleSlash, CircleCheck, Eye, EyeOff, HandCoins, Pencil, Plus, Wallet, ArrowUpDown, Check } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowDown, ArrowUp, ChevronDown, CircleSlash, CircleCheck, Eye, EyeOff, HandCoins, Pencil, Wallet, ArrowUpDown, Check } from 'lucide-react'
 import { useApp } from '../store/AppProvider'
 import { NotificationBell } from '../components/Notifications'
 import { accountBalances, isSharedAccount, liquiditySeries, sortedAccounts, totalLiquidity, visibleTo } from '../lib/calc'
@@ -19,7 +19,7 @@ import { t } from '../i18n'
 
 const GROUP_ORDER: AccountGroup[] = ['cash', 'bank', 'card', 'voucher', 'credit', 'savings', 'investment', 'other']
 
-export function AccountsPage() {
+export function AccountsPage({ openNew = 0, onNewOpened }: { openNew?: number; onNewOpened?: () => void } = {}) {
   const { db, commit, me, members } = useApp()
   const [showHidden, setShowHidden] = useState(false)
   const [form, setForm] = useState<{ account?: Account } | null>(null)
@@ -27,6 +27,11 @@ export function AccountsPage() {
   const [selected, setSelected] = useState<string | null>(null)
   const [reorder, setReorder] = useState(false)
   const [sharedClosed, setSharedClosed] = useState<Record<string, boolean>>({})
+  useEffect(() => {
+    if (!openNew) return
+    setForm({})
+    onNewOpened?.()
+  }, [openNew]) // eslint-disable-line react-hooks/exhaustive-deps
   const bal = useMemo(() => accountBalances(db), [db])
   const mine = (a: Account) => visibleTo(db, a, me?.id ?? null)
   const total = totalLiquidity(db, bal, mine)
@@ -51,7 +56,6 @@ export function AccountsPage() {
     <div>
       <div className="top-app-bar px-4 pb-3 pt-safe"><div className="flex min-h-[48px] items-center justify-between pt-1"><h1 className="text-headline-medium font-semibold">{t('Conti')}</h1><div className="flex items-center gap-1">
         <button className="tool-btn" aria-label={reorder ? t('Fine riordino') : t('Riordina conti')} aria-pressed={reorder} onClick={() => setReorder(!reorder)}>{reorder ? <Check size={20} /> : <ArrowUpDown size={20} />}</button>
-        <button className="tool-btn" aria-label={t('Aggiungi conto')} data-testid="add-account-btn" onClick={() => setForm({})}><Plus size={20} /></button>
         <NotificationBell /></div></div></div>
       <div className="space-y-3 px-4">
           <Panel id="accounts-liquidity" label={t('Liquidità')} icon={<Wallet size={22} />}

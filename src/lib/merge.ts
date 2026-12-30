@@ -153,6 +153,7 @@ function parseGroup(g: Obj): GroupInfo {
   }))
   return {
     ...(g.closed === true ? { closed: true } : {}), ...(g.simplify === true ? { simplify: true } : {}),
+    ...(g.quick === true ? { quick: true } : {}),
     ...(date(g.startsAt) ? { startsAt: date(g.startsAt)! } : {}), ...(date(g.endsAt) ? { endsAt: date(g.endsAt)! } : {}),
     ...(isGroupIcon(g.icon) ? { icon: g.icon } : {}),
     ...(log.length ? { log } : {}), ...(comments.length ? { comments } : {}),

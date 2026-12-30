@@ -191,6 +191,24 @@ export async function shareFile(token: string, id: string, email: string, messag
   })
 }
 
+/** Rende il file leggibile da chiunque abbia il link (sola lettura su Drive; modifica solo il proprietario). */
+export async function shareAnyoneRead(token: string, id: string): Promise<void> {
+  await call(token, `${API}/files/${enc(id)}/permissions?supportsAllDrives=true`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'anyone', role: 'reader' }),
+  })
+}
+
+/** Legge un file condiviso in sola lettura senza token OAuth (usa VITE_GOOGLE_API_KEY se configurata). */
+export async function downloadPublic(id: string): Promise<unknown> {
+  const key = (import.meta.env.VITE_GOOGLE_API_KEY as string | undefined)?.trim()
+  if (!key) throw new DriveError(401, t('Accedi con Google per aprire questo gruppo.'))
+  const res = await fetch(`${API}/files/${enc(id)}?alt=media&key=${enc(key)}`)
+  if (!res.ok) throw new DriveError(res.status, res.statusText || 'Error')
+  return res.json()
+}
+
 /** Sposta il file nel cestino di Drive (solo il proprietario). */
 export async function trashFile(token: string, id: string): Promise<void> {
   await call(token, `${API}/files/${enc(id)}?supportsAllDrives=true`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) })
