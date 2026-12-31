@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Compass, Info, Megaphone, SquarePlus } from 'lucide-react'
-import { ABOUT, aboutLinks, type AboutLinkId } from '../lib/about'
+import { Compass, Globe, Info, Megaphone, SquarePlus } from 'lucide-react'
+import { ABOUT, DUO_APPS_URL, aboutLinks, type AboutLinkId } from '../lib/about'
 import { APP_VERSION, RELEASES } from '../lib/releases'
 import { useLang, t } from '../i18n'
 import { Accordion } from './ui'
@@ -14,17 +14,20 @@ function BrandIcon({ id, size = 16 }: { id: AboutLinkId; size?: number }) {
   return <svg {...base} fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3" /></svg>
 }
 
-/** Una riga come in Trainer Team: icona in un quadratino, titolo e descrizione, e a destra il pulsante a pillola. */
-function Row({ icon, title, hint, testid, onClick, action }: { icon: React.ReactNode; title: string; hint: string; testid: string; onClick: () => void; action: string }) {
-  return (
-    <button type="button" className="flex w-full items-center justify-between gap-3 rounded-2xl bg-bg p-3 text-left state-layer" data-testid={testid} onClick={onClick}>
+/** Una riga come in Trainer Team: icona in un quadratino, titolo e descrizione, e a destra il pulsante a pillola. Con `href` è un link che si apre in una nuova scheda. */
+function Row({ icon, title, hint, testid, onClick, href, action }: { icon: React.ReactNode; title: string; hint: string; testid: string; onClick?: () => void; href?: string; action: string }) {
+  const cls = 'flex w-full items-center justify-between gap-3 rounded-2xl bg-bg p-3 text-left state-layer'
+  const body = (
+    <>
       <span className="flex min-w-0 items-center gap-2.5">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand/15 text-brand">{icon}</span>
         <span className="min-w-0"><span className="block text-sm font-bold text-ink">{title}</span><span className="block text-xs text-muted">{hint}</span></span>
       </span>
       <span className="btn-soft shrink-0 !px-3 !py-1.5 !text-xs font-bold">{action}</span>
-    </button>
+    </>
   )
+  if (href) return <a href={href} target="_blank" rel="noopener noreferrer" className={cls} data-testid={testid}>{body}</a>
+  return <button type="button" className={cls} data-testid={testid} onClick={onClick}>{body}</button>
 }
 
 /** Contenuto riutilizzabile della sezione «Info sull'app» (usato in Impostazioni e nel popup del link condiviso). */
@@ -47,6 +50,7 @@ export function AppInfoContent({ hideTour = false }: { hideTour?: boolean }) {
         <Row icon={<Megaphone size={17} />} title={t('Novità')} hint={t('Cosa è cambiato negli ultimi aggiornamenti')} testid="whatsnew-row" action={t('Apri')} onClick={() => setNews(true)} />
         {!hideTour && <Row icon={<Compass size={17} />} title={t('Guida all\'uso')} hint={t('Un giro veloce dell\'app')} testid="tour-row" action={t('Avvia')} onClick={() => window.dispatchEvent(new Event('moneyduo:tour'))} />}
         <Row icon={<SquarePlus size={17} />} title={t('Aggiungi alla schermata Home')} hint={t('Come installare l\'app sul telefono')} testid="install-row" action={t('Apri')} onClick={() => setInstall(true)} />
+        <Row icon={<Globe size={17} />} title={t('Le app Duo')} hint={t('Zenitsu, Mochi e tutte le loro app')} testid="duo-apps-row" action={t('Apri')} href={DUO_APPS_URL} />
         {(ABOUT.author.trim() !== '' || links.length > 0) && (
           <div className="space-y-2.5 rounded-2xl bg-bg p-3" data-testid="app-author">
             {ABOUT.author.trim() !== '' && <div><p className="label !mb-0">{t('Creata da')}</p><p className="font-bold">{ABOUT.author}</p></div>}
