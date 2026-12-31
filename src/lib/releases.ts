@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.29', date: '2026-12-31',
+    it: [
+      'In Impostazioni → «Info sull\'app» c\'è il nuovo collegamento «Le app Duo»: apre duoapps.it, la pagina di Zenitsu, Mochi e di tutte le loro app.',
+    ],
+    en: [
+      'Settings → «App info» has a new «The Duo apps» link: it opens duoapps.it, the home of Zenitsu, Mochi and all their apps.',
+    ],
+  },
+  {
     version: '4.1.28', date: '2026-12-30',
     it: [
       'In «Nuova transazione» il gruppo ora si sceglie da una griglia con le icone, con lo stesso stile di Conti e Categorie.',

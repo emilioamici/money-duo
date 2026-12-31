@@ -14,3 +14,6 @@ export const aboutLinks = (a: typeof ABOUT = ABOUT): { id: AboutLinkId; label: s
     { id: 'linkedin', label: 'LinkedIn', url: a.linkedin },
     { id: 'github', label: 'GitHub', url: a.github },
   ] as const).filter((l) => /^https:\/\//.test(l.url.trim())) as { id: AboutLinkId; label: string; url: string }[]
+
+/** Pagina iniziale delle app Duo (Zenitsu, Mochi e le loro app), collegata da «Info sull'app». */
+export const DUO_APPS_URL = 'https://duoapps.it'

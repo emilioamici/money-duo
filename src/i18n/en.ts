@@ -274,6 +274,8 @@ export const EN: Record<string, string> = {
   "Apri": "Open",
   "Avvia": "Start",
   "Creata da": "Created by",
+  "Le app Duo": "The Duo apps",
+  "Zenitsu, Mochi e tutte le loro app": "Zenitsu, Mochi and all their apps",
   "Quando un altro membro aggiunge una spesa che ti riguarda, o una carta Apple Pay viene registrata, ti arriva una notifica: così sai subito cosa è cambiato.": "When another member adds an expense that concerns you, or an Apple Pay card is recorded, you get a notification: you know right away what changed.",
   "Su iPhone le notifiche funzionano solo dall'app nella schermata Home (iOS 16.4 o successivo): aggiungila come spiegato nel passo prima, aprila da lì e le attiverai dalle Impostazioni.": "On iPhone, notifications only work from the app on the Home Screen (iOS 16.4 or later): add it as explained in the previous step, open it from there and turn them on in Settings.",
   "Questo dispositivo o browser non supporta le notifiche: la campanella dentro l'app funziona comunque.": "This device or browser doesn't support notifications: the bell inside the app still works.",
